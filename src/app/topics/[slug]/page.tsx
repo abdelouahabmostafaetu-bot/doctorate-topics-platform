@@ -17,6 +17,9 @@ import SuggestSolution from "@/components/SuggestSolution";
 import { GuestTopicLimit } from "@/components/topics/guest-topic-limit";
 import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
 import { CopyLatexButton } from "@/components/copy-latex-button";
+import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
+import { getUniversityCountryCode } from "@/lib/topic-scope";
+import { canProxyTopicDocument, getTopicDocument } from "@/lib/topic-document";
 
 export const dynamic = "force-dynamic";
 
@@ -111,6 +114,10 @@ export default async function TopicPage({
     .join(" · ");
 
   const sourceUrl = getPublicSourceUrl(topic.source);
+  const documentUrl = getUniversityCountryCode(topic.university) ? getTopicDocument(topic) : null;
+  const readerUrl = documentUrl && canProxyTopicDocument(documentUrl)
+    ? `/api/topics/${encodeURIComponent(topic.slug)}/document`
+    : documentUrl;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -211,6 +218,7 @@ export default async function TopicPage({
           </p>
         )}
       </header>
+      {documentUrl && readerUrl && <ForeignPdfReader url={readerUrl} sourceUrl={documentUrl} />}
       <TopicAiNotice />
       <div className="mt-4 divide-y">
         {topic.problems.map((p, index) => {

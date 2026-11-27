@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { canProxyTopicDocument, getTopicDocument } from "../src/lib/topic-document";
+
+const topic = (source: string, files: { kind: string; url: string }[] = []) => ({ source, files });
+const universityPdf = "https://www.concordia.ca/docs/exam.pdf?version=1";
+const drivePdf = "https://drive.google.com/uc?export=download&id=example_123";
+assert.equal(getTopicDocument(topic(universityPdf)), universityPdf);
+assert.equal(getTopicDocument(topic(drivePdf)), drivePdf);
+assert.equal(getTopicDocument(topic("not a URL")), null);
+assert.equal(getTopicDocument(topic("https://example.com/archive")), null);
+assert.equal(getTopicDocument(topic("http://www.concordia.ca/exam.pdf")), null);
+assert.equal(getTopicDocument(topic(universityPdf, [{ kind: "exam_pdf", url: "https://example.com/exam.pdf" }])), "https://example.com/exam.pdf");
+assert.equal(canProxyTopicDocument(universityPdf), true);
+assert.equal(canProxyTopicDocument(drivePdf), true);
+assert.equal(canProxyTopicDocument("https://drive.usercontent.google.com/download?id=example"), true);
+assert.equal(canProxyTopicDocument("https://www.concordia.ca.evil.example/exam.pdf"), false);
+assert.equal(canProxyTopicDocument("https://www.concordia.ca:444/exam.pdf"), false);
+assert.equal(canProxyTopicDocument("http://www.concordia.ca/exam.pdf"), false);
+assert.equal(canProxyTopicDocument("https://www.concordia.ca@127.0.0.1/exam.pdf"), false);
+console.log("Topic document checks passed.");

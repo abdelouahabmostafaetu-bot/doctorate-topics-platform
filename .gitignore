@@ -33,3 +33,6 @@ scripts/**/out/
 backups/
 
 *.zip
+
+# PDF.js worker is generated from the installed dependency during postinstall
+/public/pdfjs/
