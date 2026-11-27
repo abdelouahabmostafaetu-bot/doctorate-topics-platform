@@ -1,8 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/auth";
-import { BulkDownloadButton } from "@/components/search/bulk-download-button";
 import { getTopicScope } from "@/lib/topic-scope";
 
 export const dynamic = "force-dynamic";
@@ -30,8 +28,7 @@ const yearClass =
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const [session, scope] = await Promise.all([auth(), getTopicScope("local")]);
-  const isLoggedIn = Boolean(session?.user?.id);
+  const scope = await getTopicScope("local");
   const selectedUniversity = scope.universities.find((item) => item.slug === sp.university) ?? null;
   const selectedSpecialty = scope.specialties.find((item) => item.slug === sp.specialty) ?? null;
   const requestedYear = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : null;
@@ -127,17 +124,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <p className="text-[11px] text-muted-foreground">عرض {(page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + topics.length} من {total}</p>
-            {hasAnyFilter && total > 0 && (
-              <div className="ms-auto">
-                <BulkDownloadButton
-                  university={selectedUniversity?.slug ?? ""}
-                  specialty={selectedSpecialty?.slug ?? ""}
-                  year={selectedYear ? String(selectedYear) : ""}
-                  count={total}
-                  isLoggedIn={isLoggedIn}
-                />
-              </div>
-            )}
           </div>
           <div className="mt-1 divide-y">
             {topics.map((topic) => (

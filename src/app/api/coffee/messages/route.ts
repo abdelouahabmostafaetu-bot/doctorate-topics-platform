@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/auth"
-import { getClientIp, isRateLimited, recordHit } from "@/lib/rate-limit"
+import { extractClientIp, isRateLimited, recordHit } from "@/lib/rate-limit"
 import {
   addCoffeeMessage,
   MAX_COFFEE_MESSAGE_LENGTH,
@@ -12,9 +12,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** POST /api/coffee/messages — رسائل خاصة تصل إلى لوحة الإدارة فقط. */
 export async function POST(req: Request) {
-  const ip = await getClientIp()
+  const ip = extractClientIp(req.headers)
   const bucketKey = `coffee-message:${ip}`
-  const limit = isRateLimited(bucketKey, 5)
+  const limit = isRateLimited(bucketKey, 5, 60 * 60 * 1000)
   if (limit.limited) {
     return NextResponse.json(
       { ok: false, error: "أرسلتَ رسائل كثيرة. حاول بعد قليل." },

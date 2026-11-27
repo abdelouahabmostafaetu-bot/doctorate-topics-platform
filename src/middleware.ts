@@ -1,8 +1,9 @@
 import NextAuth from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "./auth.config";
+import { extractClientIp, slidingWindowLimit } from "@/lib/rate-limit";
 
-// إعداد آمن للـ Edge (صفر استعلامات قاعدة بيانات) — الحماية تتم عبر authorized() في auth.config.ts
+// إعداد آمن للـ Edge (صفر استعلامات قاعدة بيانات)
 const { auth } = NextAuth(authConfig);
 
 // ===== طبقة 1: صد مسارات فحص الثغرات الآلي =====
@@ -47,13 +48,23 @@ const BOT_UA_PATTERNS: RegExp[] = [
   /axios\//i,
 ];
 
-function isBot(req: NextRequest): boolean {
-  const ua = req.headers.get("user-agent") ?? "";
-  if (!ua || ua.length < 20) return true;
-  return BOT_UA_PATTERNS.some((re) => re.test(ua));
+function isPublicStaticBypass(pathname: string): boolean {
+  return (
+    pathname === "/manifest.webmanifest" ||
+    pathname === "/sw.js" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/favicon.ico" ||
+    pathname === "/icon" ||
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/.well-known/") ||
+    /\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|otf|eot|css|js|map|webmanifest)$/i.test(
+      pathname,
+    )
+  );
 }
 
-function isBotExemptPath(pathname: string): boolean {
+function isScraperExemptPath(pathname: string): boolean {
   return (
     pathname.startsWith("/api/auth") ||
     pathname === "/api/presence" ||
@@ -67,61 +78,28 @@ function isBotExemptPath(pathname: string): boolean {
   );
 }
 
-// ===== طبقة 3: تقييد معدل الطلبات في الذاكرة (صفر اتصالات بقاعدة البيانات) =====
-type Bucket = { count: number; reset: number };
-const buckets = new Map<string, Bucket>();
-
-function rateLimit(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  if (buckets.size > 5000) {
-    for (const [k, b] of buckets) {
-      if (now > b.reset) buckets.delete(k);
-    }
-  }
-  const b = buckets.get(key);
-  if (!b || now > b.reset) {
-    buckets.set(key, { count: 1, reset: now + windowMs });
-    return true;
-  }
-  b.count += 1;
-  return b.count <= limit;
-}
-
-function tooMany(retryAfterSec: number): NextResponse {
-  return new NextResponse("Too Many Requests", {
-    status: 429,
-    headers: { "Retry-After": String(retryAfterSec) },
-  });
-}
-
-function extractClientIp(req: NextRequest): string {
+function isAuthMutationTarget(pathname: string): boolean {
   return (
-    req.headers.get("cf-connecting-ip")?.trim() ||
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip")?.trim() ||
-    "unknown"
+    pathname === "/api/auth" ||
+    pathname.startsWith("/api/auth/") ||
+    pathname === "/signin" ||
+    pathname.startsWith("/signin/") ||
+    pathname === "/signup" ||
+    pathname.startsWith("/signup/")
   );
 }
 
-const authHandler = auth((req) => {
-  const { pathname } = req.nextUrl;
-  const ip = extractClientIp(req);
+function tooMany(retryAfterSec: number): NextResponse {
+  return NextResponse.json(
+    { error: "Too Many Requests" },
+    {
+      status: 429,
+      headers: { "Retry-After": String(retryAfterSec) },
+    },
+  );
+}
 
-  if (pathname.startsWith("/api/auth")) {
-    if (!rateLimit(`auth:${ip}`, 30, 60_000)) return tooMany(60);
-  } else if (
-    pathname.startsWith("/api/pdf") ||
-    pathname.startsWith("/api/offline-export")
-  ) {
-    if (!rateLimit(`pdf:${ip}`, 10, 60_000)) return tooMany(120);
-  } else if (pathname.startsWith("/topics")) {
-    if (!rateLimit(`topics:${ip}`, 60, 60_000)) return tooMany(60);
-  } else if (pathname.startsWith("/api/")) {
-    if (!rateLimit(`api:${ip}`, 120, 60_000)) return tooMany(60);
-  }
-
-  return NextResponse.next();
-});
+const authHandler = auth(() => NextResponse.next());
 
 const runAuthHandler = authHandler as unknown as (
   req: NextRequest,
@@ -130,11 +108,8 @@ const runAuthHandler = authHandler as unknown as (
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (
-    process.env.PRIVATE_SITE_MODE !== "true" &&
-    (pathname.startsWith("/_next/image") ||
-      /\.(?:png|jpg|jpeg|svg|ico|webp|css|js|woff2?)$/.test(pathname))
-  ) {
+  // 0) الملفات الثابتة وملف البيان (manifest.webmanifest) وعامل الخدمة والـ SEO تمرّ مباشرة دون مصادقة
+  if (isPublicStaticBypass(pathname)) {
     return NextResponse.next();
   }
 
@@ -143,7 +118,7 @@ export default function middleware(req: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
-  // 1-ب) مهام الجدولة الدورية (/api/cron/*): تُحمى بـ CRON_SECRET وتعيد 401 بدل التحويل لصفحة الدخول
+  // 1-ب) مهام الجدولة الدورية (/api/cron/*): تُحمى بـ CRON_SECRET
   if (pathname.startsWith("/api/cron/")) {
     const secret = process.env.CRON_SECRET;
     const ok = Boolean(
@@ -154,15 +129,60 @@ export default function middleware(req: NextRequest) {
       : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // 2) حظر الروبوتات مع استثناء مسارات المصادقة والتكاملات البرمجية
-  if (!isBotExemptPath(pathname) && isBot(req)) {
+  const ua = (req.headers.get("user-agent") ?? "").trim();
+  const ip = extractClientIp(req.headers);
+
+  // Rule 3 — حظر الطلبات الخالية من User-Agent على جميع مسارات التطبيق والـ API
+  if (!ua) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 
-  // 3) التحقق من الجلسة وحدود المعدل (مسارات /api/* لا تُحوَّل أبدًا إلى /signin)
+  // Rule 1 — حماية مسارات المصادقة: 20 طلب POST / دقيقة لكل IP
+  if (req.method === "POST" && isAuthMutationTarget(pathname)) {
+    const authGate = slidingWindowLimit(`auth-post:${ip}`, 20, 60_000);
+    if (!authGate.allowed) {
+      return tooMany(authGate.retryAfterSec);
+    }
+  }
+
+  // Rule 2 — حماية مسارات PDF: 10 طلبات / دقيقة لكل IP
+  if (pathname === "/api/pdf" || pathname.startsWith("/api/pdf/")) {
+    const pdfGate = slidingWindowLimit(`pdf:${ip}`, 10, 60_000);
+    if (!pdfGate.allowed) {
+      return tooMany(pdfGate.retryAfterSec);
+    }
+  }
+
+  // Rule 3 — حظر أدوات الكشط المعروفة وتقييد الاندفاعات العنيفة (bursts)
+  if (!isScraperExemptPath(pathname)) {
+    if (ua.length < 12 || BOT_UA_PATTERNS.some((re) => re.test(ua))) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+  }
+
+  const burstGate = slidingWindowLimit(`burst:${ip}`, 45, 10_000);
+  if (!burstGate.allowed) {
+    return tooMany(burstGate.retryAfterSec);
+  }
+
+  if (pathname.startsWith("/topics")) {
+    const topicsGate = slidingWindowLimit(`topics:${ip}`, 60, 60_000);
+    if (!topicsGate.allowed) {
+      return tooMany(topicsGate.retryAfterSec);
+    }
+  } else if (pathname.startsWith("/api/")) {
+    const apiGate = slidingWindowLimit(`api:${ip}`, 90, 60_000);
+    if (!apiGate.allowed) {
+      return tooMany(apiGate.retryAfterSec);
+    }
+  }
+
+  // 3) التحقق من الجلسة والصلاحيات
   return runAuthHandler(req);
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|manifest\\.webmanifest|sw\\.js|robots\\.txt|sitemap\\.xml|icon(?:\\.png)?|apple-icon\\.png|opengraph-image\\.png|\\.well-known/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|otf|eot)$).*)",
+  ],
 };

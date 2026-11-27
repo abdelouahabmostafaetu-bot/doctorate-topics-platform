@@ -110,11 +110,7 @@ export default async function TopicPage({
     .filter(Boolean)
     .join(" · ");
 
-  const downloadHref = `/download?slug=${topic.slug}`;
   const sourceUrl = getPublicSourceUrl(topic.source);
-  const activeFiles = topic.files.filter(
-    (file) => Boolean(file.url) && !isDeadLegacyBlobUrl(file.url),
-  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -162,24 +158,6 @@ export default async function TopicPage({
           {infoLine}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Link
-            href={downloadHref}
-            title="تحميل الموضوع PDF"
-            className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-3 py-1 text-xs font-medium text-primary transition hover:bg-primary hover:text-primary-foreground"
-          >
-            ⬇️ تحميل
-          </Link>
-          {activeFiles.map((file) => (
-            <a
-              key={`${file.kind}-${file.fileName}`}
-              href={file.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition hover:border-primary hover:text-primary"
-            >
-              📄 {file.kind === "solution_pdf" ? "ملف الحل" : "ملف الموضوع"} ↗
-            </a>
-          ))}
           {sourceUrl && (
             <a
               href={sourceUrl}

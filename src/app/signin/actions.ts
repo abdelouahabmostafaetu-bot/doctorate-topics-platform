@@ -6,9 +6,9 @@ import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { getRequestMeta } from "@/lib/request-meta";
 import {
   clearHits,
-  getClientIp,
   isRateLimited,
   isRedirectError,
   recordHit,
@@ -44,7 +44,7 @@ export async function loginAction(
     return { error: "يرجى إدخال اسم المستخدم وكلمة المرور" };
   }
 
-  const ip = await getClientIp();
+  const ip = (await getRequestMeta()).ip ?? "unknown";
 
   // التحقق من أن الزائر إنسان (يُتخطى تلقائيًا إن لم تُضبط مفاتيح Turnstile)
   const human = await verifyTurnstile(readTurnstileToken(formData), ip);
@@ -56,7 +56,7 @@ export async function loginAction(
 
   // حد المحاولات ضد التخمين الآلي
   const rateKey = `signin:${ip}`;
-  const gate = isRateLimited(rateKey, SIGNIN_LIMIT);
+  const gate = isRateLimited(rateKey, SIGNIN_LIMIT, SIGNIN_WINDOW_MS);
   if (gate.limited) {
     const minutes = Math.ceil(gate.retryAfterSec / 60);
     return {
