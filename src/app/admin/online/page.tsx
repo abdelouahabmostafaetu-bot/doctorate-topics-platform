@@ -1,9 +1,6 @@
 "use client";
 
-// المتصلون الآن — عرض مباشر للمستخدمين النشطين خلال آخر دقيقتين
-// اضغط على أي مستخدم لرؤية نشاطه الكامل: الصفحة الحالية، ما تصفّحه، وما حمّله
-// هذه الصفحة خاصة بلوحة الإدارة فقط (محمية عبر AdminLayout والـ API)
-
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type OnlineUser = {
@@ -15,11 +12,14 @@ type OnlineUser = {
   lastSeenAt: string;
   lastPath: string | null;
   lastPathTitle: string | null;
+  lastIp: string | null;
+  lastCountry: string | null;
+  lastCity: string | null;
 };
 
 type Activity = {
   id: string;
-  action: string; // "view" تصفّح | "download" حمّل
+  action: string;
   path: string;
   label: string | null;
   createdAt: string;
@@ -32,8 +32,8 @@ function lastSeenLabel(iso: string): string {
     0,
     Math.floor((Date.now() - new Date(iso).getTime()) / 1000),
   );
-  if (seconds < 70) return "نشط الآن";
-  return `نشط منذ ${Math.floor(seconds / 60)} د`;
+  if (seconds < 90) return "نشط الآن";
+  return `نشط منذ ${Math.max(1, Math.floor(seconds / 60))} د`;
 }
 
 function timeAgo(iso: string): string {
@@ -69,6 +69,7 @@ export default function AdminOnlinePage() {
     let active = true;
 
     async function load() {
+      if (document.visibilityState !== "visible") return;
       try {
         const res = await fetch("/api/admin/online-users", {
           cache: "no-store",
@@ -84,15 +85,19 @@ export default function AdminOnlinePage() {
       }
     }
 
-    load();
-    const intervalId = setInterval(load, REFRESH_INTERVAL_MS);
+    void load();
+    const intervalId = setInterval(() => void load(), REFRESH_INTERVAL_MS);
+    const onVis = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       active = false;
       clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 
-  // تحميل سجل نشاط المستخدم المحدد عند الضغط عليه
   useEffect(() => {
     if (!selected) return;
     let active = true;
@@ -137,8 +142,8 @@ export default function AdminOnlinePage() {
         ) : null}
       </div>
       <p className="mt-1 text-[11px] text-muted-foreground">
-        👆 اضغط على أي مستخدم لرؤية نشاطه الكامل: الصفحة الحالية، ما تصفّحه،
-        وما حمّله من ملفات.
+        👆 اضغط على أي مستخدم لفتح ملفه الإداري الكامل، أو اضغط «النشاط» لعرض
+        سجل تصفحه السريع.
       </p>
 
       {error ? (
@@ -153,53 +158,65 @@ export default function AdminOnlinePage() {
         </p>
       ) : (
         <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {users.map((u) => (
-            <li key={u.id}>
-              <button
-                type="button"
-                onClick={() => setSelected(u)}
-                className="flex w-full items-center gap-3 rounded-xl border p-2.5 text-right transition-colors hover:border-primary/50 hover:bg-primary/5"
+          {users.map((u) => {
+            const loc = [u.lastCity, u.lastCountry].filter(Boolean).join("، ");
+            return (
+              <li
+                key={u.id}
+                className="group flex items-center justify-between gap-2 rounded-xl border p-2.5 transition-colors hover:border-primary/50 hover:bg-primary/5"
               >
-                <span className="relative inline-block shrink-0">
-                  {u.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={u.image}
-                      alt={u.name}
-                      className="h-9 w-9 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                      {u.name.trim().charAt(0).toUpperCase() || "؟"}
+                <Link
+                  href={`/admin/users/${u.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-right"
+                >
+                  <span className="relative inline-block shrink-0">
+                    {u.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={u.image}
+                        alt={u.name}
+                        className="h-9 w-9 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                        {u.name.trim().charAt(0).toUpperCase() || "؟"}
+                      </span>
+                    )}
+                    <span className="absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-background bg-green-500" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-bold group-hover:text-primary">
+                      {u.name}
+                      {u.role !== "USER" ? " 🛡️" : ""}
                     </span>
-                  )}
-                  <span className="absolute -bottom-0.5 -left-0.5 h-3 w-3 rounded-full border-2 border-background bg-green-500" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-bold">
-                    {u.name}
-                    {u.role !== "USER" ? " 🛡️" : ""}
+                    <span
+                      dir="ltr"
+                      className="block truncate text-[11px] text-muted-foreground"
+                    >
+                      @{u.username}
+                    </span>
+                    <span className="block truncate text-[10px] text-primary">
+                      📄 {pageLabel(u.lastPath, u.lastPathTitle)}
+                    </span>
+                    <span className="block truncate text-[10px] text-green-600">
+                      {lastSeenLabel(u.lastSeenAt)}
+                      {loc ? ` · 🌍 ${loc}` : ""}
+                    </span>
                   </span>
-                  <span
-                    dir="ltr"
-                    className="block truncate text-[11px] text-muted-foreground"
-                  >
-                    @{u.username}
-                  </span>
-                  <span className="block truncate text-[10px] text-primary">
-                    📄 {pageLabel(u.lastPath, u.lastPathTitle)}
-                  </span>
-                  <span className="block text-[10px] text-green-600">
-                    {lastSeenLabel(u.lastSeenAt)}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSelected(u)}
+                  className="shrink-0 rounded-lg border px-2 py-1 text-[10px] font-medium text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+                >
+                  النشاط
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 
-      {/* نافذة تفاصيل نشاط المستخدم */}
       {selected ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -210,7 +227,10 @@ export default function AdminOnlinePage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
+              <Link
+                href={`/admin/users/${selected.id}`}
+                className="flex min-w-0 items-center gap-3 hover:opacity-85"
+              >
                 {selected.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -235,17 +255,24 @@ export default function AdminOnlinePage() {
                     @{selected.username}
                   </p>
                 </div>
+              </Link>
+              <div className="flex items-center gap-1.5">
+                <Link
+                  href={`/admin/users/${selected.id}`}
+                  className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/20"
+                >
+                  الملف الكامل ←
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
+                >
+                  ✕
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
-              >
-                ✕ إغلاق
-              </button>
             </div>
 
-            {/* الصفحة الحالية */}
             <div className="mt-3 rounded-xl border border-green-500/30 bg-green-500/5 p-2.5">
               <p className="text-[11px] font-bold text-green-700 dark:text-green-400">
                 📍 الصفحة الحالية ({lastSeenLabel(selected.lastSeenAt)})
@@ -263,7 +290,6 @@ export default function AdminOnlinePage() {
               ) : null}
             </div>
 
-            {/* سجل النشاط */}
             <p className="mt-4 text-xs font-bold">🕒 آخر النشاطات</p>
             {activityError ? (
               <p className="mt-2 text-xs text-red-500">
@@ -275,7 +301,7 @@ export default function AdminOnlinePage() {
               </p>
             ) : activities.length === 0 ? (
               <p className="mt-2 text-xs text-muted-foreground">
-                لا يوجد نشاط مسجّل بعد — سيبدأ التسجيل من تصفّحه القادم.
+                لا يوجد نشاط مسجّل بعد.
               </p>
             ) : (
               <ul className="mt-2 space-y-1.5">
@@ -285,7 +311,11 @@ export default function AdminOnlinePage() {
                     className="flex items-start gap-2 rounded-lg border p-2"
                   >
                     <span className="text-sm">
-                      {a.action === "download" ? "⬇️" : a.action === "ccp_copy" ? "📋" : "📖"}
+                      {a.action === "download"
+                        ? "⬇️"
+                        : a.action === "ccp_copy"
+                          ? "📋"
+                          : "📖"}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[11px] font-medium">

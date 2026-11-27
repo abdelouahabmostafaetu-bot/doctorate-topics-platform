@@ -1,13 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { Amiri } from "next/font/google"
 import "../coffee/follow.css"
-
-const amiri = Amiri({
-	subsets: ["arabic", "latin"],
-	weight: ["400", "700"],
-	display: "swap",
-})
 
 export const metadata: Metadata = {
 	title: "من أنا · ما هذا الموقع",
@@ -19,7 +12,7 @@ const EMAIL = "epsilon@docmathdz.dev"
 
 export default function MePage() {
 	return (
-		<main className={`fw ${amiri.className}`} dir="rtl">
+		<main className="fw font-article" dir="rtl">
 			<div className="fw__wrap">
 				<h1 className="fw__title">من أنا؟ وما هذا الموقع؟</h1>
 				<div className="fw__orn">❦</div>

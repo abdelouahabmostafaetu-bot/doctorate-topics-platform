@@ -3,7 +3,6 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 export const ADMIN_PERMS = [
-	{ key: "lectures", label: "إضافة المحاضرات والدروس", icon: "📚" },
 	{ key: "online", label: "رؤية عدد الأشخاص النشطين", icon: "🟢" },
 ] as const;
 

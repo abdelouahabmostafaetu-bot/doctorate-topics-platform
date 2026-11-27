@@ -44,7 +44,7 @@ export default async function AdminOverviewPage() {
     { icon: "📄", label: "موضوع", value: topicCount, href: "/admin/topics", superOnly: false },
     { icon: "🏛️", label: "جامعة", value: uniCount, href: "/admin/duplicates#cleanup", superOnly: true },
     { icon: "🧭", label: "تخصص", value: specCount, href: "/admin/duplicates#cleanup", superOnly: true },
-    { icon: "👥", label: "مستخدم", value: userCount, href: null, superOnly: false },
+    { icon: "👥", label: "مستخدم", value: userCount, href: "/admin/users", superOnly: false },
     { icon: "🚩", label: "بلاغ مفتوح", value: openReports, href: "/admin/reports", superOnly: true },
     { icon: "☕", label: "زيارة لصفحة القهوة", value: coffeeViews, href: "/coffee", superOnly: true },
     { icon: "📋", label: "نسخ حساب CCP", value: coffeeCopies, href: "/coffee", superOnly: true },

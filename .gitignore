@@ -11,6 +11,7 @@
 # misc
 .DS_Store
 *.pem
+*.bak*
 
 # debug
 npm-debug.log*
@@ -20,12 +21,13 @@ npm-debug.log*
 .env.local
 .env*.local
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated / temporary outputs
+existing-exams.json
+scripts/**/out/
 
 # نسخ قاعدة البيانات الاحتياطية — لا تُدفع أبدًا (تحتوي أسرارًا)
 backups/

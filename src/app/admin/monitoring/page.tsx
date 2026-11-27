@@ -5,10 +5,10 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 const DASHBOARD_LINKS = [
+  { label: "Appwrite Console", url: "https://cloud.appwrite.io" },
   { label: "MongoDB Atlas", url: "https://cloud.mongodb.com" },
   { label: "Cloudflare R2", url: "https://dash.cloudflare.com" },
   { label: "Resend (البريد)", url: "https://resend.com/emails" },
-  { label: "Vercel", url: "https://vercel.com/dashboard" },
 ];
 
 export default async function AdminMonitoringPage() {

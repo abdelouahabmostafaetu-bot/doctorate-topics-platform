@@ -36,7 +36,7 @@ export function envProvider(): AiProvider | null {
     baseUrl: normalizeBase(ENV_BASE),
     model: ENV_MODEL,
     apiKey: ENV_KEY,
-    source: "متغيرات البيئة (Vercel)",
+    source: "متغيرات البيئة",
   };
 }
 

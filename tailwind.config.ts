@@ -7,7 +7,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "IBM Plex Sans Arabic", "system-ui", "sans-serif"],
+        math: ["var(--font-math)", "STIX Two Text Variable", "STIX Two Text", "Georgia", "serif"],
+        article: ["var(--font-article)", "Amiri", "Georgia", "serif"],
       },
       colors: {
         background: "hsl(var(--background))",

@@ -6,7 +6,6 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { attachmentDisposition } from "@/lib/content-disposition";
-import { deleteExamFile, isExamAzureUrl } from "@/lib/exam-storage";
 
 function getClient() {
   return new S3Client({
@@ -62,10 +61,9 @@ export function publicUrlForKey(key: string): string {
 }
 export async function deleteFile(url: string): Promise<void> {
   try {
-    if (isExamAzureUrl(url)) { await deleteExamFile(url); return; }
     const bucket = process.env.STORAGE_BUCKET;
-    const base = process.env.STORAGE_PUBLIC_URL_BASE?.replace(/\/$/, "");
-    if (!bucket || !base || !url.startsWith(`${base}/`)) return;
-    await getClient().send(new DeleteObjectCommand({ Bucket: bucket, Key: url.slice(base.length + 1) }));
+    const key = keyFromPublicUrl(url);
+    if (!bucket || !key) return;
+    await getClient().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
   } catch (err) { console.error("تعذّر حذف الملف من التخزين:", err); }
 }

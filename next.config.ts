@@ -12,7 +12,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
-  output: "standalone",
   serverExternalPackages: ["puppeteer-core", "@sparticuz/chromium", "@napi-rs/canvas", "pdfjs-dist"],
   outputFileTracingIncludes: {
     "/**": [
@@ -24,7 +23,12 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "15mb" },
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: [
+      "lucide-react",
+      "react-instantsearch",
+      "react-markdown",
+      "katex",
+    ],
   },
   async headers() {
     return [

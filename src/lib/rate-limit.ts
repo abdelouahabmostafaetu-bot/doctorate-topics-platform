@@ -1,8 +1,5 @@
 // حد المحاولات (Rate Limiting) في الذاكرة — يحمي صفحات الدخول والتسجيل من الروبوتات
-// ملاحظة: العداد لكل نسخة (instance) من الخادم ويُصفَّر عند إعادة التشغيل،
-// وهذا كافٍ لصد الهجمات الآلية الشائعة على خطة Azure ذات النسخة الواحدة.
-
-import { headers } from "next/headers";
+import { getRequestMeta } from "@/lib/request-meta";
 
 type Bucket = { count: number; resetAt: number };
 
@@ -54,18 +51,10 @@ export function clearHits(key: string): void {
   store.delete(key);
 }
 
-/** عنوان IP الحقيقي للزائر — Cloudflare يمرّره عبر cf-connecting-ip */
+/** عنوان IP الحقيقي للزائر */
 export async function getClientIp(): Promise<string> {
-  try {
-    const h = await headers();
-    return (
-      h.get("cf-connecting-ip") ??
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "unknown"
-    );
-  } catch {
-    return "unknown";
-  }
+  const meta = await getRequestMeta();
+  return meta.ip ?? "unknown";
 }
 
 /** هل هذا الخطأ هو إعادة توجيه Next.js (دخول ناجح)؟ أخطاء NEXT_REDIRECT تحمل digest خاصًا */

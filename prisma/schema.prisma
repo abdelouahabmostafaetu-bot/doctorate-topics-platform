@@ -200,7 +200,14 @@ model User {
   image          String?
   emailVerified  DateTime?
   points         Int            @default(0)
+  signupIp       String?
+  lastIp         String?
+  lastUserAgent  String?
+  lastCountry    String?
+  lastCity       String?
   lastSeenAt     DateTime?
+  lastLoginAt    DateTime?
+  loginCount     Int            @default(0)
   lastPath       String? // آخر صفحة زارها المستخدم (للوحة الإدارة)
   lastPathTitle  String? // عنوان آخر صفحة زارها
   blocked        Boolean        @default(false)
@@ -216,6 +223,7 @@ model User {
   activities     UserActivity[]
   assistantConversations AssistantConversation[]
 
+  @@index([lastSeenAt])
   @@map("users")
 }
 

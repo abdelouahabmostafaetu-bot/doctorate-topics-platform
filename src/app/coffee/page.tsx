@@ -1,15 +1,8 @@
 import type { Metadata } from "next"
-import { Amiri } from "next/font/google"
 import { CcpBox } from "./CcpBox"
 import CoffeeMessageForm from "@/components/coffee-message-form"
 import StatPing from "./StatPing"
 import "./follow.css"
-
-const amiri = Amiri({
-	subsets: ["arabic", "latin"],
-	weight: ["400", "700"],
-	display: "swap",
-})
 
 export const metadata: Metadata = {
 	title: "قهوة الدكتوراه",
@@ -20,7 +13,7 @@ const EMAIL = "epsilon@docmathdz.dev"
 
 export default function CoffeePage() {
 	return (
-		<main className={`fw ${amiri.className}`} dir="rtl">
+		<main className="fw font-article" dir="rtl">
 			{/* عدّاد زيارات الصفحة — يزيد +1 في لوحة الإدارة مع كل زيارة */}
 			<StatPing />
 

@@ -1,4 +1,4 @@
-// فحص صحّي دوري للخدمات التلقائية (FR-705) — يستدعيه Vercel Cron كل 5 دقائق
+// فحص صحّي دوري للخدمات التلقائية (FR-705) — يستدعيه GitHub Actions يوميًا
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkMailHealth } from "@/lib/mail";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return true; // لم يُعرّف سر بعد — لا نمنع الاستخدام محليًا
+  if (!secret) return process.env.NODE_ENV !== "production";
   const authHeader = request.headers.get("authorization");
   if (authHeader === `Bearer ${secret}`) return true;
   const querySecret = request.nextUrl.searchParams.get("secret");

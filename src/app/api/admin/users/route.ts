@@ -5,6 +5,8 @@ import { USERNAME_EMAIL_SUFFIX } from "@/lib/username";
 
 export const dynamic = "force-dynamic";
 
+const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
+
 function toUsername(email: string): string {
   return email.endsWith(USERNAME_EMAIL_SUFFIX)
     ? email.slice(0, -USERNAME_EMAIL_SUFFIX.length)
@@ -31,6 +33,11 @@ export async function GET() {
       blocked: true,
       createdAt: true,
       lastSeenAt: true,
+      lastLoginAt: true,
+      loginCount: true,
+      lastIp: true,
+      lastCountry: true,
+      lastCity: true,
     },
   });
 
@@ -39,6 +46,7 @@ export async function GET() {
     users: users.map((user) => ({
       id: user.id,
       name: user.name,
+      email: user.email,
       username: toUsername(user.email),
       image: user.image,
       role: user.role,
@@ -46,6 +54,11 @@ export async function GET() {
       blocked: user.blocked,
       createdAt: user.createdAt,
       lastSeenAt: user.lastSeenAt,
+      lastLoginAt: user.lastLoginAt,
+      loginCount: user.loginCount,
+      lastIp: user.lastIp,
+      lastCountry: user.lastCountry,
+      lastCity: user.lastCity,
     })),
   });
 }
@@ -60,9 +73,11 @@ export async function PATCH(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     userId?: string;
     blocked?: boolean;
-    action?: "promote";
+    role?: "USER" | "ADMIN";
+    action?: "promote" | "demote";
   } | null;
-  if (!body?.userId) {
+
+  if (!body?.userId || !OBJECT_ID_REGEX.test(body.userId)) {
     return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   }
 
@@ -74,16 +89,32 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
 
-  if (body.action === "promote") {
+  const desiredRole: "USER" | "ADMIN" | undefined =
+    body.role === "ADMIN" || body.action === "promote"
+      ? "ADMIN"
+      : body.role === "USER" || body.action === "demote"
+        ? "USER"
+        : undefined;
+
+  if (desiredRole) {
     if (role !== "SUPER_ADMIN") {
       return NextResponse.json({ error: "super_admin_required" }, { status: 403 });
     }
-    if (target.role !== "USER") {
-      return NextResponse.json({ error: "already_admin" }, { status: 400 });
+    if (target.role === "SUPER_ADMIN") {
+      return NextResponse.json(
+        { error: "cannot_modify_super_admin" },
+        { status: 403 },
+      );
+    }
+    if (body.userId === session?.user?.id) {
+      return NextResponse.json({ error: "cannot_demote_self" }, { status: 400 });
     }
     const updated = await prisma.user.update({
       where: { id: body.userId },
-      data: { role: "ADMIN", adminPerms: [] },
+      data: {
+        role: desiredRole,
+        ...(desiredRole === "USER" ? { adminPerms: [] } : {}),
+      },
       select: { id: true, role: true },
     });
     return NextResponse.json({ user: updated });
@@ -96,10 +127,16 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "cannot_block_self" }, { status: 400 });
   }
   if (target.role === "SUPER_ADMIN") {
-    return NextResponse.json({ error: "cannot_block_super_admin" }, { status: 403 });
+    return NextResponse.json(
+      { error: "cannot_block_super_admin" },
+      { status: 403 },
+    );
   }
   if (target.role === "ADMIN" && role !== "SUPER_ADMIN") {
-    return NextResponse.json({ error: "admin_requires_super_admin" }, { status: 403 });
+    return NextResponse.json(
+      { error: "admin_requires_super_admin" },
+      { status: 403 },
+    );
   }
 
   const updated = await prisma.user.update({

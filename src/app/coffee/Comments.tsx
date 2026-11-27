@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Markdown from "@/components/coffee/Markdown"
 
@@ -422,7 +423,7 @@ export default function Comments({ slug, user }: { slug: string; user: CurrentUs
 			) : (
 				<div className="ip-signin">
 					<span>سجّل الدخول للمشاركة في النقاش.</span>
-					<a href="/api/auth/signin">تسجيل الدخول</a>
+					<Link href="/signin">تسجيل الدخول</Link>
 				</div>
 			)}
 

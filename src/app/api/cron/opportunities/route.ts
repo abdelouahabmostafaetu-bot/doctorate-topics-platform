@@ -1,4 +1,4 @@
-// Daily automatic collection of mathematics PhD opportunities (Vercel Cron).
+// Daily automatic collection of mathematics PhD opportunities (GitHub Actions Cron).
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { runHarvest, lastHarvestRun } from "@/lib/opportunities/harvest";
@@ -9,14 +9,14 @@ export const maxDuration = 60;
 
 function isAuthorized(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
-  if (secret) return request.headers.get("authorization") === `Bearer ${secret}`;
-  // Without CRON_SECRET only Vercel's scheduler is accepted (see middleware).
-  return (request.headers.get("user-agent") ?? "").startsWith("vercel-cron/");
+  if (!secret) return process.env.NODE_ENV !== "production";
+  return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  // Cooldown: the job is idempotent, but never hammer the sources.
+  if (!isAuthorized(request)) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
   const last = await lastHarvestRun();
   if (last && Date.now() - new Date(last.startedAt).getTime() < 30 * 60_000) {
     return NextResponse.json({ skipped: "cooldown", last });

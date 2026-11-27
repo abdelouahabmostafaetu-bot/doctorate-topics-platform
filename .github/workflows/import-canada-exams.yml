@@ -22,17 +22,15 @@ jobs:
             "id": "canada-waterloo-five-v1",
             "method": "tools/call",
             "params": {
-              "name": "import_exam_pdfs_bulk",
+              "name": "add_exams_bulk",
               "arguments": {
-                "attachToExisting": true,
                 "stopOnError": false,
                 "defaults": {
                   "university": "CA - University of Waterloo",
                   "universityAr": "جامعة واترلو",
                   "examType": "specialty",
                   "status": "published",
-                  "durationMinutes": 60,
-                  "generateReader": true
+                  "durationMinutes": 60
                 },
                 "exams": [
                   {
@@ -89,7 +87,7 @@ jobs:
               --header "Authorization: Bearer $MCP_SECRET" \
               --header "Content-Type: application/json" \
               --data-binary @payload.json \
-              "$SITE_ORIGIN/api/mcp-import" || true)
+              "$SITE_ORIGIN/api/mcp" || true)
             if [ "$code" = "200" ] && jq -e '.result.content[0].text' response.json >/dev/null 2>&1; then
               jq -r '.result.content[0].text' response.json | tee import-result.json
               if jq -e '.failedCount == 0 and .importedCount == 5' import-result.json >/dev/null 2>&1; then

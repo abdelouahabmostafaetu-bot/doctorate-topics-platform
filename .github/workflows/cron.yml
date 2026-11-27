@@ -1,0 +1,53 @@
+name: Scheduled Cron Jobs
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Cron endpoint to trigger"
+        required: false
+        default: "both"
+        type: choice
+        options:
+          - both
+          - health
+          - opportunities
+
+permissions:
+  contents: none
+
+jobs:
+  health:
+    name: Daily Health Check (03:00 UTC)
+    if: github.event.schedule == '0 3 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.target == 'both' || inputs.target == 'health'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Call /api/cron/health
+        run: |
+          test -n "$CRON_SECRET" || { echo "CRON_SECRET is not configured"; exit 1; }
+          curl --fail-with-body --silent --show-error --location \
+            --retry 3 --retry-delay 5 --max-time 60 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "https://docmathdz.dev/api/cron/health"
+
+  opportunities:
+    name: Harvest PhD Opportunities (04:30 UTC)
+    if: github.event.schedule == '30 4 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.target == 'both' || inputs.target == 'opportunities'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Call /api/cron/opportunities
+        run: |
+          test -n "$CRON_SECRET" || { echo "CRON_SECRET is not configured"; exit 1; }
+          curl --fail-with-body --silent --show-error --location \
+            --retry 3 --retry-delay 5 --max-time 120 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "https://docmathdz.dev/api/cron/opportunities"

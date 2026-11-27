@@ -1,31 +1,30 @@
-import { getChatProviderConfig, type ChatProviderConfig } from "@/lib/ai/provider";
+import { resolveProvider } from "@/lib/ai/llm";
 import type { Opportunity } from "./store";
 
 type ArFields = Partial<Pick<Opportunity, "titleAr" | "descriptionAr" | "documentsAr">>;
 
-function headers(config: ChatProviderConfig) {
-  return {
-    "Content-Type": "application/json",
-    ...(config.authScheme === "bearer" ? { Authorization: `Bearer ${config.apiKey}` } : { "api-key": config.apiKey }),
-  };
-}
-
 /**
  * Best-effort Arabic translation of an automatically harvested opportunity.
- * Uses whichever chat provider is configured (AI_PROVIDER). Any failure
+ * Uses the unified non-Azure AI provider (`src/lib/ai/llm.ts`). Any failure
  * returns {} and the UI falls back to the English text.
  */
-export async function translateOpportunity(item: Pick<Opportunity, "titleEn" | "descriptionEn" | "documentsEn">): Promise<ArFields> {
+export async function translateOpportunity(
+  item: Pick<Opportunity, "titleEn" | "descriptionEn" | "documentsEn">,
+): Promise<ArFields> {
   if (process.env.OPPORTUNITIES_TRANSLATE === "off") return {};
-  const config = getChatProviderConfig();
-  if (!config) return {};
+  const provider = await resolveProvider("general");
+  if (!provider) return {};
+
   try {
-    const res = await fetch(config.chatUrl, {
+    const res = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: headers(config),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${provider.apiKey}`,
+      },
       signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
-        ...(config.usesV1 ? { model: config.deployment } : {}),
+        model: provider.model,
         stream: false,
         temperature: 0.1,
         max_tokens: 1400,
@@ -35,16 +34,33 @@ export async function translateOpportunity(item: Pick<Opportunity, "titleEn" | "
             content:
               "You translate academic job announcements into clear Modern Standard Arabic for Algerian mathematics students. Translate faithfully; never add facts, amounts or requirements. Keep proper names, institution names, e-mails and URLs in Latin script. Return ONLY a JSON object with keys titleAr, descriptionAr, documentsAr. descriptionAr must be a faithful summary of at most 120 words.",
           },
-          { role: "user", content: JSON.stringify({ title: item.titleEn, description: item.descriptionEn.slice(0, 3500), documents: item.documentsEn }) },
+          {
+            role: "user",
+            content: JSON.stringify({
+              title: item.titleEn,
+              description: item.descriptionEn.slice(0, 3500),
+              documents: item.documentsEn,
+            }),
+          },
         ],
       }),
     });
     if (!res.ok) return {};
-    const data = await res.json();
-    const text: string = data?.choices?.[0]?.message?.content ?? "";
-    const json = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
-    const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-    const out: ArFields = { titleAr: s(json.titleAr, 300), descriptionAr: s(json.descriptionAr, 3000), documentsAr: s(json.documentsAr, 3000) };
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const text = data?.choices?.[0]?.message?.content ?? "";
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start === -1 || end === -1 || end <= start) return {};
+    const json = JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
+    const s = (v: unknown, max: number) =>
+      typeof v === "string" ? v.trim().slice(0, max) : "";
+    const out: ArFields = {
+      titleAr: s(json.titleAr, 300),
+      descriptionAr: s(json.descriptionAr, 3000),
+      documentsAr: s(json.documentsAr, 3000),
+    };
     return /[\u0600-\u06ff]/.test(out.titleAr || "") ? out : {};
   } catch {
     return {};

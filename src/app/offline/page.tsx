@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,12 +17,12 @@ export default function OfflinePage() {
         <br />
         الصفحات التي زرتها سابقًا قد تبقى متاحة بدون إنترنت.
       </p>
-      <a
+      <Link
         href="/"
         className="mt-8 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
       >
         ⭯ إعادة المحاولة
-      </a>
+      </Link>
     </div>
   );
 }

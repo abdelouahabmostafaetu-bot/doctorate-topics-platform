@@ -1,36 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, STIX_Two_Text, Amiri } from "next/font/google";
+import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-600.css";
+import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
+import "@fontsource-variable/stix-two-text/wght.css";
+import "@fontsource-variable/stix-two-text/wght-italic.css";
+import "@fontsource/amiri/arabic-400.css";
+import "@fontsource/amiri/arabic-700.css";
+import "@fontsource/amiri/arabic-400-italic.css";
+import "@fontsource/amiri/arabic-700-italic.css";
+import "@fontsource/amiri/latin-400.css";
+import "@fontsource/amiri/latin-700.css";
+import "@fontsource/amiri/latin-400-italic.css";
+import "@fontsource/amiri/latin-700-italic.css";
 import "katex/dist/katex.min.css";
-import "streamdown/styles.css";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
-import { SiteNotices } from "@/components/assistant/site-notices";
+import { SiteNotices } from "@/components/site-notices";
 import { auth } from "@/auth";
-
-// خط الواجهة — حديث واضح
-const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-});
-
-// خط القراءة الرياضية (LaTeX)
-const stixTwoText = STIX_Two_Text({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-math",
-});
-
-// خط المقالات — أميري نسخي أنيق مصمّم للقراءة الطويلة
-const amiri = Amiri({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-article",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.docmathdz.dev"),
@@ -86,11 +80,21 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const privateMode = process.env.PRIVATE_SITE_MODE === "true";
-  const session = privateMode ? await auth() : null;
-  const privateOwner = privateMode && !!process.env.PRIVATE_ACCESS_EPOCH &&
-    !!process.env.PRIVATE_ADMIN_EMAIL && session?.user?.email?.toLowerCase() === process.env.PRIVATE_ADMIN_EMAIL.toLowerCase() &&
-    session.user.role === "SUPER_ADMIN" && !session.user.blocked && session.user.privateAccessEpoch === process.env.PRIVATE_ACCESS_EPOCH;
+  const session = await auth();
+  const sessionUser = session?.user;
+  const isAuthenticated = Boolean(sessionUser?.id && !sessionUser?.blocked);
+  const privateOwner =
+    privateMode &&
+    Boolean(process.env.PRIVATE_ACCESS_EPOCH) &&
+    Boolean(process.env.PRIVATE_ADMIN_EMAIL) &&
+    Boolean(sessionUser) &&
+    sessionUser?.email?.toLowerCase() ===
+      process.env.PRIVATE_ADMIN_EMAIL?.toLowerCase() &&
+    sessionUser?.role === "SUPER_ADMIN" &&
+    !sessionUser?.blocked &&
+    sessionUser?.privateAccessEpoch === process.env.PRIVATE_ACCESS_EPOCH;
   const showNavigation = !privateMode || privateOwner;
+
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
@@ -100,15 +104,15 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${plexArabic.variable} ${stixTwoText.variable} ${amiri.variable} flex min-h-screen flex-col font-sans antialiased`}
-      >
+      <body className="flex min-h-screen flex-col font-sans antialiased">
         {showNavigation && <Header />}
         {showNavigation && <SiteNotices />}
         <main className="flex-1">{children}</main>
         {showNavigation && <Footer />}
         {!privateMode && <PwaProvider />}
-        {showNavigation && <PresenceHeartbeat />}
+        {showNavigation && isAuthenticated && (
+          <PresenceHeartbeat authenticated={isAuthenticated} />
+        )}
       </body>
     </html>
   );

@@ -16,7 +16,7 @@ async function requireAdmin(): Promise<string> {
 
 function refresh() {
 	revalidatePath("/admin/universities");
-	revalidatePath("/lectures");
+	revalidatePath("/universities");
 	revalidatePath("/search");
 	revalidatePath("/");
 }

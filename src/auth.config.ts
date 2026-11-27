@@ -2,20 +2,46 @@ import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import Google from "next-auth/providers/google";
 
+function sanitizeAuthEnvUrl(key: "AUTH_URL" | "NEXTAUTH_URL") {
+  const raw = process.env[key];
+  if (!raw) return;
+  const cleaned = raw.trim().replace(/^['"]|['"]$/g, "");
+  if (!cleaned) {
+    delete process.env[key];
+    return;
+  }
+  try {
+    const normalized = /^https?:\/\//i.test(cleaned)
+      ? cleaned
+      : `https://${cleaned}`;
+    new URL(normalized);
+    if (normalized !== raw) {
+      process.env[key] = normalized;
+    }
+  } catch {
+    delete process.env[key];
+  }
+}
+
+try {
+  sanitizeAuthEnvUrl("AUTH_URL");
+  sanitizeAuthEnvUrl("NEXTAUTH_URL");
+} catch {
+  // البيئة قد تكون مجمّدة في بعض محركات Edge
+}
+
 // صفحات حساسة لا يفتحها إلا المدير الأعلى، حتى عند إدخال الرابط مباشرة.
 const SUPER_ADMIN_ONLY_PATHS = [
   "/admin/topics/new",
   "/admin/coffee",
   "/admin/duplicates",
   "/admin/contributions",
-  "/admin/lecture-contributions",
   "/admin/reports",
   "/admin/monitoring",
   "/admin/status",
   "/admin/changelog",
   "/admin/library",
   "/admin/universities",
-  "/admin/tinyfish-world",
 ] as const;
 
 const ADMIN_ONLY_PATHS = ["/university-exams"] as const;
@@ -26,107 +52,184 @@ function isSuperAdminOnlyPath(pathname: string) {
   );
 }
 
-function isPublicAuthPath(pathname: string) {
+function isPublicPagePath(pathname: string) {
   return (
     pathname === "/signin" ||
     pathname.startsWith("/signin/") ||
     pathname === "/signup" ||
-    pathname.startsWith("/signup/") ||
-    pathname === "/api/auth" ||
-    pathname.startsWith("/api/auth/") ||
-    // واجهة MCP: لا تُحوَّل إلى صفحة الدخول — لها مصادقتها الخاصة
-    // (Authorization: Bearer <MCP_SECRET>) داخل src/app/api/mcp/route.ts
-    pathname === "/api/mcp" ||
-    pathname.startsWith("/api/mcp/") ||
-    // نقطة الاستيراد الجماعي المباشرة — نفس مصادقة المفتاح داخل
-    // src/app/api/mcp-import/route.ts (تُستعمل من GitHub Actions)
-    pathname === "/api/mcp-import" ||
-    pathname.startsWith("/api/mcp-import/")
+    pathname.startsWith("/signup/")
   );
 }
 
-// إعداد آمن للـ Edge (بدون Prisma) — يُستخدم في middleware وأيضًا داخل auth.ts
+// مسارات API تدير مصادقتها ذاتيًا (أو تعيد 204 للزوار مثل /api/presence)
+function isSelfHandledApiPath(pathname: string) {
+  return (
+    pathname === "/api/auth" ||
+    pathname.startsWith("/api/auth/") ||
+    pathname === "/api/presence" ||
+    pathname.startsWith("/api/presence/") ||
+    pathname === "/api/tips" ||
+    pathname.startsWith("/api/tips/") ||
+    pathname === "/api/logo" ||
+    pathname.startsWith("/api/logo/") ||
+    pathname === "/api/mcp" ||
+    pathname.startsWith("/api/mcp/") ||
+    pathname.startsWith("/api/bot/") ||
+    pathname.startsWith("/api/telegram/") ||
+    pathname.startsWith("/api/sndl/") ||
+    pathname.startsWith("/api/cron/") ||
+    pathname === "/api/theses/harvest" ||
+    pathname === "/api/solutions/moderate"
+  );
+}
+
+const googleClientId = (
+  process.env.AUTH_GOOGLE_ID ||
+  process.env.GOOGLE_CLIENT_ID ||
+  ""
+).trim();
+const googleClientSecret = (
+  process.env.AUTH_GOOGLE_SECRET ||
+  process.env.GOOGLE_CLIENT_SECRET ||
+  ""
+).trim();
+const authSecret = (
+  process.env.AUTH_SECRET ||
+  process.env.NEXTAUTH_SECRET ||
+  ""
+).trim();
+
+// إعداد آمن للـ Edge (صفر استعلامات قاعدة بيانات) — يُستخدم في middleware وأيضًا داخل auth.ts
 export const authConfig = {
+  trustHost: true,
+  basePath: "/api/auth",
+  ...(authSecret ? { secret: authSecret } : {}),
   pages: {
     signIn: "/signin",
   },
   providers: [
     Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      ...(googleClientId ? { clientId: googleClientId } : {}),
+      ...(googleClientSecret ? { clientSecret: googleClientSecret } : {}),
+      allowDangerousEmailAccountLinking: true,
+      profile(profile) {
+        const email = typeof profile.email === "string" ? profile.email.trim() : "";
+        const fallbackName = email ? email.split("@")[0] : "مستخدم";
+        return {
+          id: profile.sub,
+          name: profile.name?.trim() || fallbackName,
+          email,
+          image: profile.picture,
+        };
+      },
     }),
   ],
   callbacks: {
-    // نضيف المعرّف والدور إلى الرمز (token) عند تسجيل الدخول
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as { role?: string }).role ?? "USER";
+        token.role =
+          (user as { role?: "USER" | "ADMIN" | "SUPER_ADMIN" }).role ?? "USER";
       }
       return token;
     },
-    // ننقل المعرّف والدور من الرمز إلى الجلسة (session) لاستخدامها في الصفحات
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as "USER" | "ADMIN" | "SUPER_ADMIN";
+        session.user.id = (token.id as string) ?? "";
+        session.user.role =
+          (token.role as "USER" | "ADMIN" | "SUPER_ADMIN") ?? "USER";
         session.user.blocked = Boolean(token.blocked);
-        session.user.privateAccessEpoch = typeof token.privateAccessEpoch === "string" ? token.privateAccessEpoch : undefined;
+        session.user.privateAccessEpoch =
+          typeof token.privateAccessEpoch === "string"
+            ? token.privateAccessEpoch
+            : undefined;
       }
       return session;
     },
-    // حماية مسارات /admin عبر middleware
     authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = Boolean(auth?.user);
+      const pathname = nextUrl.pathname;
+      const isLoggedIn = Boolean(auth?.user?.id);
       const role = auth?.user?.role;
 
-      // A token minted by the dedicated two-factor flow is required in private mode.
+      // وضع الموقع الخاص (ثنائي العوامل للمالك فقط)
       if (process.env.PRIVATE_SITE_MODE === "true") {
-        const path = nextUrl.pathname;
-        if (path === "/private/signin" || path === "/private/closed" ||
-            path === "/private/contact" || path.startsWith("/api/auth/") ||
-            path === "/api/mcp" || path === "/api/mcp-import") return true;
+        if (
+          pathname === "/private/signin" ||
+          pathname === "/private/closed" ||
+          pathname === "/private/contact" ||
+          pathname.startsWith("/api/auth/") ||
+          pathname === "/api/mcp"
+        ) {
+          return true;
+        }
         const epoch = process.env.PRIVATE_ACCESS_EPOCH;
         const owner = process.env.PRIVATE_ADMIN_EMAIL?.toLowerCase();
-        const authorized = Boolean(epoch && owner && auth?.user?.email?.toLowerCase() === owner &&
-          auth.user.role === "SUPER_ADMIN" && !auth.user.blocked &&
-          auth.user.privateAccessEpoch === epoch);
-        if (!authorized) {
-          if (path.startsWith("/api/")) return new NextResponse("Unauthorized", { status: 401 });
+        const isOwnerAuthorized = Boolean(
+          epoch &&
+            owner &&
+            auth?.user?.email?.toLowerCase() === owner &&
+            auth.user.role === "SUPER_ADMIN" &&
+            !auth.user.blocked &&
+            auth.user.privateAccessEpoch === epoch,
+        );
+        if (!isOwnerAuthorized) {
+          if (pathname.startsWith("/api/")) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+          }
           return NextResponse.redirect(new URL("/private/closed", nextUrl));
         }
         return true;
       }
 
-      // المستخدم المحظور يُمنع من كل الصفحات ما عدا صفحة الدخول
-      if (auth?.user?.blocked && !nextUrl.pathname.startsWith("/signin")) {
-        return false;
+      // مسارات API لا تُحوَّل أبدًا إلى /signin — تعيد رموز HTTP مباشرة أو تعالج نفسها
+      if (pathname.startsWith("/api/")) {
+        if (isSelfHandledApiPath(pathname)) {
+          return true;
+        }
+        if (auth?.user?.blocked) {
+          return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+        if (!isLoggedIn) {
+          return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (
+          pathname.startsWith("/api/admin/") &&
+          role !== "ADMIN" &&
+          role !== "SUPER_ADMIN"
+        ) {
+          return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+        return true;
       }
 
-      // الموقع يتطلب تسجيل الدخول قبل استعمال أي صفحة أو وظيفة.
-      // صفحات الدخول والتسجيل وcallback الخاص بـ NextAuth وواجهة MCP تبقى عامة.
-      if (!isLoggedIn && !isPublicAuthPath(nextUrl.pathname)) {
-        const callbackUrl = `${nextUrl.pathname}${nextUrl.search}`;
+      // المستخدم المحظور يُمنع من كل الصفحات ما عدا صفحة الدخول
+      if (auth?.user?.blocked && !pathname.startsWith("/signin")) {
+        const blockedUrl = new URL("/signin", nextUrl);
+        blockedUrl.searchParams.set("reason", "blocked");
+        return NextResponse.redirect(blockedUrl);
+      }
+
+      // الصفحات تتطلب تسجيل الدخول ما عدا صفحات الدخول والتسجيل
+      if (!isLoggedIn && !isPublicPagePath(pathname)) {
+        const callbackUrl = `${pathname}${nextUrl.search}`;
         const signInUrl = new URL("/signin", nextUrl);
         signInUrl.searchParams.set("callbackUrl", callbackUrl);
         signInUrl.searchParams.set("reason", "auth-required");
         return NextResponse.redirect(signInUrl);
       }
 
-      if (nextUrl.pathname.startsWith("/admin")) {
+      if (pathname.startsWith("/admin")) {
         if (!isLoggedIn || (role !== "ADMIN" && role !== "SUPER_ADMIN")) {
-          return false;
+          return NextResponse.redirect(new URL("/", nextUrl));
         }
-        if (isSuperAdminOnlyPath(nextUrl.pathname) && role !== "SUPER_ADMIN") {
-          return false;
+        if (isSuperAdminOnlyPath(pathname) && role !== "SUPER_ADMIN") {
+          return NextResponse.redirect(new URL("/admin", nextUrl));
         }
       }
 
       if (
         ADMIN_ONLY_PATHS.some(
-          (base) =>
-            nextUrl.pathname === base ||
-            nextUrl.pathname.startsWith(`${base}/`),
+          (base) => pathname === base || pathname.startsWith(`${base}/`),
         ) &&
         role !== "ADMIN" &&
         role !== "SUPER_ADMIN"

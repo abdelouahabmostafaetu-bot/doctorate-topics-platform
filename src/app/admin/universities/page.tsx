@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowLeftRight, BookOpen, Building2, GraduationCap, Search, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { mergeUniversities, setUniversityLogo } from "./actions";
-import { UniversityLogo } from "@/components/lectures/university-logo";
+import { UniversityLogo } from "@/components/university-logo";
 
 export const dynamic = "force-dynamic";
 const selectClass = "mt-1.5 h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-primary/10";
@@ -34,7 +34,7 @@ export default async function AdminUniversitiesPage() {
 			</section>
 
 			<section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-				<div className="flex items-center justify-between border-b bg-secondary/25 px-4 py-3"><div><h3 className="text-sm font-bold">دليل الجامعات والشعارات</h3><p className="text-[10px] text-muted-foreground">ابحث عن شعار كل جامعة، انسخ رابط الصورة، ثم احفظه هنا ليظهر في صفحة المحاضرات.</p></div><span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] text-muted-foreground">{universities.length} جامعة</span></div>
+				<div className="flex items-center justify-between border-b bg-secondary/25 px-4 py-3"><div><h3 className="text-sm font-bold">دليل الجامعات والشعارات</h3><p className="text-[10px] text-muted-foreground">ابحث عن شعار كل جامعة، انسخ رابط الصورة، ثم احفظه هنا ليظهر في دليل الجامعات.</p></div><span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] text-muted-foreground">{universities.length} جامعة</span></div>
 				<div className="divide-y">{universities.map((u) => {
 					const title = u.nameAr?.trim() || u.name;
 					const searchUrl = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(u.name + " logo شعار");

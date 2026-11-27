@@ -4,9 +4,6 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const WINDOW_HOURS = Number(process.env.ASSISTANT_WINDOW_HOURS ?? 4);
-const WINDOW_MS = WINDOW_HOURS * 60 * 60 * 1000;
-const ASSISTANT_LIMIT = Number(process.env.ASSISTANT_MESSAGES ?? 50);
 const DAILY_MESSAGES = Number(process.env.AI_DAILY_MESSAGES ?? 30);
 const DAILY_IMAGES = Number(process.env.AI_DAILY_IMAGES ?? 5);
 const DAILY_FILES = Number(process.env.AI_DAILY_FILES ?? 3);
@@ -38,14 +35,6 @@ function timeAgo(d: Date | string | null | undefined): string {
   const days = Math.floor(h / 24);
   if (days < 30) return `منذ ${days} يوم`;
   return fmtDate(dt);
-}
-
-function resetIn(windowStart: Date): string {
-  const ms = windowStart.getTime() + WINDOW_MS - Date.now();
-  if (ms <= 0) return "انتهت (ستُفتح عند الرسالة التالية)";
-  const h = Math.floor(ms / 3_600_000);
-  const m = Math.max(1, Math.ceil((ms % 3_600_000) / 60_000));
-  return h > 0 ? `${h} س و ${m} د` : `${m} د`;
 }
 
 type UserMini = {
@@ -84,14 +73,6 @@ export default async function AdminAiUsagePage() {
     files: number;
     updatedAt: Date;
   }> = [];
-  let mathoraRows: Array<{
-    id: string;
-    userId: string;
-    windowStart: Date;
-    count: number;
-    totalCount?: number;
-    updatedAt?: Date;
-  }> = [];
 
   try {
     readingToday = await prisma.aiUsage.findMany({
@@ -114,20 +95,9 @@ export default async function AdminAiUsagePage() {
     // ignore if partial
   }
 
-  try {
-    mathoraRows = await prisma.assistantUsage.findMany({
-      orderBy: { count: "desc" },
-      take: 200,
-    });
-  } catch {
-    if (!error)
-      error = "تعذر قراءة assistant_usage — تأكد من وجود model AssistantUsage";
-  }
-
   const userIds = new Set<string>();
   for (const r of readingToday) userIds.add(r.userId);
   for (const r of readingRecent) userIds.add(r.userId);
-  for (const r of mathoraRows) userIds.add(r.userId);
 
   const users = userIds.size
     ? await prisma.user
@@ -146,7 +116,6 @@ export default async function AdminAiUsagePage() {
     : [];
   const userMap = new Map(users.map((u) => [u.id, u]));
 
-  // تجميع قراءة 7/30 يوم
   type Agg = {
     userId: string;
     messages7: number;
@@ -196,44 +165,14 @@ export default async function AdminAiUsagePage() {
     }
   }
 
-  // Mathora map
-  const mathoraByUser = new Map(mathoraRows.map((m) => [m.userId, m]));
-  for (const m of mathoraRows) ensure(m.userId);
+  const rows = [...agg.values()].sort(
+    (a, b) => (b.lastAt?.getTime() ?? 0) - (a.lastAt?.getTime() ?? 0),
+  );
 
-  const rows = [...agg.values()].sort((a, b) => {
-    const ta = a.lastAt?.getTime() ?? 0;
-    const tb = b.lastAt?.getTime() ?? 0;
-    const ma = mathoraByUser.get(a.userId);
-    const mb = mathoraByUser.get(b.userId);
-    const la = Math.max(
-      ta,
-      ma?.updatedAt?.getTime?.() ?? ma?.windowStart.getTime() ?? 0,
-    );
-    const lb = Math.max(
-      tb,
-      mb?.updatedAt?.getTime?.() ?? mb?.windowStart.getTime() ?? 0,
-    );
-    return lb - la;
-  });
-
-  // إحصائيات عامة
   const sumTodayMsg = readingToday.reduce((s, r) => s + r.messages, 0);
   const sumTodayImg = readingToday.reduce((s, r) => s + r.images, 0);
   const sumTodayFiles = readingToday.reduce((s, r) => s + r.files, 0);
   const activeReadingToday = readingToday.filter((r) => r.messages > 0).length;
-  const now = Date.now();
-  const mathoraActiveWindow = mathoraRows.filter((m) => {
-    const inWindow = now - m.windowStart.getTime() < WINDOW_MS;
-    return inWindow && m.count > 0;
-  }).length;
-  const mathoraMsgsWindow = mathoraRows.reduce((s, m) => {
-    const inWindow = now - m.windowStart.getTime() < WINDOW_MS;
-    return s + (inWindow ? m.count : 0);
-  }, 0);
-  const mathoraLifetimeAll = mathoraRows.reduce(
-    (s, m) => s + (typeof m.totalCount === "number" ? m.totalCount : m.count),
-    0,
-  );
 
   return (
     <div className="space-y-5 text-sm" dir="rtl">
@@ -241,7 +180,7 @@ export default async function AdminAiUsagePage() {
         <div>
           <h2 className="text-base font-bold">📈 استخدام الذكاء الاصطناعي</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            من يستخدم Mathora ووضع القراءة، وكم رسالة/صورة/ملف، وآخر نشاط
+            إحصائيات الرسائل والصور والملفات المعالجة خلال آخر 30 يومًا
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -266,10 +205,9 @@ export default async function AdminAiUsagePage() {
         </div>
       ) : null}
 
-      {/* بطاقات ملخص */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          label="رسائل القراءة اليوم"
+          label="رسائل اليوم"
           value={String(sumTodayMsg)}
           hint={`حد المستخدم: ${DAILY_MESSAGES}/يوم · مستخدمون نشطون: ${activeReadingToday}`}
         />
@@ -279,77 +217,39 @@ export default async function AdminAiUsagePage() {
           hint={`حدود: ${DAILY_IMAGES} صور · ${DAILY_FILES} ملفات`}
         />
         <StatCard
-          label="Mathora (النافذة الحالية)"
-          value={String(mathoraMsgsWindow)}
-          hint={`${mathoraActiveWindow} مستخدم · حد ${ASSISTANT_LIMIT} / ${WINDOW_HOURS}س`}
-        />
-        <StatCard
-          label="إجمالي Mathora المسجّل"
-          value={String(mathoraLifetimeAll)}
-          hint={`${mathoraRows.length} مستخدم استخدم Mathora`}
+          label="مستخدمون نشطون (30 يوم)"
+          value={String(rows.length)}
+          hint={`التاريخ الحالي: ${day} (UTC)`}
         />
       </div>
 
-      <div className="rounded-xl border border-amber-200/70 bg-amber-50/50 p-3 text-[11px] leading-6 text-muted-foreground dark:border-amber-900/40 dark:bg-amber-950/20">
-        <b className="text-foreground">ملاحظة:</b> لا نحفظ نص المحادثة (خصوصية).
-        نعرض فقط العدادات ووقت آخر استخدام. وضع القراءة = DeepSeek على صفحة
-        الموضوع. Mathora = Kimi على الصفحة الرئيسية وباقي الصفحات. اليوم = {day}{" "}
-        (UTC).
-      </div>
-
-      {/* جدول موحّد */}
       <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full min-w-[920px] text-right text-xs">
+        <table className="w-full min-w-[680px] text-right text-xs">
           <thead>
             <tr className="border-b bg-secondary/50">
               <th className="p-2.5 font-bold">المستخدم</th>
               <th className="p-2.5 font-bold">آخر استخدام AI</th>
-              <th className="p-2.5 font-bold">قراءة اليوم</th>
-              <th className="p-2.5 font-bold">قراءة 7 أيام</th>
-              <th className="p-2.5 font-bold">قراءة 30 يوم</th>
-              <th className="p-2.5 font-bold">Mathora (نافذة)</th>
-              <th className="p-2.5 font-bold">Mathora إجمالي</th>
-              <th className="p-2.5 font-bold">إعادة ضبط Mathora</th>
+              <th className="p-2.5 font-bold">استخدام اليوم</th>
+              <th className="p-2.5 font-bold">7 أيام</th>
+              <th className="p-2.5 font-bold">30 يوم</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={5}
                   className="p-6 text-center text-muted-foreground"
                 >
-                  لا يوجد استخدام مسجّل بعد — بعد أول رسالة من عضو ستظهر هنا.
+                  لا يوجد استخدام مسجّل بعد.
                 </td>
               </tr>
             ) : (
               rows.map((r) => {
                 const u = userMap.get(r.userId);
-                const m = mathoraByUser.get(r.userId);
-                const mLast =
-                  m?.updatedAt ?? (m && m.count > 0 ? m.windowStart : null);
-                const lastCandidates = [r.lastAt, mLast].filter(
-                  Boolean,
-                ) as Date[];
-                const last =
-                  lastCandidates.length > 0
-                    ? new Date(
-                        Math.max(...lastCandidates.map((d) => d.getTime())),
-                      )
-                    : null;
-                const inWindow = m && now - m.windowStart.getTime() < WINDOW_MS;
-                const mCount = inWindow ? m!.count : 0;
-                const mTotal =
-                  typeof m?.totalCount === "number"
-                    ? m.totalCount
-                    : (m?.count ?? 0);
                 const readingPct = Math.min(
                   100,
                   Math.round((r.todayMessages / DAILY_MESSAGES) * 100),
-                );
-                const mathoraPct = Math.min(
-                  100,
-                  Math.round((mCount / ASSISTANT_LIMIT) * 100),
                 );
 
                 return (
@@ -390,15 +290,10 @@ export default async function AdminAiUsagePage() {
                       </div>
                     </td>
                     <td className="p-2.5">
-                      <div className="font-medium">{timeAgo(last)}</div>
+                      <div className="font-medium">{timeAgo(r.lastAt)}</div>
                       <div className="text-[10px] text-muted-foreground">
-                        {fmtDate(last)}
+                        {fmtDate(r.lastAt)}
                       </div>
-                      {u?.lastSeenAt ? (
-                        <div className="mt-0.5 text-[10px] text-muted-foreground">
-                          متصل بالموقع: {timeAgo(u.lastSeenAt)}
-                        </div>
-                      ) : null}
                     </td>
                     <td className="p-2.5">
                       <div className="font-bold">
@@ -424,191 +319,12 @@ export default async function AdminAiUsagePage() {
                         {r.files30}
                       </div>
                     </td>
-                    <td className="p-2.5">
-                      {m ? (
-                        <>
-                          <div className="font-bold">
-                            {mCount}
-                            <span className="font-normal text-muted-foreground">
-                              /{ASSISTANT_LIMIT}
-                            </span>
-                          </div>
-                          <Bar pct={mathoraPct} tone="silver" />
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
-                    </td>
-                    <td className="p-2.5 font-mono" dir="ltr">
-                      {m ? mTotal : "—"}
-                    </td>
-                    <td className="p-2.5 text-[11px]">
-                      {m && inWindow && mCount > 0 ? (
-                        <>
-                          <div>⏳ {resetIn(m.windowStart)}</div>
-                          <div className="text-[10px] text-muted-foreground">
-                            بدأ: {fmtDate(m.windowStart)}
-                          </div>
-                        </>
-                      ) : m ? (
-                        <span className="text-muted-foreground">
-                          نافذة جديدة
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
                   </tr>
                 );
               })
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* قسم Mathora فقط — مرتب حسب الاستهلاك */}
-      <div className="space-y-2">
-        <h3 className="text-sm font-bold">
-          🤖 Mathora — تفاصيل النافذة ({WINDOW_HOURS} ساعات)
-        </h3>
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[640px] text-right text-xs">
-            <thead>
-              <tr className="border-b bg-secondary/50">
-                <th className="p-2.5">#</th>
-                <th className="p-2.5">المستخدم</th>
-                <th className="p-2.5">رسائل النافذة</th>
-                <th className="p-2.5">المتبقي</th>
-                <th className="p-2.5">بداية النافذة</th>
-                <th className="p-2.5">إعادة الضبط بعد</th>
-                <th className="p-2.5">إجمالي الحياة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mathoraRows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="p-5 text-center text-muted-foreground"
-                  >
-                    لا أحد استخدم Mathora بعد
-                  </td>
-                </tr>
-              ) : (
-                mathoraRows
-                  .slice()
-                  .sort((a, b) => {
-                    const ca =
-                      now - a.windowStart.getTime() < WINDOW_MS ? a.count : 0;
-                    const cb =
-                      now - b.windowStart.getTime() < WINDOW_MS ? b.count : 0;
-                    return cb - ca || b.count - a.count;
-                  })
-                  .map((m, i) => {
-                    const u = userMap.get(m.userId);
-                    const inWindow = now - m.windowStart.getTime() < WINDOW_MS;
-                    const count = inWindow ? m.count : 0;
-                    const left = Math.max(0, ASSISTANT_LIMIT - count);
-                    const total =
-                      typeof m.totalCount === "number" ? m.totalCount : m.count;
-                    return (
-                      <tr key={m.id} className="border-b last:border-0">
-                        <td className="p-2.5 text-muted-foreground">{i + 1}</td>
-                        <td className="p-2.5">
-                          <div className="font-bold">{u?.name || "—"}</div>
-                          <div
-                            className="text-[10px] text-muted-foreground"
-                            dir="ltr"
-                          >
-                            {u?.email || m.userId}
-                          </div>
-                        </td>
-                        <td className="p-2.5 font-bold">
-                          {count}/{ASSISTANT_LIMIT}
-                        </td>
-                        <td className="p-2.5">{left}</td>
-                        <td className="p-2.5 text-[11px]">
-                          {fmtDate(m.windowStart)}
-                        </td>
-                        <td className="p-2.5 text-[11px]">
-                          {inWindow && count > 0 ? resetIn(m.windowStart) : "—"}
-                        </td>
-                        <td className="p-2.5 font-mono" dir="ltr">
-                          {total}
-                        </td>
-                      </tr>
-                    );
-                  })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* قراءة اليوم فقط */}
-      <div className="space-y-2">
-        <h3 className="text-sm font-bold">
-          📖 وضع القراءة — اليوم ({day} UTC)
-        </h3>
-        <div className="overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[560px] text-right text-xs">
-            <thead>
-              <tr className="border-b bg-secondary/50">
-                <th className="p-2.5">#</th>
-                <th className="p-2.5">المستخدم</th>
-                <th className="p-2.5">رسائل</th>
-                <th className="p-2.5">صور</th>
-                <th className="p-2.5">ملفات</th>
-                <th className="p-2.5">آخر رسالة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {readingToday.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="p-5 text-center text-muted-foreground"
-                  >
-                    لا استخدام لقراءة اليوم بعد
-                  </td>
-                </tr>
-              ) : (
-                readingToday.map((r, i) => {
-                  const u = userMap.get(r.userId);
-                  return (
-                    <tr key={r.id} className="border-b last:border-0">
-                      <td className="p-2.5 text-muted-foreground">{i + 1}</td>
-                      <td className="p-2.5">
-                        <div className="font-bold">{u?.name || "—"}</div>
-                        <div
-                          className="text-[10px] text-muted-foreground"
-                          dir="ltr"
-                        >
-                          {u?.email || r.userId}
-                        </div>
-                      </td>
-                      <td className="p-2.5 font-bold">
-                        {r.messages}/{DAILY_MESSAGES}
-                      </td>
-                      <td className="p-2.5">
-                        {r.images}/{DAILY_IMAGES}
-                      </td>
-                      <td className="p-2.5">
-                        {r.files}/{DAILY_FILES}
-                      </td>
-                      <td className="p-2.5 text-[11px]">
-                        <div>{timeAgo(r.updatedAt)}</div>
-                        <div className="text-muted-foreground">
-                          {fmtDate(r.updatedAt)}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
       </div>
     </div>
   );
@@ -634,21 +350,11 @@ function StatCard({
   );
 }
 
-function Bar({
-  pct,
-  tone = "primary",
-}: {
-  pct: number;
-  tone?: "primary" | "silver";
-}) {
-  const cls =
-    tone === "silver"
-      ? "bg-gradient-to-l from-[#a1a1aa] to-[#d4d4d8]"
-      : "bg-primary/80";
+function Bar({ pct }: { pct: number }) {
   return (
     <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-secondary">
       <div
-        className={`h-full rounded-full ${cls}`}
+        className="h-full rounded-full bg-primary/80"
         style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
       />
     </div>

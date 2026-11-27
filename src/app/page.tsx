@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { AdminLecturesButton } from "@/components/lectures/admin-lectures-button";
 
 export const revalidate = 3600; // ISR — تتجدد الصفحة كل ساعة (قرار AD-03)
 
@@ -110,8 +109,6 @@ export default async function HomePage() {
             </span>
             أطروحات ومذكّرات
           </Link>
-          {/* يظهر للأدمين فقط — مكوّن عميل يفحص الجلسة لأن الصفحة مخزّنة (ISR) */}
-          <AdminLecturesButton />
           <Link
             href="/coffee"
             className="group flex items-center gap-2.5 rounded-full border border-amber-400/50 bg-white px-5 py-2.5 font-medium text-amber-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/15 dark:bg-transparent dark:text-amber-400"

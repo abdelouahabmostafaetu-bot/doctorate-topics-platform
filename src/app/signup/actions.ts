@@ -1,7 +1,5 @@
 "use server";
 
-// إنشاء حساب جديد: اسم مستخدم + كلمة مرور + الصفة (طالب/أستاذ) + الموافقة على الشروط
-// محمي بـ: Cloudflare Turnstile (ضد الروبوتات) + حد إنشاء الحسابات لكل IP
 import { AuthError } from "next-auth";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
@@ -9,16 +7,14 @@ import { signIn } from "@/auth";
 import { usernameToEmail, USERNAME_REGEX } from "@/lib/username";
 import { safeInternalPath } from "@/lib/safe-redirect";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { getClientIp, isRateLimited, recordHit } from "@/lib/rate-limit";
+import { isRateLimited, recordHit } from "@/lib/rate-limit";
+import { getRequestMeta } from "@/lib/request-meta";
 
 export type SignupFormState = { error?: string };
 
-// 3 حسابات جديدة كحد أقصى لكل IP في الساعة
 const SIGNUP_LIMIT = 3;
 const SIGNUP_WINDOW_MS = 60 * 60_000;
 
-// Turnstile يُضيف حقلًا مخفيًا اسمه cf-turnstile-response داخل النموذج.
-// نقرأ الاسمين احتياطًا (الحقل المخفي الخاص بنا + حقل Turnstile القياسي).
 function readTurnstileToken(formData: FormData): string | undefined {
   const fromWidget = formData.get("cf-turnstile-response");
   const fromHidden = formData.get("cf-turnstile-token");
@@ -33,7 +29,9 @@ export async function registerAction(
   _prevState: SignupFormState,
   formData: FormData,
 ): Promise<SignupFormState> {
-  if (process.env.PRIVATE_SITE_MODE === "true") return { error: "التسجيل متوقف مؤقتًا." };
+  if (process.env.PRIVATE_SITE_MODE === "true") {
+    return { error: "التسجيل متوقف مؤقتًا." };
+  }
   const username = ((formData.get("username") as string) || "").trim();
   const password = (formData.get("password") as string) || "";
   const confirmPassword = (formData.get("confirmPassword") as string) || "";
@@ -41,7 +39,6 @@ export async function registerAction(
   const agree = formData.get("agree");
   const callbackUrl = safeInternalPath(formData.get("callbackUrl"));
 
-  // التحقق من المدخلات
   if (!USERNAME_REGEX.test(username)) {
     return {
       error:
@@ -61,9 +58,9 @@ export async function registerAction(
     return { error: "يجب الموافقة على شروط الاستخدام لإنشاء الحساب" };
   }
 
-  const ip = await getClientIp();
+  const meta = await getRequestMeta();
+  const ip = meta.ip ?? "unknown";
 
-  // التحقق من أن الزائر إنسان (يُتخطى تلقائيًا إن لم تُضبط مفاتيح Turnstile)
   const human = await verifyTurnstile(readTurnstileToken(formData), ip);
   if (!human.ok) {
     return {
@@ -71,7 +68,6 @@ export async function registerAction(
     };
   }
 
-  // حد إنشاء الحسابات ضد التسجيل الآلي الجماعي
   const rateKey = `signup:${ip}`;
   const gate = isRateLimited(rateKey, SIGNUP_LIMIT);
   if (gate.limited) {
@@ -81,14 +77,16 @@ export async function registerAction(
     };
   }
 
-  // هل الاسم محجوز؟
   const email = usernameToEmail(username);
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existing = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
   if (existing) {
     return { error: "اسم المستخدم محجوز — اختر اسمًا آخر" };
   }
 
-  // إنشاء الحساب
+  const now = new Date();
   const passwordHash = await bcrypt.hash(password, 10);
   await prisma.user.create({
     data: {
@@ -96,11 +94,16 @@ export async function registerAction(
       name: username,
       passwordHash,
       userType,
+      signupIp: meta.ip,
+      lastIp: meta.ip,
+      lastUserAgent: meta.userAgent,
+      lastCountry: meta.country,
+      lastCity: meta.city,
+      lastSeenAt: now,
     },
   });
   recordHit(rateKey, SIGNUP_WINDOW_MS);
 
-  // تسجيل الدخول تلقائيًا بعد إنشاء الحساب
   try {
     await signIn("credentials", {
       username,
