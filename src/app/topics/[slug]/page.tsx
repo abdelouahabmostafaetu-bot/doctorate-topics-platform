@@ -232,29 +232,6 @@ export default async function TopicPage({
                   compact
                 />
               </div>
-              {p.title && (
-                <p
-                  dir="ltr"
-                  className="mt-1 text-left text-xs font-medium text-muted-foreground"
-                >
-                  {p.title}
-                </p>
-              )}
-              {p.tags.length > 0 && (
-                <div
-                  dir="ltr"
-                  className="mt-1.5 flex flex-wrap justify-start gap-x-2 gap-y-0.5"
-                >
-                  {p.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] text-muted-foreground"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              )}
               <div className="mt-3">
                 <MathContent content={p.statement} />
               </div>
