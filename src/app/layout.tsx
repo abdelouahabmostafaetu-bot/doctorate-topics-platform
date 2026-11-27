@@ -21,7 +21,7 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { PwaProvider } from "@/components/pwa/pwa-provider";
+import { SwCleanup } from "@/components/sw-cleanup";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { SiteNotices } from "@/components/site-notices";
 import { auth } from "@/auth";
@@ -54,12 +54,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-  },
-  manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "DocMath DZ",
   },
   robots: {
     index: true,
@@ -109,7 +103,7 @@ export default async function RootLayout({
         {showNavigation && <SiteNotices />}
         <main className="flex-1">{children}</main>
         {showNavigation && <Footer />}
-        {!privateMode && <PwaProvider />}
+        <SwCleanup />
         {showNavigation && isAuthenticated && (
           <PresenceHeartbeat authenticated={isAuthenticated} />
         )}
