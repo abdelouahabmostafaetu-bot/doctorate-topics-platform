@@ -1,74 +1,72 @@
-import type { Metadata } from "next"
-import { CcpBox } from "./CcpBox"
-import CoffeeMessageForm from "@/components/coffee-message-form"
-import StatPing from "./StatPing"
-import "./follow.css"
+import type { Metadata } from "next";
+import Image from "next/image";
+import { Mail } from "lucide-react";
+import "./profile.css";
 
 export const metadata: Metadata = {
-	title: "قهوة الدكتوراه",
-	description: "من أنا، وما هذا الموقع، وكيف تتواصل معي أو تدعمه — باختصار.",
-}
-
-const EMAIL = "epsilon@docmathdz.dev"
+  title: "قهوة الدكتوراه",
+  description: "نبذة عن صاحب منصة DocMath DZ وشكر لكل من ساهم في إنشائها.",
+};
 
 export default function CoffeePage() {
-	return (
-		<main className="fw font-article" dir="rtl">
-			{/* عدّاد زيارات الصفحة — يزيد +1 في لوحة الإدارة مع كل زيارة */}
-			<StatPing />
+  return (
+    <main className="coffee-profile" dir="rtl">
+      <div className="coffee-profile__wrap">
+        <header className="coffee-profile__header">
+          <span className="coffee-profile__eyebrow">قهوة الدكتوراه</span>
+          <h1>أهلًا، وشكرًا لزيارتك</h1>
+        </header>
 
-			<div className="fw__wrap">
-				<h1 className="fw__title">قهوة الدكتوراه ☕</h1>
-				<div className="fw__orn">❦</div>
+        <section className="coffee-profile__intro" aria-labelledby="about-heading">
+          <div className="coffee-profile__portrait">
+            <Image
+              src="/images/coffee/profile.jpg"
+              alt="الصورة الشخصية لصاحب الموقع"
+              width={456}
+              height={712}
+              priority
+              sizes="(max-width: 640px) 128px, 216px"
+            />
+          </div>
+          <div className="coffee-profile__bio">
+            <span className="coffee-profile__label">من أنا</span>
+            <h2 id="about-heading">طالب رياضيات، وشغوف بالمعرفة</h2>
+            <p>
+              أنا طالب في جامعة عبد الحفيظ بوالصوف بميلة، تخصص الرياضيات الأساسية.
+              يسعدني أن أشارك هذه المساحة مع كل من يجمعنا بهم حبّ الرياضيات والتعلّم.
+            </p>
+            <a
+              className="coffee-profile__university"
+              href="https://www.univ-mila.dz/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="زيارة الموقع الرسمي لجامعة ميلة"
+            >
+              <span className="coffee-profile__logo">
+                <Image src="/images/coffee/university-mila-logo.png" alt="شعار جامعة عبد الحفيظ بوالصوف بميلة" width={162} height={40} />
+              </span>
+              <span>جامعة عبد الحفيظ بوالصوف · ميلة</span>
+            </a>
+          </div>
+        </section>
 
-				<section className="fw__section">
-					<h2 className="fw__h2">من أنا</h2>
-					<p className="fw__p">
-						طالبُ ماستر يحبُّ الرياضياتِ والبرمجةَ والذكاءَ الاصطناعي،
-						ويعملُ على هذا الموقعِ في وقتِ فراغِه — للمتعةِ لا للمقابل.
-					</p>
-				</section>
+        <section className="coffee-profile__thanks" aria-labelledby="thanks-heading">
+          <span className="coffee-profile__label">كلمة شكر</span>
+          <h2 id="thanks-heading">شكرًا من القلب</h2>
+          <p>
+            أتقدّم بخالص الشكر لكل من ساعد في إنشاء هذا الموقع وتطويره،
+            ولكل من ساهم بفكرة أو جهد أو كلمة طيبة. دعمكم محلّ تقدير وامتنان.
+          </p>
+        </section>
 
-				<section className="fw__section">
-					<h2 className="fw__h2">ما هذا الموقع</h2>
-					<p className="fw__p">
-						أرشيفٌ مجانيٌّ لمواضيعِ مسابقاتِ الدكتوراه في الرياضيات،
-						مرتّبةً حسبَ الجامعةِ والسنةِ والتخصّص، مع بحثٍ سريعٍ
-						وتحميلٍ في ملفات PDF.
-					</p>
-					<p className="fw__p">
-						الموقعُ <strong>مجانيٌّ إلى الأبد</strong> — لا اشتراكَ ولا
-						إعلاناتِ ولا مقابل. صُنع ليُعين، لا ليَربح.
-					</p>
-				</section>
-
-				<section className="fw__section">
-					<h2 className="fw__h2">الدعم</h2>
-					<p className="fw__p">
-						استضافةُ الموقعِ ونطاقُه يكلّفان نحوَ مئةِ دولارٍ سنويًّا.
-						فإن أردتَ أن يبقى واقفًا، فمساهمتُك — ولو دينارًا واحدًا —
-						تذهبُ إلى تكلفةِ الاستضافةِ والنطاقِ مباشرة.
-						ومن لم يستطع فدعوةٌ طيّبةٌ تكفيني.
-					</p>
-
-					<CcpBox />
-
-					<CoffeeMessageForm />
-				</section>
-
-				<section className="fw__section">
-					<h2 className="fw__h2">التواصل</h2>
-					<p className="fw__p">
-						وجدتَ خللًا أو عندك اقتراح؟ راسلني ولا تتحرّج:{" "}
-						<a href={`mailto:${EMAIL}`} dir="ltr">
-							{EMAIL}
-						</a>
-					</p>
-				</section>
-
-				<div className="fw__orn fw__orn--sm">✴</div>
-				<p className="fw__coffee">ولا تنسَ قهوتَك اليوم ☕</p>
-			</div>
-		</main>
-	)
+        <footer className="coffee-profile__contact">
+          <span>للتواصل</span>
+          <a href="mailto:edumoustapha60@gmail.com">
+            <Mail size={17} aria-hidden="true" />
+            <span dir="ltr">edumoustapha60@gmail.com</span>
+          </a>
+        </footer>
+      </div>
+    </main>
+  );
 }
