@@ -2,13 +2,24 @@
   "name": "doctorate-topics-platform",
   "version": "0.17.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ]
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate && node scripts/copy-pdf-worker.mjs",
+    "check": "tsc --noEmit && next lint",
+    "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "import": "tsx scripts/import-from-mylibrary.ts",
@@ -35,7 +46,6 @@
     "@auth/prisma-adapter": "^2.7.4",
     "@aws-sdk/client-s3": "^3.700.0",
     "@aws-sdk/s3-request-presigner": "^3.700.0",
-    "@azure/storage-blob": "^12.26.0",
     "@fontsource-variable/stix-two-text": "^5.3.0",
     "@fontsource/amiri": "^5.3.0",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
@@ -67,6 +77,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@azure/storage-blob": "^12.26.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/katex": "^0.16.8",
     "@types/node": "^22",

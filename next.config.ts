@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const securityHeaders = [
@@ -9,18 +10,51 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
 ];
 
+// مسارات تحتاج ثنائيات Chromium/Canvas وقت التشغيل (توليد PDF وصور المشاركة وجلسة SNDL)
+const chromiumFiles = [
+  "./node_modules/@sparticuz/chromium/bin/**",
+  "./node_modules/@napi-rs/canvas/**",
+  "./node_modules/@napi-rs/canvas-linux-x64-gnu/**",
+];
+const pdfImageFiles = [
+  "./public/images/pdf-cover.jpg",
+  "./public/images/pdf-back.jpg",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  // Appwrite Sites يكتشف مخرجات standalone تلقائيًا ويشغّلها — يقلّص حزمة النشر بشكل كبير
+  output: "standalone",
+  // تثبيت جذر التتبع على مجلد المشروع حتى لا تُبنى مخرجات standalone داخل مسار متداخل
+  outputFileTracingRoot: path.join(import.meta.dirname),
+  // الفحوص تُدار محليًا/في CI عبر npm run check بدل إبطاء بناء النشر
+  eslint: { ignoreDuringBuilds: true },
+  typescript: { ignoreBuildErrors: true },
   serverExternalPackages: ["puppeteer-core", "@sparticuz/chromium", "@napi-rs/canvas", "pdfjs-dist"],
   outputFileTracingIncludes: {
+    // محرك Prisma (MongoDB) يُقرأ وقت التشغيل وقد يفوته التتبع التلقائي في وضع standalone
+    "/**": ["./node_modules/.prisma/client/**"],
+    "/api/bot/pdf": [...chromiumFiles, ...pdfImageFiles],
+    "/api/bot/count": [...chromiumFiles, ...pdfImageFiles],
+    "/api/admin/social-image": chromiumFiles,
+    "/api/sndl/diag": chromiumFiles,
+  },
+  outputFileTracingExcludes: {
     "/**": [
-      "./node_modules/@sparticuz/chromium/bin/**",
-      "./node_modules/@napi-rs/canvas/**",
-      "./node_modules/@napi-rs/canvas-linux-x64-gnu/**",
-      "./node_modules/pdfjs-dist/**",
-      "./public/images/pdf-cover.jpg",
-      "./public/images/pdf-back.jpg",
+      "./scripts/**",
+      "./docs/**",
+      "./**/*.md",
+      "./.git/**",
+      "./node_modules/@napi-rs/canvas-darwin-*/**",
+      "./node_modules/@napi-rs/canvas-win32-*/**",
+      "./node_modules/@napi-rs/canvas-linux-arm64-*/**",
+      "./node_modules/@napi-rs/canvas-linux-x64-musl/**",
+      "./node_modules/@next/swc-darwin-*/**",
+      "./node_modules/@next/swc-win32-*/**",
+      "./node_modules/@next/swc-linux-arm64-*/**",
+      // TypeScript يُسحب عبر اعتماد اختياري لـ @prisma/client ولا حاجة له وقت التشغيل
+      "./node_modules/typescript/**",
     ],
   },
   experimental: {
@@ -36,6 +70,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: securityHeaders },
       { source: "/:path(icon.png|apple-icon.png|opengraph-image.png)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
 };
