@@ -35,3 +35,24 @@ test('uses METU official PDF instead of the old Azure copy for transfer and fall
   assert.equal(getOfficialTransferDocument(topic(url, [{kind:'exam_pdf',url:stale}])),url);
   assert.equal(getOfficialTransferDocument(topic('https://math.metu.edu.tr.evil.example/a.pdf')),null);
 });
+test('finds an approved exam file when the source is a landing page', () => {
+  const value = topic('https://cst.temple.edu/exams', [
+    {kind:'exam_pdf', url:stale},
+    {kind:'exam_pdf', url:'https://unapproved.example/file.pdf'},
+    {kind:'solution_pdf', url:'https://www.mun.ca/solution.pdf'},
+    {kind:'exam_pdf', url:official},
+  ]);
+  assert.equal(getOfficialTransferDocument(value), official);
+  assert.deepEqual(getProxyDocumentCandidates(value), [official, stale]);
+});
+test('keeps unique approved candidates in order and Azure last', () => {
+  const second='https://www.mun.ca/exam.pdf';
+  const value=topic(official, [
+    {kind:'exam_pdf',url:stale},
+    {kind:'exam_pdf',url:second},
+    {kind:'exam_pdf',url:official},
+    {kind:'exam_pdf',url:'https://www.mun.ca.evil.example/file.pdf'},
+  ]);
+  assert.deepEqual(getProxyDocumentCandidates(value), [official, second, stale]);
+  assert.equal(getOfficialTransferDocument(topic('https://evil.example/a.pdf', [{kind:'solution_pdf', url:official}])),null);
+});

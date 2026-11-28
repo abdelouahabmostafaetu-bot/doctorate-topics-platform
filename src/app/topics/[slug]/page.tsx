@@ -19,7 +19,7 @@ import { GuestTopicLimit } from "@/components/topics/guest-topic-limit";
 import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
-import { canProxyTopicDocument, getOfficialTransferDocument, getTopicDocument } from "@/lib/topic-document";
+import { canProxyTopicDocument, getOfficialTransferDocument, getProxyDocumentCandidates, getTopicDocument } from "@/lib/topic-document";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +115,7 @@ export default async function TopicPage({
 
   const sourceUrl = getPublicSourceUrl(topic.source);
   const isForeignTopic = Boolean(getUniversityCountryCode(topic.university));
-  const documentUrl = isForeignTopic ? (getOfficialTransferDocument(topic) ?? getTopicDocument(topic)) : null;
+  const documentUrl = isForeignTopic ? (getOfficialTransferDocument(topic) ?? getProxyDocumentCandidates(topic)[0] ?? getTopicDocument(topic)) : null;
   const readerUrl = documentUrl && canProxyTopicDocument(documentUrl)
     ? `/api/topics/${encodeURIComponent(topic.slug)}/document`
     : documentUrl;
@@ -219,7 +219,7 @@ export default async function TopicPage({
           </p>
         )}
       </header>
-      {documentUrl && readerUrl && <ForeignPdfReader url={readerUrl} sourceUrl={getOfficialTransferDocument(topic) ?? documentUrl} />}
+      {documentUrl && readerUrl && <ForeignPdfReader url={readerUrl} sourceUrl={getOfficialTransferDocument(topic) ?? sourceUrl ?? documentUrl} />}
       <TopicAiNotice />
       <div className="mt-4 divide-y">
         {topic.problems.map((p, index) => {

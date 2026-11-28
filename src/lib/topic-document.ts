@@ -15,19 +15,25 @@ type DocumentTopic = {
   files: { kind: string; url: string }[];
 };
 
+function directDocument(candidate: string): string | null {
+  try {
+    const url = new URL(candidate.trim());
+    if (url.protocol === "https:" && !url.username && !url.password &&
+      (/\.pdf$/i.test(url.pathname) || (url.hostname === "drive.google.com" && url.pathname === "/uc" && /^[a-zA-Z0-9_-]+$/.test(url.searchParams.get("id") || "")))) {
+      return url.toString();
+    }
+  } catch { /* A source can be descriptive text rather than a URL. */ }
+  return null;
+}
+
 export function getTopicDocument(topic: DocumentTopic): string | null {
   const candidates = [
     ...topic.files.filter((file) => file.kind === "exam_pdf").map((file) => file.url),
     topic.source,
   ];
   for (const candidate of candidates) {
-    try {
-      const url = new URL(candidate.trim());
-      if (url.protocol === "https:" && !url.username && !url.password &&
-        (/\.pdf$/i.test(url.pathname) || (url.hostname === "drive.google.com" && url.pathname === "/uc" && /^[a-zA-Z0-9_-]+$/.test(url.searchParams.get("id") || "")))) {
-        return url.toString();
-      }
-    } catch { /* A source can be descriptive text rather than a URL. */ }
+    const url = directDocument(candidate);
+    if (url) return url;
   }
   return null;
 }
@@ -42,22 +48,26 @@ export function canProxyTopicDocument(value: string): boolean {
 }
 
 /**
- * A transfer may only use the topic's explicit source, not a cached exam_pdf.
- * Unknown or non-direct sources are deliberately left for manual review.
+ * A transfer may use only a direct PDF recorded on the topic and hosted by an
+ * approved provider, never the old Azure copy. A direct exam_pdf is useful
+ * when the source field points to a university landing page.
  * This is source selection only; the transfer worker must still validate DNS
  * and each redirect before performing any network request.
  */
 export function getOfficialTransferDocument(topic: DocumentTopic): string | null {
-  const url = getTopicDocument({ source: topic.source, files: [] });
-  if (!url || !canProxyTopicDocument(url)) return null;
-  if (new URL(url).hostname === "doctoratelectures.blob.core.windows.net") return null;
-  return url;
+  for (const candidate of [topic.source, ...topic.files.filter((file) => file.kind === "exam_pdf").map((file) => file.url)]) {
+    const url = directDocument(candidate);
+    if (url && canProxyTopicDocument(url) && new URL(url).hostname !== "doctoratelectures.blob.core.windows.net") return url;
+  }
+  return null;
 }
 
 /** Prefer the trusted official PDF, but keep an approved stored copy as fallback. */
 export function getProxyDocumentCandidates(topic: DocumentTopic): string[] {
-  return [...new Set(
-    [getOfficialTransferDocument(topic), getTopicDocument(topic)]
-      .filter((url): url is string => Boolean(url && canProxyTopicDocument(url)))
-  )];
+  const urls = [topic.source, ...topic.files.filter((file) => file.kind === "exam_pdf").map((file) => file.url)]
+    .map(directDocument)
+    .filter((url): url is string => Boolean(url && canProxyTopicDocument(url)));
+  const nonLegacy = urls.filter((url) => new URL(url).hostname !== "doctoratelectures.blob.core.windows.net");
+  const legacy = urls.filter((url) => new URL(url).hostname === "doctoratelectures.blob.core.windows.net");
+  return [...new Set([...nonLegacy, ...legacy])];
 }
