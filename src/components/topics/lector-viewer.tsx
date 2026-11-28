@@ -37,7 +37,7 @@ import {
 GlobalWorkerOptions.workerSrc = `/pdfjs/worker-${version}.js`;
 
 const toolButton =
-  "inline-flex h-9 min-w-9 items-center justify-center rounded-md px-1 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400";
+  "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1 text-neutral-300 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 sm:h-9 sm:min-w-9";
 
 function Separator() {
   return <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-white/15 sm:block" />;
@@ -54,7 +54,7 @@ function LoadingState({ label }: { label: string }) {
 
 function ErrorState({ sourceUrl, onRetry }: { sourceUrl: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex h-[60vh] min-h-[320px] flex-col items-center justify-center gap-4 rounded-lg border border-border bg-[#525659] p-6 text-center">
+    <div role="alert" className="flex h-[45vh] min-h-[280px] flex-col items-center justify-center gap-4 rounded-lg border border-border bg-[#525659] p-6 text-center shadow-sm sm:h-[55vh]">
       <FileWarning className="h-10 w-10 text-amber-400" aria-hidden="true" />
       <div>
         <p className="font-medium text-neutral-100">تعذر عرض الملف داخل الموقع</p>
@@ -131,7 +131,7 @@ function Toolbar({
     >
       <button
         type="button"
-        className={`${toolButton} ${showThumbnails ? "bg-white/10 text-white" : ""}`}
+        className={`${toolButton} hidden sm:inline-flex ${showThumbnails ? "sm:bg-white/10 sm:text-white" : ""}`}
         onClick={onToggleThumbnails}
         aria-pressed={showThumbnails}
         aria-label="مصغرات الصفحات"
@@ -172,7 +172,7 @@ function Toolbar({
       <ZoomOut type="button" className={toolButton} aria-label="تصغير" title="تصغير">
         <Minus className="h-4 w-4" aria-hidden="true" />
       </ZoomOut>
-      <span aria-live="polite" className="min-w-11 text-center text-xs tabular-nums text-neutral-300">
+      <span aria-live="polite" className="hidden min-w-11 text-center text-xs tabular-nums text-neutral-300 min-[420px]:block">
         {Math.round(zoom * 100)}%
       </span>
       <ZoomIn type="button" className={toolButton} aria-label="تكبير" title="تكبير">
@@ -180,7 +180,7 @@ function Toolbar({
       </ZoomIn>
       <button
         type="button"
-        className={`${toolButton} ${isFitWidth ? "bg-white/10 text-white" : ""}`}
+        className={`${toolButton} hidden min-[480px]:inline-flex ${isFitWidth ? "min-[480px]:bg-white/10 min-[480px]:text-white" : ""}`}
         onClick={fitWidth}
         aria-pressed={isFitWidth}
         aria-label="ملاءمة العرض"
@@ -198,7 +198,7 @@ function Toolbar({
         rel="noopener noreferrer nofollow"
         aria-label="فتح المصدر الأصلي في تبويب جديد"
         title="فتح المصدر الأصلي"
-        className={toolButton}
+        className={`${toolButton} hidden min-[480px]:inline-flex`}
       >
         <ExternalLink className="h-4 w-4" aria-hidden="true" />
       </a>
@@ -250,7 +250,7 @@ export default function LectorViewer({ url, sourceUrl }: { url: string; sourceUr
       className={
         isFullscreen
           ? "h-full bg-[#525659]"
-          : "h-[78vh] min-h-[420px] overflow-hidden rounded-lg border border-border bg-[#525659]"
+          : "h-[55vh] min-h-[300px] overflow-hidden rounded-lg border border-border bg-[#525659] shadow-sm sm:h-[72vh] sm:min-h-[420px]"
       }
     >
       <Root

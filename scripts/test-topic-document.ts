@@ -12,6 +12,8 @@ assert.equal(getTopicDocument(topic("http://www.concordia.ca/exam.pdf")), null);
 assert.equal(getTopicDocument(topic(universityPdf, [{ kind: "exam_pdf", url: "https://example.com/exam.pdf" }])), "https://example.com/exam.pdf");
 assert.equal(canProxyTopicDocument(universityPdf), true);
 assert.equal(canProxyTopicDocument(drivePdf), true);
+assert.equal(canProxyTopicDocument("https://doctoratelectures.blob.core.windows.net/lectures/exams/topics/abc/exam_pdf-1.pdf"), true);
+assert.equal(canProxyTopicDocument("https://otheraccount.blob.core.windows.net/x/y.pdf"), false);
 assert.equal(canProxyTopicDocument("https://drive.usercontent.google.com/download?id=example"), true);
 assert.equal(canProxyTopicDocument("https://www.concordia.ca.evil.example/exam.pdf"), false);
 assert.equal(canProxyTopicDocument("https://www.concordia.ca:444/exam.pdf"), false);
