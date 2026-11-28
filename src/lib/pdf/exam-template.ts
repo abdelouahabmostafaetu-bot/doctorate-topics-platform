@@ -1,6 +1,8 @@
 // قالب PDF احترافي بأسلوب مسابقات الدكتوراه الرسمية (بالفرنسية، بدون حلول)
 // الترويسة الرسمية في exam-header.ts — قالب واحد يصلح لأي جامعة جزائرية
-// الغلاف الأمامي والخلفي: صور من public/images (pdf-cover.png / pdf-back.png)
+// الغلاف الأمامي والخلفي: صور من public/images (pdf-cover.jpg / pdf-back.jpg)
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { renderMathHtml, escapeHtml } from "./render-content";
 import {
 	buildOfficialHeader,
@@ -33,13 +35,17 @@ export type PdfTopic = {
 	}>;
 };
 
-// النطاق المطلق للموقع — لتحميل صور الغلاف داخل متصفح الطباعة
-const SITE_ORIGIN =
-	(process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "") ||
-	"https://www.docmathdz.dev";
-
-const COVER_IMAGE = SITE_ORIGIN + "/images/pdf-cover.png";
-const BACK_IMAGE = SITE_ORIGIN + "/images/pdf-back.png";
+// Read locally so Chromium does not fetch cover images from the deployed site.
+async function loadCoverImages(): Promise<[string, string]> {
+	const [cover, back] = await Promise.all([
+		readFile(join(process.cwd(), "public/images/pdf-cover.jpg")),
+		readFile(join(process.cwd(), "public/images/pdf-back.jpg")),
+	]);
+	return [
+		`data:image/jpeg;base64,${cover.toString("base64")}`,
+		`data:image/jpeg;base64,${back.toString("base64")}`,
+	];
+}
 
 // اختصار الأسماء الطويلة (تجنّب الكلمات غير المفيدة)
 export function shortName(name: string, max = 46): string {
@@ -137,22 +143,22 @@ function topicSection(
 }
 
 // صفحة صورة بكامل المساحة (الغلاف الأمامي)
-function frontCover(): string {
+function frontCover(image: string): string {
 	return (
 		'<section class="imgpage">' +
 		'<img class="page-img" src="' +
-		COVER_IMAGE +
+		image +
 		'" alt="Doc Math DZ — Recueil de Sujets" />' +
 		"</section>"
 	);
 }
 
 // الصفحة الأخيرة (رسالة المنصة)
-function backCover(): string {
+function backCover(image: string): string {
 	return (
 		'<section class="imgpage back">' +
 		'<img class="page-img" src="' +
-		BACK_IMAGE +
+		image +
 		'" alt="Doc Math DZ — docmathdz.dev" />' +
 		"</section>"
 	);
@@ -268,17 +274,17 @@ section.imgpage.back { page-break-before: always; page-break-after: auto; }
  * - عدة مواضيع: غلاف مصوّر + صفحة شكر + فهرس أنيق، وكل موضوع يبدأ في صفحة جديدة،
  *   ثم صفحة ختامية مصوّرة في النهاية.
  */
-export function buildExamHtml(
+export async function buildExamHtml(
 	topics: PdfTopic[],
 	opts: { toc?: boolean } = {},
-): string {
+): Promise<string> {
 	const numbered = topics.length > 1;
 	const body = topics
 		.map((t, i) => topicSection(t, i + 1, topics.length, numbered))
 		.join("\n");
-	const front =
-		opts.toc && numbered ? frontCover() + thanksAndToc(topics) : "";
-	const back = opts.toc && numbered ? backCover() : "";
+	const covers = opts.toc && numbered ? await loadCoverImages() : null;
+	const front = covers ? frontCover(covers[0]) + thanksAndToc(topics) : "";
+	const back = covers ? backCover(covers[1]) : "";
 	return (
 		'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">' +
 		'<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">' +

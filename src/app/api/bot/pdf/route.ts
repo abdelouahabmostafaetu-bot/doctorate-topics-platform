@@ -76,7 +76,7 @@ export async function GET(req: NextRequest) {
 			: `recueil-doctorat-${topics.length}-sujets.pdf`;
 
 	try {
-		const html = buildExamHtml(topics, { toc: true });
+		const html = await buildExamHtml(topics, { toc: true });
 		const pdf = await renderPdf(html);
 		return new Response(Buffer.from(pdf), {
 			headers: {

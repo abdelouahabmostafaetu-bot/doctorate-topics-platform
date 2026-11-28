@@ -903,7 +903,7 @@ async function sendRange(
 		});
 		if (topics.length === 0) return 0;
 
-		const html = buildExamHtml(topics, { toc: true });
+		const html = await buildExamHtml(topics, { toc: true });
 		const pdf = await renderPdf(html);
 
 		ctx.fileIndex += 1;

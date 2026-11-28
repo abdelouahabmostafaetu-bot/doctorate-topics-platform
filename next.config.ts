@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       "./node_modules/@napi-rs/canvas/**",
       "./node_modules/@napi-rs/canvas-linux-x64-gnu/**",
       "./node_modules/pdfjs-dist/**",
+      "./public/images/pdf-cover.jpg",
+      "./public/images/pdf-back.jpg",
     ],
   },
   experimental: {
