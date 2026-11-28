@@ -24,6 +24,8 @@ export default function CoffeePage() {
           />
         </div>
 
+        <h2 className="coffee-profile__name">عبد الوهاب مصطفى</h2>
+
         <p className="coffee-profile__bio">
           أنا طالب في جامعة عبد الحفيظ بوالصوف بميلة، تخصص الرياضيات الأساسية.
         </p>

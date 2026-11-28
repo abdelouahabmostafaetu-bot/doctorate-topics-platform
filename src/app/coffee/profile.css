@@ -17,6 +17,7 @@ html.dark .coffee-profile {
 .coffee-profile__portrait { width: 176px; height: 220px; margin: 0 auto 28px; overflow: hidden; border-radius: 12px; }
 .coffee-profile__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
 .coffee-profile p { margin: 0; font-size: 17px; line-height: 1.9; }
+.coffee-profile__name { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
 .coffee-profile__bio { color: var(--coffee-ink); }
 .coffee-profile__university { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 22px; padding: 6px 10px; border-radius: 6px; background: #292d32; }
 .coffee-profile__university img { display: block; width: 162px; height: 40px; }
