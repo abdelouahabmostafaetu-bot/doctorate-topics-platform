@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getOfficialTransferDocument, getTopicDocument } from '../src/lib/topic-document.ts';
+import { getOfficialTransferDocument, getTopicDocument, getProxyDocumentCandidates } from '../src/lib/topic-document.ts';
 
 const stale = 'https://doctoratelectures.blob.core.windows.net/lectures/old.pdf';
 const official = 'https://cst.temple.edu/sites/cst/files/AlgebraFall2024.pdf';
@@ -10,6 +10,9 @@ test('official source is selected even when an old cached file exists', () => {
   const value = topic(official, [{kind:'exam_pdf', url:stale}]);
   assert.equal(getOfficialTransferDocument(value), official);
   assert.equal(getTopicDocument(value), stale); // Do not change existing reader behaviour.
+  assert.deepEqual(getProxyDocumentCandidates(value), [official, stale]);
+  assert.deepEqual(getProxyDocumentCandidates(topic('not a URL', [{kind: 'exam_pdf', url: stale}])), [stale]);
+  assert.deepEqual(getProxyDocumentCandidates(topic('https://evil.example/a.pdf')), []);
 });
 test('never transfer old platform storage as an official source', () => {
   assert.equal(getOfficialTransferDocument(topic(stale)), null);

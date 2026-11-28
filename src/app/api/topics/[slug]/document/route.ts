@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
 import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
-import { canProxyTopicDocument, getOfficialTransferDocument, getTopicDocument } from "@/lib/topic-document";
+import { canProxyTopicDocument, getOfficialTransferDocument, getProxyDocumentCandidates } from "@/lib/topic-document";
 import { cachedTopicPdf } from "@/lib/topic-pdf-cache";
 
 export const runtime = "nodejs";
@@ -41,8 +41,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       return new NextResponse(cached.body as unknown as BodyInit, { status: cached.status, headers });
     }
   }
-  const original = getTopicDocument(topic);
-  const candidates = [...new Set([original, official].filter((u): u is string => Boolean(u && canProxyTopicDocument(u))))];
+  const candidates = getProxyDocumentCandidates(topic);
   if (!candidates.length) {
     return NextResponse.json({ error: "المصدر غير متاح للعرض المباشر." }, { status: 404 });
   }

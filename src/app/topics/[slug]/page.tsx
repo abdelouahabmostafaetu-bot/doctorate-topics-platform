@@ -115,7 +115,7 @@ export default async function TopicPage({
 
   const sourceUrl = getPublicSourceUrl(topic.source);
   const isForeignTopic = Boolean(getUniversityCountryCode(topic.university));
-  const documentUrl = isForeignTopic ? getTopicDocument(topic) : null;
+  const documentUrl = isForeignTopic ? (getOfficialTransferDocument(topic) ?? getTopicDocument(topic)) : null;
   const readerUrl = documentUrl && canProxyTopicDocument(documentUrl)
     ? `/api/topics/${encodeURIComponent(topic.slug)}/document`
     : documentUrl;

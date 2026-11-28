@@ -53,3 +53,11 @@ export function getOfficialTransferDocument(topic: DocumentTopic): string | null
   if (new URL(url).hostname === "doctoratelectures.blob.core.windows.net") return null;
   return url;
 }
+
+/** Prefer the trusted official PDF, but keep an approved stored copy as fallback. */
+export function getProxyDocumentCandidates(topic: DocumentTopic): string[] {
+  return [...new Set(
+    [getOfficialTransferDocument(topic), getTopicDocument(topic)]
+      .filter((url): url is string => Boolean(url && canProxyTopicDocument(url)))
+  )];
+}
