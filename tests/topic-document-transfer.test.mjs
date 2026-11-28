@@ -35,6 +35,14 @@ test('uses METU official PDF instead of the old Azure copy for transfer and fall
   assert.equal(getOfficialTransferDocument(topic(url, [{kind:'exam_pdf',url:stale}])),url);
   assert.equal(getOfficialTransferDocument(topic('https://math.metu.edu.tr.evil.example/a.pdf')),null);
 });
+test('accepts Rutgers exam PDFs but not deceptive hostnames', () => {
+  for (const host of ['www.math.rutgers.edu', 'math.rutgers.edu']) {
+    const url = `https://${host}/images/documents/graduate/exams/wqS26.pdf`;
+    assert.equal(getOfficialTransferDocument(topic(url)), url);
+    assert.deepEqual(getProxyDocumentCandidates(topic(url, [{kind:'exam_pdf',url:stale}])), [url, stale]);
+  }
+  assert.equal(getOfficialTransferDocument(topic('https://www.math.rutgers.edu.evil.example/a.pdf')), null);
+});
 test('finds an approved exam file when the source is a landing page', () => {
   const value = topic('https://cst.temple.edu/exams', [
     {kind:'exam_pdf', url:stale},
@@ -55,4 +63,28 @@ test('keeps unique approved candidates in order and Azure last', () => {
   ]);
   assert.deepEqual(getProxyDocumentCandidates(value), [official, second, stale]);
   assert.equal(getOfficialTransferDocument(topic('https://evil.example/a.pdf', [{kind:'solution_pdf', url:official}])),null);
+});
+test('public PDF sources are opt-in and never expand the site proxy allowlist', () => {
+  const before=process.env.TOPIC_PDF_ALLOW_PUBLIC_HOSTS;
+  const beforeCache=process.env.TOPIC_PDF_CACHE_ENABLED;
+  try {
+    delete process.env.TOPIC_PDF_ALLOW_PUBLIC_HOSTS;
+    const value=topic('https://new-university.example/exam.pdf');
+    assert.equal(getOfficialTransferDocument(value),null);
+    process.env.TOPIC_PDF_ALLOW_PUBLIC_HOSTS='true';
+    process.env.TOPIC_PDF_CACHE_ENABLED='true';
+    assert.equal(getOfficialTransferDocument(value),'https://new-university.example/exam.pdf');
+    assert.deepEqual(getProxyDocumentCandidates(value),[]);
+    for (const url of ['https://127.0.0.1/a.pdf','https://169.254.169.254/a.pdf',
+      'https://[::1]/a.pdf','https://service.internal/a.pdf','https://foo.local/a.pdf',
+      'https://localhost/a.pdf','https://user@new-university.example/a.pdf',
+      'https://new-university.example:8443/a.pdf']) {
+      assert.equal(getOfficialTransferDocument(topic(url)),null,url);
+    }
+  } finally {
+    if (before === undefined) delete process.env.TOPIC_PDF_ALLOW_PUBLIC_HOSTS;
+    else process.env.TOPIC_PDF_ALLOW_PUBLIC_HOSTS=before;
+    if (beforeCache === undefined) delete process.env.TOPIC_PDF_CACHE_ENABLED;
+    else process.env.TOPIC_PDF_CACHE_ENABLED=beforeCache;
+  }
 });

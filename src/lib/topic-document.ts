@@ -1,8 +1,11 @@
+import { isIP } from "node:net";
+
 /** Direct PDF sources used by the foreign-topic imports. Never accept a URL from a request. */
 const PROXY_HOSTS = new Set([
   // تخزين المنصة نفسها (Azure Blob) — يُجلب عبر البروكسي لتفادي قيود CORS
   "doctoratelectures.blob.core.windows.net",
   "cst.temple.edu", "dms.umontreal.ca", "math.charlotte.edu", "math.metu.edu.tr",
+  "www.math.rutgers.edu", "math.rutgers.edu",
   "drive.google.com", "drive.usercontent.google.com",
   "mathdept.ucr.edu", "mathematics.jhu.edu", "pgmat.ufc.br",
   "posmat.ufabc.edu.br", "www.bc.edu", "www.concordia.ca",
@@ -47,9 +50,26 @@ export function canProxyTopicDocument(value: string): boolean {
   }
 }
 
+// This permits selection for the transfer worker, not fetching from the site.
+// The worker must resolve and pin a public IP for every hop.
+function canTransferPublicDocument(value: string): boolean {
+  if (process.env.TOPIC_PDF_ALLOW_PUBLIC_HOSTS !== "true" ||
+      process.env.TOPIC_PDF_CACHE_ENABLED !== "true") return false;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === "https:" && !url.port && !url.username && !url.password &&
+      host.includes(".") && !host.endsWith(".") &&
+      !isIP(host.replace(/^\[|\]$/g, "")) &&
+      !/(?:^|\.)(?:localhost|local|internal)$/.test(host);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * A transfer may use only a direct PDF recorded on the topic and hosted by an
- * approved provider, never the old Azure copy. A direct exam_pdf is useful
+ * approved provider, or an opt-in public host, never the old Azure copy. A direct exam_pdf is useful
  * when the source field points to a university landing page.
  * This is source selection only; the transfer worker must still validate DNS
  * and each redirect before performing any network request.
@@ -57,7 +77,8 @@ export function canProxyTopicDocument(value: string): boolean {
 export function getOfficialTransferDocument(topic: DocumentTopic): string | null {
   for (const candidate of [topic.source, ...topic.files.filter((file) => file.kind === "exam_pdf").map((file) => file.url)]) {
     const url = directDocument(candidate);
-    if (url && canProxyTopicDocument(url) && new URL(url).hostname !== "doctoratelectures.blob.core.windows.net") return url;
+    if (url && (canProxyTopicDocument(url) || canTransferPublicDocument(url)) &&
+        new URL(url).hostname !== "doctoratelectures.blob.core.windows.net") return url;
   }
   return null;
 }

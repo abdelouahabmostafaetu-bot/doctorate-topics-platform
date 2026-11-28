@@ -1,8 +1,9 @@
 # Foreign-topic PDF cache (pilot)
 
 This is opt-in; without configuration the existing reader remains the fallback.
-The server only accepts a direct, approved PDF URL from the topic's database
-`source` field. A stable hash of the URL is used as the Appwrite file ID. A
+The server only accepts a direct PDF URL recorded in a published topic's
+`source` or `exam_pdf` files. By default, it requires an approved host. A stable
+hash of the URL is used as the Appwrite file ID. A
 MongoDB lease prevents simultaneous transfers for the same file; if an execution
 times out, the lease is retained for up to 16 minutes (the maximum 900-second
 Appwrite execution plus margin) before another transfer can be started.
@@ -47,9 +48,25 @@ Appwrite execution plus margin) before another transfer can be started.
 The first request waits for transfer (up to the execution timeout), not a
 streaming background job. Other simultaneous requests fall back to the existing
 source. Transfers require a matching host in both the site allowlist and worker
-`ALLOWED_HOSTS`. Redirecting sources and IPv6-only hosts are not transferred;
+`ALLOWED_HOSTS`. Redirects are checked by the updated worker; IPv6-only hosts are not transferred;
 failed cached attempts fall back to the existing source where possible. The
 worker buffers entire PDFs, with a hard maximum of 100 MiB, so memory and
 execution timeout should be tested with a few representative files. This is not
 a bulk migration or an independent backup. Do not enable until the security,
 permissions, source rights, deployment and end-to-end tests are verified.
+
+## Public-host opt-in
+
+The additional host mode is off by default. Before enabling, rotate exposed
+keys and the transfer secret, restrict execution and storage access, and add
+provider-level egress limits and quotas. Enable `ALLOW_PUBLIC_HOSTS=true` in
+the updated Function and deploy it, then set
+`TOPIC_PDF_ALLOW_PUBLIC_HOSTS=true` on the site and redeploy. Only the worker
+fetches newly supported hosts: the site's direct proxy remains allowlisted.
+The worker requires HTTPS, rejects literal IPs and local hostnames, resolves
+and pins a public IPv4 address per hop, validates up to three redirects, and
+checks size and PDF signature. These controls do not make an unrestricted
+fetcher risk-free, and a public address can still expose a sensitive service;
+independent network egress controls and a trusted caller remain essential.
+Sources can block downloads, require login, be unavailable or serve non-PDFs.
+Test a small sample and monitor compute, storage and bandwidth.
