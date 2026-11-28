@@ -2,7 +2,7 @@
 const PROXY_HOSTS = new Set([
   // تخزين المنصة نفسها (Azure Blob) — يُجلب عبر البروكسي لتفادي قيود CORS
   "doctoratelectures.blob.core.windows.net",
-  "cst.temple.edu", "dms.umontreal.ca", "math.charlotte.edu",
+  "cst.temple.edu", "dms.umontreal.ca", "math.charlotte.edu", "math.metu.edu.tr",
   "drive.google.com", "drive.usercontent.google.com",
   "mathdept.ucr.edu", "mathematics.jhu.edu", "pgmat.ufc.br",
   "posmat.ufabc.edu.br", "www.bc.edu", "www.concordia.ca",

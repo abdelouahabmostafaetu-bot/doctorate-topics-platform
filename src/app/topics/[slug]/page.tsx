@@ -19,7 +19,7 @@ import { GuestTopicLimit } from "@/components/topics/guest-topic-limit";
 import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
-import { canProxyTopicDocument, getTopicDocument } from "@/lib/topic-document";
+import { canProxyTopicDocument, getOfficialTransferDocument, getTopicDocument } from "@/lib/topic-document";
 
 export const dynamic = "force-dynamic";
 
@@ -219,7 +219,7 @@ export default async function TopicPage({
           </p>
         )}
       </header>
-      {documentUrl && readerUrl && <ForeignPdfReader url={readerUrl} sourceUrl={documentUrl} />}
+      {documentUrl && readerUrl && <ForeignPdfReader url={readerUrl} sourceUrl={getOfficialTransferDocument(topic) ?? documentUrl} />}
       <TopicAiNotice />
       <div className="mt-4 divide-y">
         {topic.problems.map((p, index) => {

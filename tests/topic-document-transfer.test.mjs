@@ -27,3 +27,8 @@ test('accept approved Google Drive direct download URL', () => {
   const url='https://drive.google.com/uc?id=Ab_123-456';
   assert.equal(getOfficialTransferDocument(topic(url)),url);
 });
+test('uses METU official PDF instead of the old Azure copy for transfer and fallback', () => {
+  const url='https://math.metu.edu.tr/sites/math.metu.edu.tr/files/past-preliminary-exams/alg1/preliminary_alg._i-2023.pdf';
+  assert.equal(getOfficialTransferDocument(topic(url, [{kind:'exam_pdf',url:stale}])),url);
+  assert.equal(getOfficialTransferDocument(topic('https://math.metu.edu.tr.evil.example/a.pdf')),null);
+});
