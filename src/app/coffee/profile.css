@@ -3,48 +3,30 @@
   --coffee-muted: #625e57;
   --coffee-line: #e5e1da;
   --coffee-accent: #896b34;
-  --coffee-surface: #f8f7f4;
   color: var(--coffee-ink);
-  padding: 64px 24px 80px;
+  padding: 56px 24px 80px;
 }
 html.dark .coffee-profile {
   --coffee-ink: #f4f1eb;
   --coffee-muted: #c0bab0;
   --coffee-line: #45423d;
   --coffee-accent: #dec187;
-  --coffee-surface: #242320;
 }
-.coffee-profile__wrap { max-width: 760px; margin: 0 auto; }
-.coffee-profile__header { padding-bottom: 36px; border-bottom: 1px solid var(--coffee-line); }
-.coffee-profile__eyebrow, .coffee-profile__label { color: var(--coffee-accent); font-size: 14px; font-weight: 700; }
-.coffee-profile__header h1 { margin: 12px 0 0; font-size: clamp(30px, 4.5vw, 42px); line-height: 1.35; font-weight: 700; }
-.coffee-profile__intro { display: flex; flex-direction: row; align-items: center; gap: 40px; padding: 40px 0; }
-.coffee-profile__portrait { width: 216px; height: 252px; flex: 0 0 auto; overflow: hidden; border-radius: 12px; background: var(--coffee-surface); }
+.coffee-profile__wrap { max-width: 620px; margin: 0 auto; text-align: center; }
+.coffee-profile__title { margin: 0 0 32px; color: var(--coffee-accent); font-size: 20px; font-weight: 700; }
+.coffee-profile__portrait { width: 176px; height: 220px; margin: 0 auto 28px; overflow: hidden; border-radius: 12px; }
 .coffee-profile__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
-.coffee-profile__bio { flex: 1; min-width: 0; }
-.coffee-profile h2 { font-size: 23px; line-height: 1.5; margin: 8px 0 12px; font-weight: 700; }
-.coffee-profile p { color: var(--coffee-muted); font-size: 16px; line-height: 1.95; margin: 0; }
-.coffee-profile__university { display: flex; align-items: center; gap: 12px; margin-top: 22px; color: var(--coffee-ink); font-size: 14px; line-height: 1.6; text-decoration: none; }
-.coffee-profile__university:hover span:last-child { text-decoration: underline; }
-.coffee-profile__logo { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; padding: 5px 7px; border-radius: 6px; background: #292d32; }
-.coffee-profile__logo img { width: 122px; height: auto; }
-.coffee-profile__thanks { border-top: 1px solid var(--coffee-line); padding: 36px 0; }
-.coffee-profile__thanks p { max-width: 660px; }
-.coffee-profile__contact { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 20px 24px; background: var(--coffee-surface); border: 1px solid var(--coffee-line); border-radius: 10px; }
-.coffee-profile__contact > span { font-size: 15px; font-weight: 700; }
-.coffee-profile__contact a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--coffee-ink); font-size: 15px; text-decoration: none; overflow-wrap: anywhere; }
-.coffee-profile__contact a:hover { text-decoration: underline; }
+.coffee-profile p { margin: 0; font-size: 17px; line-height: 1.9; }
+.coffee-profile__bio { color: var(--coffee-ink); }
+.coffee-profile__university { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 22px; padding: 6px 10px; border-radius: 6px; background: #292d32; }
+.coffee-profile__university img { display: block; width: 162px; height: 40px; }
+.coffee-profile__thanks { color: var(--coffee-muted); padding: 28px 0 0; margin-top: 32px !important; border-top: 1px solid var(--coffee-line); }
+.coffee-profile__email { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--coffee-ink); font-size: 15px; overflow-wrap: anywhere; text-decoration: none; }
+.coffee-profile__email:hover { text-decoration: underline; }
 .coffee-profile a:focus-visible { outline: 2px solid var(--coffee-accent); outline-offset: 4px; }
 @media (max-width: 640px) {
   .coffee-profile { padding: 40px 20px 56px; }
-  .coffee-profile__header { padding-bottom: 24px; }
-  .coffee-profile__intro { align-items: flex-start; gap: 20px; padding: 28px 0 32px; }
-  .coffee-profile__portrait { width: 112px; height: 148px; }
-  .coffee-profile h2 { font-size: 20px; }
-  .coffee-profile__university { align-items: flex-start; flex-direction: column; }
-  .coffee-profile__thanks { padding: 28px 0; }
-}
-@media (max-width: 390px) {
-  .coffee-profile__intro { flex-direction: column; }
-  .coffee-profile__university { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .coffee-profile__title { margin-bottom: 28px; }
+  .coffee-profile__portrait { width: 160px; height: 200px; margin-bottom: 24px; }
+  .coffee-profile__thanks { margin-top: 28px !important; padding-top: 24px; }
 }
