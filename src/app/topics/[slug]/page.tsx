@@ -16,7 +16,6 @@ import { deleteTopicAction } from "@/app/admin/topics/actions";
 import SuggestSolution from "@/components/SuggestSolution";
 import { GuestTopicLimit } from "@/components/topics/guest-topic-limit";
 import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
-import { CopyLatexButton } from "@/components/copy-latex-button";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
 import { canProxyTopicDocument, getTopicDocument } from "@/lib/topic-document";
@@ -242,9 +241,6 @@ export default async function TopicPage({
               </div>
               <div className="mt-3">
                 <MathContent content={p.statement} />
-              </div>
-              <div className="mt-4 flex justify-start">
-                <CopyLatexButton value={p.statement} />
               </div>
               {isAdmin && p.remark && (
                 <div className="mt-3 border-s-2 border-amber-400 ps-3">
