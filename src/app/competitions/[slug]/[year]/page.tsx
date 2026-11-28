@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MathContent } from "@/components/math-content";
+import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
+import { competitionAssetId, mayCacheCompetitionAsset } from "@/lib/competition-pdf";
+import { getOfficialTransferDocument } from "@/lib/topic-document";
 import { resolveCompetitionAssets } from "@/lib/competition-archive";
 import {
   LANGUAGE_LABELS,
@@ -44,6 +47,12 @@ export default async function CompetitionEditionPage({
     Math.max(assets.length - 1, 0),
   );
   const selectedAsset = assets[selectedIndex] ?? null;
+  const transferUrl = selectedAsset && mayCacheCompetitionAsset(edition, selectedAsset)
+    ? getOfficialTransferDocument({ source: selectedAsset.url, files: [] })
+    : null;
+  const readerUrl = selectedAsset && transferUrl
+    ? `/api/competitions/${encodeURIComponent(competition.slug)}/${edition.year}/document?asset=${competitionAssetId(selectedAsset.url)}`
+    : selectedAsset?.url;
 
   return (
     <div>
@@ -158,12 +167,16 @@ export default async function CompetitionEditionPage({
         </div>
         {selectedAsset && (
           <p className="mt-4 text-[11px] leading-5 text-muted-foreground">
-            الملف متاح بنسخته الرسمية المباشرة من موقع الجهة المنظمة حفاظًا على النص والرسومات الأصلية.
+            يمكنك فتح المصدر الرسمي، أو قراءة ملفات PDF المتاحة داخل الموقع.
           </p>
         )}
       </div>
 
-      {selectedAsset ? (
+      {selectedAsset?.format === "pdf" && readerUrl ? (
+        <div className="mx-auto max-w-4xl px-4 pb-10">
+          <ForeignPdfReader key={readerUrl} url={readerUrl} sourceUrl={selectedAsset.url} />
+        </div>
+      ) : selectedAsset ? (
         <div className="mx-auto max-w-4xl px-4 pb-10">
           <div className="rounded-xl border border-primary/20 bg-primary/[0.03] p-6 text-center">
             <p className="text-sm font-semibold">
