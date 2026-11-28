@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { MathContent } from "@/components/math-content";
+import { CopyLatexButton } from "@/components/copy-latex-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ReportButton } from "@/components/report-button";
 import { TopicAiNotice } from "@/components/topics/topic-ai-notice";
@@ -113,7 +114,8 @@ export default async function TopicPage({
     .join(" · ");
 
   const sourceUrl = getPublicSourceUrl(topic.source);
-  const documentUrl = getUniversityCountryCode(topic.university) ? getTopicDocument(topic) : null;
+  const isForeignTopic = Boolean(getUniversityCountryCode(topic.university));
+  const documentUrl = isForeignTopic ? getTopicDocument(topic) : null;
   const readerUrl = documentUrl && canProxyTopicDocument(documentUrl)
     ? `/api/topics/${encodeURIComponent(topic.slug)}/document`
     : documentUrl;
@@ -242,6 +244,11 @@ export default async function TopicPage({
               <div className="mt-3">
                 <MathContent content={p.statement} />
               </div>
+              {!isForeignTopic && (
+                <div className="mt-1 flex justify-start">
+                  <CopyLatexButton value={p.statement} />
+                </div>
+              )}
               {isAdmin && p.remark && (
                 <div className="mt-3 border-s-2 border-amber-400 ps-3">
                   <MathContent content={p.remark} />

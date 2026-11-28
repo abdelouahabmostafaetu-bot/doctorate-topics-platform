@@ -1,29 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Check, Copy, TriangleAlert } from "lucide-react";
+
+type CopyStatus = "idle" | "copied" | "error";
 
 export function CopyLatexButton({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<CopyStatus>("idle");
+
+  useEffect(() => {
+    if (status === "idle") return;
+    const timeout = window.setTimeout(() => setStatus("idle"), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [status]);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      setStatus("copied");
     } catch {
-      setCopied(false);
+      setStatus("error");
     }
   }
 
+  const message = status === "copied"
+    ? "تم نسخ LaTeX"
+    : status === "error"
+      ? "تعذر نسخ LaTeX، تحقق من صلاحية الحافظة"
+      : "نسخ LaTeX للتمرين";
+
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/30 bg-sky-500/5 px-3 py-1.5 text-xs font-semibold text-sky-700 transition hover:border-sky-500/60 hover:bg-sky-500/10 dark:text-sky-300"
-      aria-label={copied ? "LaTeX copié" : "Copier le LaTeX de l'exercice"}
-    >
-      <span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
-      {copied ? "LaTeX copié" : "Copier le LaTeX"}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={message}
+        title={message}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        {status === "copied" ? <Check size={13} aria-hidden="true" /> : status === "error" ? <TriangleAlert size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+      </button>
+      <span className="sr-only" role="status" aria-live="polite">{status === "idle" ? "" : message}</span>
+    </>
   );
 }
