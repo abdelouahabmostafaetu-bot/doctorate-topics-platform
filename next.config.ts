@@ -16,10 +16,6 @@ const chromiumFiles = [
   "./node_modules/@napi-rs/canvas/**",
   "./node_modules/@napi-rs/canvas-linux-x64-gnu/**",
 ];
-const pdfImageFiles = [
-  "./public/images/pdf-cover.jpg",
-  "./public/images/pdf-back.jpg",
-];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -35,13 +31,17 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     // محرك Prisma (MongoDB) يُقرأ وقت التشغيل وقد يفوته التتبع التلقائي في وضع standalone
     "/**": ["./node_modules/.prisma/client/**"],
-    "/api/bot/pdf": [...chromiumFiles, ...pdfImageFiles],
-    "/api/bot/count": [...chromiumFiles, ...pdfImageFiles],
+    "/api/bot/pdf": chromiumFiles,
+    "/api/bot/count": chromiumFiles,
     "/api/admin/social-image": chromiumFiles,
     "/api/sndl/diag": chromiumFiles,
   },
   outputFileTracingExcludes: {
     "/**": [
+      // Appwrite open-runtimes ينقل ./public إلى .next/standalone/public تلقائيًا —
+      // منع التتبع من إنشاء المجلد مسبقًا يتجنّب تعارض «Directory not empty»
+      "./public/**/*",
+      "public/**/*",
       "./scripts/**",
       "./docs/**",
       "./**/*.md",
