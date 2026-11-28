@@ -40,3 +40,16 @@ export function canProxyTopicDocument(value: string): boolean {
     return false;
   }
 }
+
+/**
+ * A transfer may only use the topic's explicit source, not a cached exam_pdf.
+ * Unknown or non-direct sources are deliberately left for manual review.
+ * This is source selection only; the transfer worker must still validate DNS
+ * and each redirect before performing any network request.
+ */
+export function getOfficialTransferDocument(topic: DocumentTopic): string | null {
+  const url = getTopicDocument({ source: topic.source, files: [] });
+  if (!url || !canProxyTopicDocument(url)) return null;
+  if (new URL(url).hostname === "doctoratelectures.blob.core.windows.net") return null;
+  return url;
+}
