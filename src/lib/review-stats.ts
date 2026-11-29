@@ -114,3 +114,110 @@ export function buildYearStats(exams: ReviewExam[]) {
       };
     });
 }
+
+// ===== النموذج الاستشرافي =====
+
+export const HALF_LIFE_YEARS = 3;
+export const BACKTEST_K = 5;
+const RECENT_YEARS = 3;
+const TREND_THRESHOLD = 20;
+
+const taggedOnly = (exams: ReviewExam[]) => exams.filter((exam) => examTags(exam).size > 0);
+
+/**
+ * مؤشر 0–100: متوسط بايزي لتكرار موضوع بأوزان تتناقص مع قدم السنة.
+ * score = (Σ w·x + 1) / (Σ w + 2) حيث w = 0.5^(عمر السنة / نصف العمر)
+ * و Beta(1,1) توزيع قبلي يمنع القيم المتطرفة عند قلة البيانات.
+ * halfLife = Infinity يعطي كل السنوات الوزن نفسه.
+ */
+export function outlookScores(exams: ReviewExam[], halfLife = HALF_LIFE_YEARS) {
+  const tagged = taggedOnly(exams);
+  const latest = Math.max(...tagged.map((exam) => exam.year));
+  const weighted = new Map<string, number>();
+  let total = 0;
+  for (const exam of tagged) {
+    const weight = 0.5 ** ((latest - exam.year) / halfLife);
+    total += weight;
+    for (const key of examTags(exam).keys()) {
+      weighted.set(key, (weighted.get(key) ?? 0) + weight);
+    }
+  }
+  return new Map([...weighted].map(([key, w]) => [key, (w + 1) / (total + 2)]));
+}
+
+export type Trend = "up" | "down" | "stable" | "absent" | "unknown";
+
+/** يقارن نسبة الظهور في آخر 3 سنوات متوفرة بما قبلها */
+export function topicTrend(exams: ReviewExam[], key: string): Trend {
+  const tagged = taggedOnly(exams);
+  const recentYears = new Set(
+    [...new Set(tagged.map((exam) => exam.year))].sort((a, b) => b - a).slice(0, RECENT_YEARS),
+  );
+  const recent = tagged.filter((exam) => recentYears.has(exam.year));
+  const older = tagged.filter((exam) => !recentYears.has(exam.year));
+  if (recent.length < MIN_TAGGED_EXAMS || older.length < MIN_TAGGED_EXAMS) return "unknown";
+  const share = (list: ReviewExam[]) =>
+    (list.filter((exam) => examTags(exam).has(key)).length / list.length) * 100;
+  const now = share(recent);
+  const before = share(older);
+  if (now === 0 && before > 0) return "absent";
+  if (now - before >= TREND_THRESHOLD) return "up";
+  if (before - now >= TREND_THRESHOLD) return "down";
+  return "stable";
+}
+
+/**
+ * اختبار زمني: لكل سنة نختار أعلى 5 مواضيع من السنوات السابقة لها فقط،
+ * ثم نحسب كم منها ظهر فعلًا في كل امتحان من تلك السنة.
+ * يقارن النموذج الموزون بالتكرار البسيط. النتيجة null إذا لم تكف البيانات.
+ */
+export function backtest(exams: ReviewExam[]) {
+  const tagged = taggedOnly(exams);
+  const years = [...new Set(tagged.map((exam) => exam.year))].sort((a, b) => a - b);
+  let model = 0;
+  let simple = 0;
+  let tested = 0;
+  const testedYears: number[] = [];
+
+  for (const year of years) {
+    const past = tagged.filter((exam) => exam.year < year);
+    if (past.length < MIN_TAGGED_EXAMS) continue;
+    const pick = (halfLife: number) =>
+      [...outlookScores(past, halfLife)]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, BACKTEST_K)
+        .map(([key]) => key);
+    const picks = [pick(HALF_LIFE_YEARS), pick(Infinity)];
+    testedYears.push(year);
+    for (const exam of tagged.filter((item) => item.year === year)) {
+      const tags = examTags(exam);
+      const [a, b] = picks.map((keys) => keys.filter((key) => tags.has(key)).length / keys.length);
+      model += a;
+      simple += b;
+      tested += 1;
+    }
+  }
+
+  if (tested === 0) return null;
+  return {
+    model: Math.round((model / tested) * 100),
+    simple: Math.round((simple / tested) * 100),
+    exams: tested,
+    years: testedYears,
+  };
+}
+
+/** روابط المواضيع التي ظهرت معًا في امتحانين على الأقل (معامل جاكار) */
+export function topicLinks(topics: ReviewTopic[]) {
+  const links: Array<{ a: string; b: string; count: number; jaccard: number }> = [];
+  topics.forEach((first, i) => {
+    const slugs = new Set(first.exams.map((exam) => exam.slug));
+    for (const second of topics.slice(i + 1)) {
+      const count = second.exams.filter((exam) => slugs.has(exam.slug)).length;
+      if (count < 2) continue;
+      const union = first.exams.length + second.exams.length - count;
+      links.push({ a: first.key, b: second.key, count, jaccard: count / union });
+    }
+  });
+  return links.sort((a, b) => b.jaccard - a.jaccard);
+}

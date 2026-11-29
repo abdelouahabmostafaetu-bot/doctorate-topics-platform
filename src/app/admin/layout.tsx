@@ -29,7 +29,7 @@ export default async function AdminLayout({
       title: "📚 Content · المحتوى",
       items: [
         { href: "/admin/topics", label: "📄 المواضيع", show: true },
-        { href: "/review", label: "🎯 ماذا أراجع؟", show: true },
+        { href: "/review", label: "🧬 تحليل الامتحانات", show: true },
         { href: "/admin/universities", label: "🏛️ الجامعات", show: isSuper },
         { href: "/admin/library", label: "📖 المكتبة", show: isSuper },
         { href: "/admin/guide", label: "📚 زاد الباحث", show: isSuper },

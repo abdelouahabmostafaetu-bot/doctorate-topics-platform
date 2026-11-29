@@ -39,3 +39,36 @@ test('year statistics, newest first', () => {
   const rows = buildYearStats([exam('a', 2020, ['x']), exam('b', 2021, [])]);
   assert.deepEqual(rows.map((r) => [r.year, r.general, r.tagged]), [[2021, 1, 0], [2020, 1, 1]]);
 });
+
+test('outlook favours recent topics and stays inside (0, 1)', async () => {
+  const { outlookScores } = await import('../src/lib/review-stats.ts');
+  const s = outlookScores([exam('a', 2018, ['old']), exam('b', 2019, ['old']), exam('c', 2024, ['new']), exam('d', 2025, ['new'])]);
+  assert.ok(s.get('new') > s.get('old'));
+  for (const v of s.values()) assert.ok(v > 0 && v < 1);
+  // weights: 1 + 0.5^(1/3) over total, with a Beta(1,1) prior
+  const w = [7, 6, 1, 0].map((age) => 0.5 ** (age / 3));
+  assert.ok(Math.abs(s.get('new') - (w[2] + w[3] + 1) / (w.reduce((x, y) => x + y) + 2)) < 1e-12);
+});
+test('trend needs enough exams on both sides', async () => {
+  const { topicTrend } = await import('../src/lib/review-stats.ts');
+  const old = [2018, 2019, 2020].map((y) => exam('o' + y, y, ['a']));
+  const recent = [2023, 2024, 2025].map((y) => exam('r' + y, y, ['b']));
+  assert.equal(topicTrend([...old, ...recent], 'a'), 'absent');
+  assert.equal(topicTrend([...old, ...recent], 'b'), 'up');
+  assert.equal(topicTrend(recent, 'b'), 'unknown');
+});
+test('backtest only uses earlier years', async () => {
+  const { backtest } = await import('../src/lib/review-stats.ts');
+  const past = [2018, 2019, 2020].map((y) => exam('p' + y, y, ['a']));
+  const r = backtest([...past, exam('n', 2021, ['unseen'])]);
+  assert.deepEqual(r, { model: 0, simple: 0, exams: 1, years: [2021] });
+  assert.equal(backtest([...past, exam('n', 2021, ['a'])]).model, 100);
+  assert.equal(backtest(past), null);
+});
+test('links need two shared exams', async () => {
+  const { topicLinks } = await import('../src/lib/review-stats.ts');
+  const r = buildReviewStats([exam('a', 2020, ['x', 'y']), exam('b', 2021, ['x', 'y', 'z']), exam('c', 2022, ['x', 'z'])]);
+  const links = topicLinks(r.topics);
+  assert.equal(links.length, 2);
+  assert.ok(links.every((l) => l.count === 2 && Math.abs(l.jaccard - 2 / 3) < 1e-9));
+});
