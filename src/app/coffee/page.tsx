@@ -52,6 +52,11 @@ export default function CoffeePage() {
         <a className="coffee-profile__email" href="mailto:edumoustapha60@gmail.com" dir="ltr">
           edumoustapha60@gmail.com
         </a>
+        <div>
+          <a className="coffee-profile__email" href="mailto:abdelouahab.mostafa.etu@centre-univ-mila.dz" dir="ltr">
+            abdelouahab.mostafa.etu@centre-univ-mila.dz
+          </a>
+        </div>
       </div>
     </main>
   );

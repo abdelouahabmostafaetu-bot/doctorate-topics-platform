@@ -22,7 +22,7 @@ html.dark .coffee-profile {
 .coffee-profile__university { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 22px; padding: 6px 10px; border-radius: 6px; background: #292d32; }
 .coffee-profile__university img { display: block; width: 162px; height: 40px; }
 .coffee-profile__thanks { color: var(--coffee-muted); padding: 28px 0 0; margin-top: 32px !important; border-top: 1px solid var(--coffee-line); }
-.coffee-profile__email { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--coffee-ink); font-size: 15px; overflow-wrap: anywhere; text-decoration: none; }
+.coffee-profile__email { max-width: 100%; display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--coffee-ink); font-size: 15px; overflow-wrap: anywhere; text-decoration: none; }
 .coffee-profile__email:hover { text-decoration: underline; }
 .coffee-profile a:focus-visible { outline: 2px solid var(--coffee-accent); outline-offset: 4px; }
 @media (max-width: 640px) {
