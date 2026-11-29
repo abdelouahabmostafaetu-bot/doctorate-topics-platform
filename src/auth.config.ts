@@ -44,7 +44,7 @@ const SUPER_ADMIN_ONLY_PATHS = [
   "/admin/universities",
 ] as const;
 
-const ADMIN_ONLY_PATHS = ["/university-exams"] as const;
+const ADMIN_ONLY_PATHS = ["/university-exams", "/review"] as const;
 
 function isSuperAdminOnlyPath(pathname: string) {
   return SUPER_ADMIN_ONLY_PATHS.some(
