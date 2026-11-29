@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { normalizeReviewTopic } from "@/lib/review-topics";
 import { useMemo, useState } from "react";
 import {
   backtest,
   buildReviewStats,
   buildYearStats,
+  countTopicExercises,
   examTags,
   outlookScores,
   topicLinks,
   topicTrend,
   BACKTEST_K,
-  MIN_TAGGED_EXAMS,
   type ReviewExam,
   type ReviewTopic,
   type Trend,
@@ -69,22 +70,21 @@ function ExamLinks({ exams }: { exams: ReviewExam[] }) {
 }
 
 function Outlook({ exams }: { exams: ReviewExam[] }) {
+  const [limit, setLimit] = useState(20);
   const stats = useMemo(() => buildReviewStats(exams), [exams]);
   const test = useMemo(() => backtest(exams), [exams]);
   const scores = useMemo(() => outlookScores(exams), [exams]);
   const ranked = [...stats.topics]
-    .filter((topic) => topic.exams.length >= 2)
-    .sort((a, b) => (scores.get(b.key) ?? 0) - (scores.get(a.key) ?? 0))
-    .slice(0, 8);
+    .sort((a, b) => (scores.get(b.key) ?? 0) - (scores.get(a.key) ?? 0));
 
   if (ranked.length === 0) {
-    return <p className={note}>لم يتكرر أي موضوع في أكثر من امتحان.</p>;
+    return <p className={note}>لا توجد وسوم للمواضيع في هذه المجموعة.</p>;
   }
 
   return (
     <>
-      <div className="rounded-lg border bg-card p-3">
-        <p className="text-xs font-bold">🧪 ما مدى دقة هذا الاستشراف؟</p>
+      {stats.enough && <div className="rounded-lg border bg-card p-3">
+        <p className="text-xs font-bold">🧪 اختبار تاريخي للترتيب</p>
         {test ? (
           <>
             <p className="mt-1 text-xs leading-6">
@@ -102,12 +102,14 @@ function Outlook({ exams }: { exams: ReviewExam[] }) {
             لا تكفي السنوات المتوفرة لاختبار الدقة.
           </p>
         )}
-      </div>
-
+      </div>}
+      {!stats.enough && <p className={note}>البيانات غير كافية لعرض مؤشر أو اتجاه موثوق؛ تظهر الأعداد الوصفية فقط.</p>}
+      <p className={note}>كل المواضيع المسجلة ({ranked.length})، بما فيها التي ظهرت مرة واحدة.</p>
       <ol className="mt-3 divide-y">
-        {ranked.map((topic, index) => {
+        {ranked.slice(0, limit).map((topic, index) => {
           const score = Math.round((scores.get(topic.key) ?? 0) * 100);
-          const trend = trendLabel[topicTrend(exams, topic.key)];
+          const trend = stats.enough ? trendLabel[topicTrend(exams, topic.key)] : "";
+          const exercises = countTopicExercises(topic.exams, topic.key);
           return (
             <li key={topic.key} className="py-3">
               <details className="group">
@@ -118,13 +120,13 @@ function Outlook({ exams }: { exams: ReviewExam[] }) {
                       <bdi>{topic.label}</bdi>
                     </span>
                     {trend && <span className="shrink-0 text-[10px] text-muted-foreground">{trend}</span>}
-                    <span className="w-7 shrink-0 text-end text-sm font-bold text-primary">{score}</span>
+                    {stats.enough && <span className="w-7 shrink-0 text-end text-sm font-bold text-primary">{score}</span>}
                   </span>
-                  <span aria-hidden className="ms-8 mt-2 block h-1 overflow-hidden rounded-full bg-secondary">
+                  {stats.enough && <span aria-hidden className="ms-8 mt-2 block h-1 overflow-hidden rounded-full bg-secondary">
                     <span className="block h-full rounded-full bg-primary" style={{ width: `${score}%` }} />
-                  </span>
+                  </span>}
                   <span className="ms-8 mt-1 block text-[11px] text-muted-foreground">
-                    {topic.exams.length} من {stats.taggedCount} امتحانات ({topic.percent}%، بهامش تقريبي {topic.low}–{topic.high}%) · آخر ظهور {topic.years[topic.years.length - 1]}
+                    {topic.exams.length} من {stats.taggedCount} امتحانات موسومة{stats.enough && ` (${topic.percent}%، فترة تقريبية ${topic.low}–${topic.high}%)`} · {exercises} تمارين موسومة · آخر ظهور {topic.years[topic.years.length - 1]}
                   </span>
                 </summary>
                 <div className="ms-8 mt-1">
@@ -135,6 +137,7 @@ function Outlook({ exams }: { exams: ReviewExam[] }) {
           );
         })}
       </ol>
+      {limit < ranked.length && <button type="button" onClick={() => setLimit((value) => value + 20)} className="mt-3 rounded-full border px-4 py-1 text-xs hover:border-primary">عرض المزيد ({ranked.length - limit})</button>}
       <p className={note}>
         المؤشر (من 100) ترتيب للأولوية وليس احتمال ظهور الموضوع: متوسط بايزي لتكراره، وتنخفض أهمية الامتحان إلى النصف كل 3 سنوات. اضغط على موضوع لحل امتحاناته.
       </p>
@@ -143,6 +146,9 @@ function Outlook({ exams }: { exams: ReviewExam[] }) {
 }
 
 function Heatmap({ exams, topics }: { exams: ReviewExam[]; topics: ReviewTopic[] }) {
+  const [page, setPage] = useState(0);
+  const pageSize = 10;
+  const visibleTopics = topics.slice(page * pageSize, (page + 1) * pageSize);
   const [cell, setCell] = useState<{ key: string; year: number } | null>(null);
   const years = [...new Set(exams.filter((e) => examTags(e).size > 0).map((e) => e.year))].sort((a, b) => b - a);
   const totals = new Map(
@@ -161,7 +167,7 @@ function Heatmap({ exams, topics }: { exams: ReviewExam[]; topics: ReviewTopic[]
             </tr>
           </thead>
           <tbody>
-            {topics.map((topic) => (
+            {visibleTopics.map((topic) => (
               <tr key={topic.key}>
                 <th title={topic.label} className="sticky left-0 max-w-[130px] truncate bg-background pr-2 text-left font-medium sm:max-w-[240px]">
                   <bdi>{topic.label}</bdi>
@@ -192,6 +198,11 @@ function Heatmap({ exams, topics }: { exams: ReviewExam[]; topics: ReviewTopic[]
           </tbody>
         </table>
       </div>
+      {topics.length > pageSize && <div className="mt-2 flex items-center gap-3 text-xs">
+        <button type="button" disabled={page === 0} onClick={() => { setPage(page - 1); setCell(null); }} className="rounded border px-2 py-1 disabled:opacity-40">السابق</button>
+        <span>{page + 1} / {Math.ceil(topics.length / pageSize)}</span>
+        <button type="button" disabled={(page + 1) * pageSize >= topics.length} onClick={() => { setPage(page + 1); setCell(null); }} className="rounded border px-2 py-1 disabled:opacity-40">التالي</button>
+      </div>}
       <p className={note}>كل خانة: عدد امتحانات السنة التي ظهر فيها الموضوع من عدد امتحاناتها الموسومة. اللون الأغمق نسبة أعلى. اضغط على خانة.</p>
       {cell && selected && (
         <div className="mt-3 rounded-lg border bg-card p-3">
@@ -309,6 +320,19 @@ function Exams({ exams }: { exams: ReviewExam[] }) {
                     ))
                   )}
                 </div>
+                {exam.problems.length > 0 ? (
+                  <details className="mt-2 text-[11px] text-muted-foreground">
+                    <summary className="cursor-pointer">التمارين المسجلة: {exam.problems.length}</summary>
+                    <ol className="mt-1 space-y-1 border-s ps-3">
+                      {exam.problems.map((problem, index) => (
+                        <li key={index}>
+                          <span className="font-medium text-foreground">تمرين {problem.problemNumber ?? "مسجّل"}{problem.title ? ` · ${problem.title}` : ""}</span>
+                          {problem.tags.length ? ` — ${[...new Set(problem.tags.map((tag) => normalizeReviewTopic(tag).label).filter(Boolean))].join("، ")}` : " — بلا وسوم"}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                ) : <p className="mt-1 text-[11px] text-muted-foreground">لا توجد تمارين مسجلة؛ قد يحتوي الملف الأصلي على تمارين.</p>}
               </li>
             ))}
           </ul>
@@ -333,7 +357,8 @@ export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
   const [tab, setTab] = useState<Tab>("outlook");
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
   const stats = useMemo(() => buildReviewStats(group.exams), [group]);
-  const mapTopics = stats.topics.filter((topic) => topic.exams.length >= 2).slice(0, MAP_TOPICS);
+  const mapTopics = stats.topics;
+  const networkTopics = stats.topics.filter((topic) => topic.exams.length >= 2).slice(0, MAP_TOPICS);
   const years = group.exams.map((exam) => exam.year);
 
   return (
@@ -348,8 +373,9 @@ export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
       </div>
 
       <p className={note}>
-        {Math.min(...years)}–{Math.max(...years)} · الامتحانات: {stats.total} · الموسومة: {stats.taggedCount} · المواضيع: {stats.topics.length}
+        {Math.min(...years)}–{Math.max(...years)} · الامتحانات: {stats.total} · الموسومة: {stats.taggedCount} · المواضيع: {stats.topics.length} · التمارين المسجلة: {group.exams.reduce((n, exam) => n + exam.problems.length, 0)}
       </p>
+      <p className={note}>النسب بين الامتحانات التي تحمل وسمًا واحدًا على الأقل، ولا تعني أن تصنيفها مكتمل. تُوحَّد مرادفات محددة فقط، وتبقى الوسوم الأخرى كما هي. عدد الأسئلة الفرعية غير متاح بصورة منظمة. النتائج وصف تاريخي وليست توقعًا.</p>
 
       <div className="mt-3 flex gap-4 overflow-x-auto border-b" role="group" aria-label="طريقة العرض">
         {tabs.map(([id, label]) => (
@@ -366,13 +392,6 @@ export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
       <div key={group.id} className="mt-4">
         {tab === "exams" ? (
           <Exams exams={group.exams} />
-        ) : !stats.enough ? (
-          <>
-            <p className="rounded-lg border bg-card p-3 text-xs">
-              البيانات غير كافية للتحليل (أقل من {MIN_TAGGED_EXAMS} امتحانات موسومة). هذه الامتحانات المتوفرة:
-            </p>
-            <ExamLinks exams={group.exams} />
-          </>
         ) : tab === "outlook" ? (
           <Outlook exams={group.exams} />
         ) : mapTopics.length === 0 ? (
@@ -380,7 +399,10 @@ export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
         ) : tab === "heatmap" ? (
           <Heatmap exams={group.exams} topics={mapTopics} />
         ) : (
-          <Network topics={mapTopics} />
+          <>
+            <p className={note}>للحد من ازدحام الرسم، تعرض الشبكة أول {MAP_TOPICS} مواضيع متكررة فقط؛ جميع المواضيع متاحة في الاستشراف وعبر السنوات.</p>
+            <Network topics={networkTopics} />
+          </>
         )}
       </div>
 

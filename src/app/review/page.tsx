@@ -37,7 +37,7 @@ export default async function ReviewPage({
             examNumber: true,
             examType: true,
             specialty: { select: { nameAr: true } },
-            problems: { select: { tags: true } },
+            problems: { select: { tags: true, problemNumber: true, title: true } },
           },
         })
       ).map(({ specialty, ...topic }) => ({ ...topic, specialtyName: specialty.nameAr }))

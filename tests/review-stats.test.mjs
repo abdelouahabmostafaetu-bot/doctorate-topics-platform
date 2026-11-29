@@ -72,3 +72,37 @@ test('links need two shared exams', async () => {
   assert.equal(links.length, 2);
   assert.ok(links.every((l) => l.count === 2 && Math.abs(l.jaccard - 2 / 3) < 1e-9));
 });
+
+test('curated French English and Arabic aliases count once per exam', () => {
+  const r = buildReviewStats([
+    exam('a', 2020, ['Algèbre linéaire', 'linear algebra'], ['الجبر الخطي']),
+    exam('b', 2021, ['LINEAR ALGEBRA']),
+    exam('c', 2022, ['Algèbre linéaire']),
+  ]);
+  assert.equal(r.topics.length, 1);
+  assert.equal(r.topics[0].exams.length, 3);
+  assert.equal(r.topics[0].label, 'Algèbre linéaire');
+});
+
+test('related but distinct topics remain separate', () => {
+  const tags = ['Algèbre linéaire', 'Applications linéaires', 'Matrices', 'Déterminants',
+    'Valeurs propres', 'Vecteurs propres', 'Analyse réelle', 'Analyse complexe',
+    'Analyse fonctionnelle', 'Topologie', 'Équations différentielles ordinaires',
+    'Équations aux dérivées partielles'];
+  assert.equal(buildReviewStats([exam('a', 2020, tags)]).topics.length, 12);
+});
+
+test('unknown labels remain visible without fuzzy matching', () => {
+  const topics = buildReviewStats([exam('a', 2020, ['QCM', 'valeur principale', 'valeurs propres'])]).topics;
+  assert.equal(topics.length, 3);
+  assert.ok(topics.some((topic) => topic.label === 'QCM'));
+  assert.ok(topics.some((topic) => topic.label === 'valeur principale'));
+});
+
+test('exercise count is distinct from exam frequency and duplicate labels', async () => {
+  const { countTopicExercises } = await import('../src/lib/review-stats.ts');
+  const exams = [exam('a', 2020, ['linear algebra', 'Algèbre linéaire'], ['الجبر الخطي']), exam('b', 2021, ['linear algebra'])];
+  const topic = buildReviewStats(exams).topics[0];
+  assert.equal(topic.exams.length, 2);
+  assert.equal(countTopicExercises(exams, topic.key), 3);
+});

@@ -1,3 +1,5 @@
+import { normalizeReviewTopic } from "./review-topics";
+
 // إحصاءات صفحة «ماذا أراجع؟» — دوال خالصة بلا قاعدة بيانات
 
 export const MIN_TAGGED_EXAMS = 3;
@@ -9,7 +11,7 @@ export type ReviewExam = {
   examNumber: number | null;
   examType: "general" | "specialty";
   specialtyName: string;
-  problems: Array<{ tags: string[] }>;
+  problems: Array<{ tags: string[]; problemNumber?: number; title?: string }>;
 };
 
 export type ReviewTopic = {
@@ -27,11 +29,16 @@ export type ReviewTopic = {
 export function examTags(exam: ReviewExam): Map<string, string> {
   const tags = new Map<string, string>();
   for (const raw of exam.problems.flatMap((problem) => problem.tags)) {
-    const label = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
-    const key = label.toLocaleLowerCase("en");
+    const { key, label } = normalizeReviewTopic(raw);
     if (label && !tags.has(key)) tags.set(key, label);
   }
   return tags;
+}
+
+/** Number of stored exercises carrying the topic, not occurrences in text. */
+export function countTopicExercises(exams: ReviewExam[], key: string) {
+  return exams.reduce((total, exam) => total + exam.problems.filter((problem) =>
+    problem.tags.some((tag) => normalizeReviewTopic(tag).key === key)).length, 0);
 }
 
 export function wilsonInterval(count: number, total: number) {
