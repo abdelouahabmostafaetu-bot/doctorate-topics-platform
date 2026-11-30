@@ -1,3 +1,4 @@
+import { correctedOfficialSource } from "@/lib/official-source-corrections";
 import { cache } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -113,7 +114,7 @@ export default async function TopicPage({
     .filter(Boolean)
     .join(" · ");
 
-  const sourceUrl = getPublicSourceUrl(topic.source);
+  const sourceUrl = getPublicSourceUrl(correctedOfficialSource(topic.source ?? ""));
   const isForeignTopic = Boolean(getUniversityCountryCode(topic.university));
   const officialDocument = isForeignTopic ? getOfficialTransferDocument(topic) : null;
   const documentUrl = isForeignTopic ? (officialDocument ?? getProxyDocumentCandidates(topic)[0] ?? getTopicDocument(topic)) : null;

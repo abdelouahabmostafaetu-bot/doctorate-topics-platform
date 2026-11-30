@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { correctedOfficialSource } from "@/lib/official-source-corrections";
 
 /** Direct PDF sources used by the foreign-topic imports. Never accept a URL from a request. */
 const PROXY_HOSTS = new Set([
@@ -20,7 +21,7 @@ type DocumentTopic = {
 
 function directDocument(candidate: string): string | null {
   try {
-    const url = new URL(candidate.trim());
+    const url = new URL(correctedOfficialSource(candidate).trim());
     if (url.protocol === "https:" && !url.username && !url.password &&
       (/\.pdf$/i.test(url.pathname) || (url.hostname === "drive.google.com" && url.pathname === "/uc" && /^[a-zA-Z0-9_-]+$/.test(url.searchParams.get("id") || "")))) {
       return url.toString();

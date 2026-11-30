@@ -38,8 +38,9 @@ test('uses METU official PDF instead of the old Azure copy for transfer and fall
 test('accepts Rutgers exam PDFs but not deceptive hostnames', () => {
   for (const host of ['www.math.rutgers.edu', 'math.rutgers.edu']) {
     const url = `https://${host}/images/documents/graduate/exams/wqS26.pdf`;
-    assert.equal(getOfficialTransferDocument(topic(url)), url);
-    assert.deepEqual(getProxyDocumentCandidates(topic(url, [{kind:'exam_pdf',url:stale}])), [url, stale]);
+    const expected = host === 'www.math.rutgers.edu' ? url.replace('/exams/', '/exams/archived/') : url;
+    assert.equal(getOfficialTransferDocument(topic(url)), expected);
+    assert.deepEqual(getProxyDocumentCandidates(topic(url, [{kind:'exam_pdf',url:stale}])), [expected, stale]);
   }
   assert.equal(getOfficialTransferDocument(topic('https://www.math.rutgers.edu.evil.example/a.pdf')), null);
 });
@@ -87,4 +88,15 @@ test('public PDF sources are opt-in and never expand the site proxy allowlist', 
     if (beforeCache === undefined) delete process.env.TOPIC_PDF_CACHE_ENABLED;
     else process.env.TOPIC_PDF_CACHE_ENABLED=beforeCache;
   }
+});
+
+
+test('uses only verified Rutgers archive moves without altering unrelated URLs', () => {
+  const old='https://www.math.rutgers.edu/images/documents/graduate/exams/wqS26.pdf';
+  const moved='https://www.math.rutgers.edu/images/documents/graduate/exams/archived/wqS26.pdf';
+  const value=topic(old, [{kind:'exam_pdf',url:stale}]);
+  assert.equal(getOfficialTransferDocument(value),moved);
+  assert.deepEqual(getProxyDocumentCandidates(value),[moved,stale]);
+  const unrelated='https://www.math.rutgers.edu/images/documents/graduate/exams/other.pdf';
+  assert.equal(getOfficialTransferDocument(topic(unrelated)),unrelated);
 });

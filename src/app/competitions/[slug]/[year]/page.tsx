@@ -5,7 +5,8 @@ import { MathContent } from "@/components/math-content";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { competitionAssetId, mayCacheCompetitionAsset } from "@/lib/competition-pdf";
 import { getOfficialTransferDocument } from "@/lib/topic-document";
-import { withEgmo2026Edition } from "@/data/egmo-2026";
+import { withEgmoArchiveEdition } from "@/data/egmo-archive";
+import { isKnownCompetitionPdf } from "@/lib/competition-source-pdf";
 import { isEgmo2026Pdf } from "@/lib/egmo-2026-pdf";
 import { resolveCompetitionAssets } from "@/lib/competition-archive";
 import {
@@ -41,7 +42,7 @@ export default async function CompetitionEditionPage({
   const data = getCompetitionEdition(slug, Number(rawYear));
   if (!data) notFound();
   const { competition } = data;
-  const edition = withEgmo2026Edition(competition, data.edition);
+  const edition = withEgmoArchiveEdition(competition, data.edition);
 
   const assets = await resolveCompetitionAssets(competition, edition);
   const requestedAsset = Number.parseInt(sp.asset ?? "0", 10);
@@ -53,7 +54,7 @@ export default async function CompetitionEditionPage({
   const transferUrl = selectedAsset && mayCacheCompetitionAsset(edition, selectedAsset)
     ? getOfficialTransferDocument({ source: selectedAsset.url, files: [] })
     : null;
-  const readerUrl = selectedAsset && (transferUrl || isEgmo2026Pdf(competition.slug, edition.year, selectedAsset))
+  const readerUrl = selectedAsset && (transferUrl || isEgmo2026Pdf(competition.slug, edition.year, selectedAsset) || isKnownCompetitionPdf(edition, selectedAsset))
     ? `/api/competitions/${encodeURIComponent(competition.slug)}/${edition.year}/document?asset=${competitionAssetId(selectedAsset.url)}`
     : selectedAsset?.url;
 
