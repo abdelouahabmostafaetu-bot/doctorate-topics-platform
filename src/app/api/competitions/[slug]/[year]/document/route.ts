@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { withEgmo2026Edition } from "@/data/egmo-2026";
 import { getCompetitionEdition } from "@/data/world-competitions";
 import { resolveCompetitionAssets } from "@/lib/competition-archive";
 import { competitionAssetId, mayCacheCompetitionAsset } from "@/lib/competition-pdf";
+import { fetchEgmo2026Pdf, isEgmo2026Pdf } from "@/lib/egmo-2026-pdf";
 import { getOfficialTransferDocument } from "@/lib/topic-document";
 import { cachedTopicPdf } from "@/lib/topic-pdf-cache";
 
@@ -13,16 +15,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const id = request.nextUrl.searchParams.get("asset") ?? "";
   if (!/^\d{4}$/.test(year) || !/^[a-f0-9]{64}$/.test(id)) return new NextResponse(null, { status: 404 });
   const data = getCompetitionEdition(slug, Number(year));
-  if (!data || data.edition.mirrorPolicy === "link-only") return new NextResponse(null, { status: 404 });
-  const assets = await resolveCompetitionAssets(data.competition, data.edition);
+  if (!data) return new NextResponse(null, { status: 404 });
+  const edition = withEgmo2026Edition(data.competition, data.edition);
+  if (edition.mirrorPolicy === "link-only") return new NextResponse(null, { status: 404 });
+  const assets = await resolveCompetitionAssets(data.competition, edition);
   const asset = assets.find((item) => competitionAssetId(item.url) === id);
-  if (!asset || !mayCacheCompetitionAsset(data.edition, asset)) return new NextResponse(null, { status: 404 });
+  if (!asset || !mayCacheCompetitionAsset(edition, asset)) return new NextResponse(null, { status: 404 });
   const official = getOfficialTransferDocument({ source: asset.url, files: [] });
-  if (!official) return new NextResponse(null, { status: 404 });
   const range = request.headers.get("range");
   if (range && !/^bytes=\d+-\d*$/.test(range)) return new NextResponse(null, { status: 416 });
-  const cached = await cachedTopicPdf(official, range);
-  if (!cached?.body) return NextResponse.json({ error: "تعذر تحميل الملف، جرّب المصدر الرسمي." }, { status: 503 });
+  if (!official && !isEgmo2026Pdf(slug, Number(year), asset)) return new NextResponse(null, { status: 404 });
+  const cached = official ? await cachedTopicPdf(official, range) : null;
+  const document = cached ?? (isEgmo2026Pdf(slug, Number(year), asset) ? await fetchEgmo2026Pdf(asset, range) : null);
+  if (!document?.body) return NextResponse.json({ error: "تعذر تحميل الملف، جرّب المصدر الرسمي." }, { status: 503 });
   const headers = new Headers({
     "Content-Type": "application/pdf",
     "Content-Disposition": "inline",
@@ -30,8 +35,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     "X-Content-Type-Options": "nosniff",
   });
   for (const name of ["content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
-    const value = cached.headers.get(name);
+    const value = document.headers.get(name);
     if (value) headers.set(name, value);
   }
-  return new NextResponse(cached.body as unknown as BodyInit, { status: cached.status, headers });
+  return new NextResponse(document.body as unknown as BodyInit, { status: document.status, headers });
 }

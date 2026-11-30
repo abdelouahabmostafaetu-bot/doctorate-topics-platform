@@ -219,8 +219,8 @@ async function probePdfUrl(rawUrl: URL) {
 
 function declaredAssets(edition: CompetitionEdition): CompetitionAsset[] {
   const assets: CompetitionAsset[] = [...(edition.assets ?? [])]
-  if (edition.officialPdfUrl) assets.push({ label: "المسائل الرسمية", url: edition.officialPdfUrl, kind: "problems", format: "pdf", source: "declared" })
-  if (edition.officialSolutionPdfUrl) assets.push({ label: "الحلول الرسمية", url: edition.officialSolutionPdfUrl, kind: "solutions", format: "pdf", source: "declared" })
+  if (edition.officialPdfUrl && !assets.some((asset) => asset.url === edition.officialPdfUrl)) assets.push({ label: "المسائل الرسمية", url: edition.officialPdfUrl, kind: "problems", format: "pdf", source: "declared" })
+  if (edition.officialSolutionPdfUrl && !assets.some((asset) => asset.url === edition.officialSolutionPdfUrl)) assets.push({ label: "الحلول الرسمية", url: edition.officialSolutionPdfUrl, kind: "solutions", format: "pdf", source: "declared" })
   return assets
 }
 
