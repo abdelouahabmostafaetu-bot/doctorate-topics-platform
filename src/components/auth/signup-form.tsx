@@ -1,11 +1,9 @@
 "use client";
 
-// نموذج إنشاء حساب: حقول بيضاء مستديرة + زر عين لكلمة المرور
+// نموذج إنشاء حساب: حقول بخط سفلي فقط — بدون صناديق
 import { useActionState, useEffect, useState } from "react";
 import { registerAction, type SignupFormState } from "@/app/signup/actions";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
-import { PasswordInput } from "@/components/auth/password-input";
-import { authButtonClass, authInputClass } from "@/components/auth/auth-styles";
 
 const initialState: SignupFormState = {};
 
@@ -33,13 +31,14 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const waitingForToken = TURNSTILE_ENABLED && !humanToken;
 
   return (
-    <form action={formAction} className="w-full space-y-4 text-right">
+    <form action={formAction} className="w-full space-y-6 text-right">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       {state.error && (
         <p className="text-center text-xs text-destructive">{state.error}</p>
       )}
 
-      <div>
+      <label className="block text-xs font-semibold text-muted-foreground">
+        اسم المستخدم
         <input
           name="username"
           dir="ltr"
@@ -47,27 +46,41 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
           minLength={3}
           maxLength={20}
           autoComplete="username"
-          placeholder="اسم المستخدم"
-          aria-label="اسم المستخدم"
-          className={authInputClass}
+          placeholder="username"
+          className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
         />
-        <span className="mt-1.5 block px-1 text-xs text-muted-foreground">
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">
           3–20 حرفًا لاتينيًا أو أرقامًا — بدون مسافات
         </span>
-      </div>
+      </label>
 
-      <PasswordInput
-        name="password"
-        minLength={6}
-        autoComplete="new-password"
-      />
+      <label className="block text-xs font-semibold text-muted-foreground">
+        كلمة المرور
+        <input
+          name="password"
+          type="password"
+          dir="ltr"
+          required
+          minLength={6}
+          autoComplete="new-password"
+          placeholder="••••••••"
+          className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
+        />
+      </label>
 
-      <PasswordInput
-        name="confirmPassword"
-        minLength={6}
-        autoComplete="new-password"
-        placeholder="تأكيد كلمة المرور"
-      />
+      <label className="block text-xs font-semibold text-muted-foreground">
+        تأكيد كلمة المرور
+        <input
+          name="confirmPassword"
+          type="password"
+          dir="ltr"
+          required
+          minLength={6}
+          autoComplete="new-password"
+          placeholder="••••••••"
+          className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
+        />
+      </label>
 
       <fieldset>
         <legend className="text-xs font-semibold text-muted-foreground">
@@ -112,7 +125,7 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
       <button
         type="submit"
         disabled={pending || waitingForToken}
-        className={authButtonClass}
+        className="w-full rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-50"
       >
         {pending
           ? "جارٍ إنشاء الحساب…"
