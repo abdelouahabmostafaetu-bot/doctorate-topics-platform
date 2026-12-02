@@ -16,11 +16,9 @@ export default async function ReviewPage({
 }: {
   searchParams: Promise<{ university?: string }>;
 }) {
-  // متاحة للإدارة فقط إلى أن يتم التحقق من دقة النتائج
+  // متاحة لكل المستخدمين المسجّلين (لم تعد مقتصرة على الإدارة)
   const session = await auth();
   if (!session?.user) redirect("/signin?callbackUrl=/review");
-  const role = session.user.role;
-  if (role !== "ADMIN" && role !== "SUPER_ADMIN") redirect("/");
 
   const sp = await searchParams;
   const scope = await getTopicScope("local");
@@ -47,7 +45,7 @@ export default async function ReviewPage({
     <div className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="text-base font-bold">🧬 تحليل امتحانات الدكتوراه</h1>
       <p className="mt-1 text-[11px] text-muted-foreground">
-        أنماط السنوات السابقة واستشراف المواضيع الجديرة بالمراجعة · معاينة للإدارة
+        أنماط السنوات السابقة واستشراف المواضيع الجديرة بالمراجعة
       </p>
 
       <form method="get" action="/review" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
