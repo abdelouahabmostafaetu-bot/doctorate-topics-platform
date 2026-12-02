@@ -1,9 +1,11 @@
 "use client";
 
-// نموذج تسجيل الدخول: حقول بخط سفلي فقط — بدون صناديق
+// نموذج تسجيل الدخول: حقول بيضاء مستديرة + زر عين لكلمة المرور
 import { useActionState, useEffect, useState } from "react";
 import { loginAction, type AuthFormState } from "@/app/signin/actions";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
+import { PasswordInput } from "@/components/auth/password-input";
+import { authButtonClass, authInputClass } from "@/components/auth/auth-styles";
 
 const initialState: AuthFormState = {};
 
@@ -31,36 +33,23 @@ export function LoginForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const waitingForToken = TURNSTILE_ENABLED && !humanToken;
 
   return (
-    <form action={formAction} className="w-full space-y-6 text-right">
+    <form action={formAction} className="w-full space-y-4 text-right">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       {state.error && (
         <p className="text-center text-xs text-destructive">{state.error}</p>
       )}
 
-      <label className="block text-xs font-semibold text-muted-foreground">
-        اسم المستخدم
-        <input
-          name="username"
-          dir="ltr"
-          required
-          autoComplete="username"
-          placeholder="username"
-          className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
-        />
-      </label>
+      <input
+        name="username"
+        dir="ltr"
+        required
+        autoComplete="username"
+        placeholder="اسم المستخدم"
+        aria-label="اسم المستخدم"
+        className={authInputClass}
+      />
 
-      <label className="block text-xs font-semibold text-muted-foreground">
-        كلمة المرور
-        <input
-          name="password"
-          type="password"
-          dir="ltr"
-          required
-          autoComplete="current-password"
-          placeholder="••••••••"
-          className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
-        />
-      </label>
+      <PasswordInput name="password" autoComplete="current-password" />
 
       {/* تحقق Cloudflare Turnstile — لا يظهر إلا بعد ضبط مفاتيحه */}
       <TurnstileWidget onTokenChange={setHumanToken} />
@@ -68,7 +57,7 @@ export function LoginForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
       <button
         type="submit"
         disabled={pending || waitingForToken}
-        className="w-full rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-50"
+        className={authButtonClass}
       >
         {pending
           ? "جارٍ الدخول…"
