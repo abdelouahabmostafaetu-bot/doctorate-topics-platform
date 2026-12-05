@@ -812,3 +812,33 @@ model LibraryBook {
   @@index([specialtyId, createdAt])
   @@map("library_books")
 }
+
+// ===== دفاتر الملاحظات الشخصية (/notes) — للمشرفين فقط =====
+// أسماء المجموعات مطابقة لنماذج mongoose في موقعي الشخصي القديم (notebooks / notebookpages)
+// كل دفتر = كتاب، وكل صفحة (pageNumber) = فصل داخل الكتاب
+model Notebook {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String   @unique
+  title       String
+  subject     String   @default("Mathematics")
+  description String   @default("")
+  color       String   @default("#194a50")
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("notebooks")
+}
+
+model NotebookPage {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  notebookSlug String
+  pageNumber   Int
+  title        String   @default("")
+  content      String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([notebookSlug, pageNumber])
+  @@map("notebookpages")
+}

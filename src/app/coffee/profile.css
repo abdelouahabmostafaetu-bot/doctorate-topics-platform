@@ -24,6 +24,11 @@ html.dark .coffee-profile {
 .coffee-profile__thanks { color: var(--coffee-muted); padding: 28px 0 0; margin-top: 32px !important; border-top: 1px solid var(--coffee-line); }
 .coffee-profile__email { max-width: 100%; display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--coffee-ink); font-size: 15px; overflow-wrap: anywhere; text-decoration: none; }
 .coffee-profile__email:hover { text-decoration: underline; }
+.coffee-notes { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.coffee-notes__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 22px; border: 1px solid var(--coffee-accent); border-radius: 8px; background: transparent; color: var(--coffee-accent); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background-color .15s, color .15s; }
+.coffee-notes__btn:hover { background: var(--coffee-accent); color: #fff; }
+html.dark .coffee-notes__btn:hover { color: #1b1812; }
+.coffee-profile .coffee-notes__msg { padding: 8px 14px; border: 1px solid var(--coffee-line); border-radius: 8px; color: var(--coffee-muted); font-size: 14px; line-height: 1.6; }
 .coffee-profile a:focus-visible { outline: 2px solid var(--coffee-accent); outline-offset: 4px; }
 @media (max-width: 640px) {
   .coffee-profile { padding: 40px 20px 56px; }

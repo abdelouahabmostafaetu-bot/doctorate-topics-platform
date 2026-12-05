@@ -44,7 +44,7 @@ const SUPER_ADMIN_ONLY_PATHS = [
   "/admin/universities",
 ] as const;
 
-const ADMIN_ONLY_PATHS = ["/university-exams"] as const;
+const ADMIN_ONLY_PATHS = ["/university-exams", "/notes"] as const;
 
 function isSuperAdminOnlyPath(pathname: string) {
   return SUPER_ADMIN_ONLY_PATHS.some(
@@ -193,7 +193,9 @@ export const authConfig = {
           return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
         if (
-          pathname.startsWith("/api/admin/") &&
+          (pathname.startsWith("/api/admin/") ||
+            pathname === "/api/notebooks" ||
+            pathname.startsWith("/api/notebooks/")) &&
           role !== "ADMIN" &&
           role !== "SUPER_ADMIN"
         ) {

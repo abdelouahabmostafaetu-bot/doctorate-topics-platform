@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import "./profile.css";
+import { getNotesAdmin } from "@/lib/notes-admin";
+import { NotesButton } from "./notes-button";
 
 export const metadata: Metadata = {
   title: "قهوة الدكتوراه",
   description: "نبذة عن صاحب منصة DocMath DZ وشكر لكل من ساهم في إنشائها.",
 };
 
-export default function CoffeePage() {
+export default async function CoffeePage() {
+  const isAdmin = (await getNotesAdmin()) !== null;
+
   return (
     <main className="coffee-profile" dir="rtl">
       <div className="coffee-profile__wrap">
@@ -44,6 +48,8 @@ export default function CoffeePage() {
             height={40}
           />
         </a>
+
+        <NotesButton isAdmin={isAdmin} />
 
         <p className="coffee-profile__thanks">
           أتقدّم بخالص الشكر لكل من ساعد في إنشاء هذا الموقع وتطويره.
