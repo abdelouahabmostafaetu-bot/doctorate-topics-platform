@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowUp, List, Printer, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, List, Pencil, Plus, Printer, Settings, X } from "lucide-react";
 
 export type ReaderSection = {
   pageNumber: number;
@@ -11,6 +12,7 @@ export type ReaderSection = {
 };
 
 type NotebookReaderProps = {
+  slug: string;
   title: string;
   subject: string;
   description?: string;
@@ -18,7 +20,7 @@ type NotebookReaderProps = {
   sections: ReaderSection[];
 };
 
-export function NotebookReader({ title, subject, description, color, sections }: NotebookReaderProps) {
+export function NotebookReader({ slug, title, subject, description, color, sections }: NotebookReaderProps) {
   const [activeId, setActiveId] = useState("");
   const [progress, setProgress] = useState(0);
   const [tocOpen, setTocOpen] = useState(false);
@@ -108,15 +110,31 @@ export function NotebookReader({ title, subject, description, color, sections }:
           <h1 className="font-serif text-3xl font-bold leading-tight text-foreground md:text-4xl [text-wrap:balance]">
             {title}
           </h1>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="notes-no-print inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-            title="Print or save this book as PDF"
-          >
-            <Printer size={13} aria-hidden="true" />
-            Print / Save PDF
-          </button>
+          <div className="notes-no-print flex flex-wrap items-center gap-2">
+            <Link
+              href={`/notes/admin/${slug}/add`}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
+              <Plus size={13} aria-hidden="true" />
+              Add Chapter
+            </Link>
+            <Link
+              href={`/notes/admin/${slug}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              <Settings size={13} aria-hidden="true" />
+              Manage
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+              title="Print or save this book as PDF"
+            >
+              <Printer size={13} aria-hidden="true" />
+              Print / Save PDF
+            </button>
+          </div>
         </div>
         {description && (
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">{description}</p>
@@ -160,7 +178,16 @@ export function NotebookReader({ title, subject, description, color, sections }:
 
         <div className="min-w-0 flex-1">
           {sections.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">This book has no chapters yet.</p>
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-16 text-center">
+              <p className="text-sm text-muted-foreground">This book has no chapters yet.</p>
+              <Link
+                href={`/notes/admin/${slug}/add`}
+                className="notes-no-print mt-4 inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                <Plus size={14} aria-hidden="true" />
+                Add First Chapter
+              </Link>
+            </div>
           ) : (
             sections.map((s, i) => (
               <section
@@ -169,6 +196,19 @@ export function NotebookReader({ title, subject, description, color, sections }:
                 aria-labelledby={`chapter-${s.pageNumber}-title`}
                 className={`scroll-mt-28 ${i > 0 ? "mt-12 border-t border-border pt-10" : ""}`}
               >
+                <div className="notes-no-print mb-3 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Chapter {String(s.pageNumber).padStart(2, "0")}
+                    {s.title ? ` — ${s.title}` : ""}
+                  </span>
+                  <Link
+                    href={`/notes/admin/${slug}/edit/${s.pageNumber}`}
+                    className="inline-flex items-center gap-1 rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    <Pencil size={11} aria-hidden="true" />
+                    Edit
+                  </Link>
+                </div>
                 <h2 id={`chapter-${s.pageNumber}-title`} className="sr-only">
                   {s.title || `Chapter ${s.pageNumber}`}
                 </h2>

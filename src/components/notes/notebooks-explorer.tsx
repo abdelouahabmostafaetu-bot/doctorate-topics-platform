@@ -119,9 +119,10 @@ export function NotebooksExplorer({ notebooks }: { notebooks: NotebookSummary[] 
           <Link
             href="/notes/admin"
             aria-label="Manage notebooks"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
-            <Settings className="h-5 w-5" aria-hidden="true" />
+            <Settings className="h-4 w-4" aria-hidden="true" />
+            Manage
           </Link>
         </div>
       </header>

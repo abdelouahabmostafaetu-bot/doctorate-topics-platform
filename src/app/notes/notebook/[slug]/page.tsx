@@ -48,6 +48,7 @@ export default async function NotebookViewerPage({ params }: PageProps) {
         </Link>
 
         <NotebookReader
+          slug={notebook.slug}
           title={notebook.title}
           subject={notebook.subject}
           description={notebook.description}
