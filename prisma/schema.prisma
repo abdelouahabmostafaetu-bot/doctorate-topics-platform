@@ -823,6 +823,8 @@ model Notebook {
   subject     String   @default("Mathematics")
   description String   @default("")
   color       String   @default("#194a50")
+  coverUrl    String?
+  isPinned    Boolean? @default(false)
   isPublished Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

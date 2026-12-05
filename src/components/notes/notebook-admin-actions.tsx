@@ -29,7 +29,7 @@ export function NotebookAdminActions(props: Props) {
       if (!res.ok || !data.success) throw new Error(data.error ?? "Delete failed.");
 
       if (isDeleteNotebook) {
-        router.push("/notes/admin");
+        router.push("/notes");
       } else {
         router.refresh();
         setLoading(false);
@@ -66,7 +66,7 @@ export function NotebookAdminActions(props: Props) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-red-600/90 px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {loading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-              {loading ? "Deleting…" : "Confirm Delete"}
+              {loading ? "Deleting…" : "Yes, Delete"}
             </button>
             <button
               type="button"
@@ -74,7 +74,7 @@ export function NotebookAdminActions(props: Props) {
               disabled={loading}
               className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              Cancel
+              No
             </button>
           </div>
         )}

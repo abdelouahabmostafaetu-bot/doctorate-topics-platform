@@ -26,6 +26,8 @@ async function getNotebooks(): Promise<NotebookSummary[]> {
       subject: nb.subject,
       description: nb.description,
       color: nb.color,
+      coverUrl: nb.coverUrl ?? null,
+      isPinned: Boolean(nb.isPinned),
       pageCount: counts.get(nb.slug) ?? 0,
       createdAt: nb.createdAt.toISOString(),
     }));
