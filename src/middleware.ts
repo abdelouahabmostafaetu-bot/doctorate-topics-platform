@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "./auth.config";
 import { extractClientIp, slidingWindowLimit } from "@/lib/rate-limit";
+import { isPublicReadRequest } from "@/lib/public-access";
 
 // إعداد آمن للـ Edge (صفر استعلامات قاعدة بيانات)
 const { auth } = NextAuth(authConfig);
@@ -154,7 +155,7 @@ export default function middleware(req: NextRequest) {
   }
 
   // Rule 3 — حظر أدوات الكشط المعروفة وتقييد الاندفاعات العنيفة (bursts)
-  if (!isScraperExemptPath(pathname)) {
+  if (!isScraperExemptPath(pathname) && !isPublicReadRequest(pathname, req.method)) {
     if (ua.length < 12 || BOT_UA_PATTERNS.some((re) => re.test(ua))) {
       return new NextResponse("Forbidden", { status: 403 });
     }

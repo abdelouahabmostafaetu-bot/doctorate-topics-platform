@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import Google from "next-auth/providers/google";
+import { isPublicReadRequest } from "./lib/public-access";
 
 function sanitizeAuthEnvUrl(key: "AUTH_URL" | "NEXTAUTH_URL") {
   const raw = process.env[key];
@@ -146,7 +147,7 @@ export const authConfig = {
       }
       return session;
     },
-    authorized({ auth, request: { nextUrl } }) {
+    authorized({ auth, request: { nextUrl, method } }) {
       const pathname = nextUrl.pathname;
       const isLoggedIn = Boolean(auth?.user?.id);
       const role = auth?.user?.role;
@@ -211,8 +212,8 @@ export const authConfig = {
         return NextResponse.redirect(blockedUrl);
       }
 
-      // الصفحات تتطلب تسجيل الدخول ما عدا صفحات الدخول والتسجيل
-      if (!isLoggedIn && !isPublicPagePath(pathname)) {
+      // محتوى القراءة العام متاح للزوار؛ العمليات والصفحات الخاصة تبقى محمية.
+      if (!isLoggedIn && !isPublicPagePath(pathname) && !isPublicReadRequest(pathname, method)) {
         const callbackUrl = `${pathname}${nextUrl.search}`;
         const signInUrl = new URL("/signin", nextUrl);
         signInUrl.searchParams.set("callbackUrl", callbackUrl);
