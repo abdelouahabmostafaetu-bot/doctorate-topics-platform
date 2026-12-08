@@ -18,8 +18,8 @@ function ModeToggle({
 	mode,
 	onChange,
 }: {
-	mode: "upload" | "url";
-	onChange: (m: "upload" | "url") => void;
+	mode: "upload" | "appwrite" | "url";
+	onChange: (m: "upload" | "appwrite" | "url") => void;
 }) {
 	return (
 		<span className="inline-flex overflow-hidden rounded-md border text-[10px] font-medium">
@@ -28,7 +28,14 @@ function ModeToggle({
 				onClick={() => onChange("upload")}
 				className={`flex items-center gap-1 px-2 py-1 transition ${mode === "upload" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}
 			>
-				<CloudUpload className="h-3 w-3" /> Upload
+				<CloudUpload className="h-3 w-3" /> Existing storage
+			</button>
+			<button
+				type="button"
+				onClick={() => onChange("appwrite")}
+				className={`flex items-center gap-1 border-r px-2 py-1 transition ${mode === "appwrite" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}
+			>
+				<CloudUpload className="h-3 w-3" /> Appwrite
 			</button>
 			<button
 				type="button"
@@ -48,39 +55,47 @@ export function BookForm({
 }) {
 	const formRef = useRef<HTMLFormElement>(null);
 	const [specialtyId, setSpecialtyId] = useState("");
-	const [coverMode, setCoverMode] = useState<"upload" | "url">("upload");
-	const [fileMode, setFileMode] = useState<"upload" | "url">("url");
+	const [coverMode, setCoverMode] = useState<"upload" | "appwrite" | "url">("upload");
+	const [fileMode, setFileMode] = useState<"upload" | "appwrite" | "url">("url");
 	const [status, setStatus] = useState("");
 	const [kind, setKind] = useState<"idle" | "busy" | "success" | "error">(
 		"idle",
 	);
 	const busy = kind === "busy";
 
-	async function uploadToR2(file: File, k: "cover" | "book"): Promise<string> {
-		const pres = await fetch("/api/library/presign", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({
-				fileName: file.name,
-				contentType: file.type || "application/octet-stream",
-				sizeBytes: file.size,
-				kind: k,
-			}),
+	async function uploadToExistingStorage(file: File, kind: "cover" | "book"): Promise<string> {
+		const response = await fetch("/api/library/presign", {
+			method: "POST", headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({fileName:file.name, contentType:file.type || "application/octet-stream", sizeBytes:file.size, kind}),
 		});
-		const data = (await pres.json()) as {
-			uploadUrl?: string;
-			url?: string;
-			error?: string;
-		};
-		if (!pres.ok || !data.uploadUrl || !data.url)
-			throw new Error(data.error || "Could not prepare the upload.");
-		const put = await fetch(data.uploadUrl, {
-			method: "PUT",
-			headers: { "Content-Type": file.type || "application/octet-stream" },
-			body: file,
-		});
-		if (!put.ok) throw new Error("Upload to storage failed.");
+		const data = (await response.json()) as {uploadUrl?: string; url?: string; error?: string};
+		if (!response.ok || !data.uploadUrl || !data.url) throw new Error(data.error || "Could not prepare the existing storage upload.");
+		const uploaded = await fetch(data.uploadUrl, {method:"PUT", headers:{"Content-Type":file.type || "application/octet-stream"}, body:file});
+		if (!uploaded.ok) throw new Error("Upload to existing storage failed.");
 		return data.url;
+	}
+
+	async function uploadToAppwrite(file: File, kind: "cover" | "book"): Promise<string> {
+		const init = await fetch("/api/library/appwrite-upload", {
+			method: "POST", headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ name: file.name, type: file.type, size: file.size, kind }),
+		});
+		const setup = (await init.json().catch(() => ({}))) as { ticket?: string; chunkSize?: number; error?: string };
+		if (!init.ok || !setup.ticket || !setup.chunkSize) throw new Error(setup.error || "Could not prepare Appwrite upload.");
+		for (let start = 0; start < file.size; start += setup.chunkSize) {
+			setStatus(`Uploading ${kind} to Appwrite… ${Math.round(start / file.size * 100)}%`);
+			const response = await fetch("/api/library/appwrite-upload", {
+				method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Library-Ticket": setup.ticket, "X-Library-Start": String(start) },
+				body: file.slice(start, start + setup.chunkSize),
+			});
+			const result = (await response.json().catch(() => ({}))) as { complete?: boolean; url?: string; error?: string };
+			if (!response.ok) throw new Error(result.error || (response.status === 413 ? "The hosting service rejected the upload chunk as too large." : "Appwrite upload failed."));
+			if (start + setup.chunkSize >= file.size) {
+				if (!result.complete || !result.url) throw new Error("Appwrite did not confirm the completed upload.");
+				return result.url;
+			}
+		}
+		throw new Error("The selected file is empty.");
 	}
 
 	async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -114,14 +129,14 @@ export function BookForm({
 		setKind("busy");
 		try {
 			let coverUrl = coverMode === "url" ? coverUrlInput : "";
-			if (coverMode === "upload" && coverFile?.size) {
+			if (coverMode !== "url" && coverFile?.size) {
 				setStatus("Uploading cover image...");
-				coverUrl = await uploadToR2(coverFile, "cover");
+				coverUrl = coverMode === "appwrite" ? await uploadToAppwrite(coverFile, "cover") : await uploadToExistingStorage(coverFile, "cover");
 			}
 			let downloadUrl = bookUrlInput;
-			if (fileMode === "upload" && bookFile?.size) {
+			if (fileMode !== "url" && bookFile?.size) {
 				setStatus("Uploading book file to storage...");
-				downloadUrl = await uploadToR2(bookFile, "book");
+				downloadUrl = fileMode === "appwrite" ? await uploadToAppwrite(bookFile, "book") : await uploadToExistingStorage(bookFile, "book");
 			}
 			setStatus("Saving book...");
 			await saveBook({
@@ -216,11 +231,11 @@ export function BookForm({
 						<span className={label}>Cover image (optional)</span>
 						<ModeToggle mode={coverMode} onChange={setCoverMode} />
 					</div>
-					{coverMode === "upload" ? (
+					{coverMode !== "url" ? (
 						<input
 							type="file"
 							name="coverFile"
-							accept="image/*"
+							accept={coverMode === "appwrite" ? "image/png,image/jpeg,image/webp" : "image/*"}
 							className="mt-1.5 w-full text-[11px] text-muted-foreground file:mr-2 file:rounded-md file:border-0 file:bg-primary/10 file:px-2.5 file:py-1.5 file:text-primary"
 						/>
 					) : (
@@ -237,10 +252,11 @@ export function BookForm({
 						<span className={label}>Book file / download *</span>
 						<ModeToggle mode={fileMode} onChange={setFileMode} />
 					</div>
-					{fileMode === "upload" ? (
+					{fileMode !== "url" ? (
 						<input
 							type="file"
 							name="bookFile"
+							accept={fileMode === "appwrite" ? "application/pdf,.pdf" : undefined}
 							className="mt-1.5 w-full text-[11px] text-muted-foreground file:mr-2 file:rounded-md file:border-0 file:bg-primary/10 file:px-2.5 file:py-1.5 file:text-primary"
 						/>
 					) : (

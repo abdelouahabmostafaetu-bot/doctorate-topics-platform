@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getOfficialTransferDocument } from "@/lib/topic-document";
+import { cachedTopicPdf } from "@/lib/topic-pdf-cache";
+import { attachmentDisposition } from "@/lib/content-disposition";
+import { libraryAssetIdFromUrl } from "@/lib/library-appwrite";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +33,24 @@ export async function GET(req: Request, { params }: Ctx) {
     .catch(() => null);
   if (!book?.downloadUrl) {
     return NextResponse.json({ error: "الكتاب غير موجود." }, { status: 404 });
+  }
+  if (libraryAssetIdFromUrl(book.downloadUrl)) {
+    return new NextResponse(null, { status: 302, headers: { Location: book.downloadUrl } });
+  }
+  // For approved direct PDFs, reuse the reader's optional Appwrite cache.
+  // Other links and any unavailable cache continue using their original URL.
+  const official = getOfficialTransferDocument({ source: book.downloadUrl, files: [] });
+  if (official) {
+    const range = req.headers.get("range");
+    if (range && !/^bytes=\d+-\d*$/.test(range)) return new NextResponse(null, { status: 416 });
+    const cached = await cachedTopicPdf(official, range);
+    if (cached?.body) {
+      const headers = new Headers({ "Content-Type": "application/pdf", "Content-Disposition": attachmentDisposition(`${book.title}.pdf`), "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
+      for (const name of ["content-length", "content-range", "accept-ranges"]) {
+        const value = cached.headers.get(name); if (value) headers.set(name, value);
+      }
+      return new NextResponse(cached.body as unknown as BodyInit, { status: cached.status, headers });
+    }
   }
   return NextResponse.redirect(book.downloadUrl);
 }

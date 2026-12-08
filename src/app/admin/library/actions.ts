@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 import { deleteFile } from "@/lib/storage";
+import { deleteLibraryAsset, libraryAssetIdFromUrl } from "@/lib/library-appwrite";
 
 async function requireAdmin(): Promise<string> {
 	const session = await auth();
@@ -51,10 +52,10 @@ export async function saveBook(input: {
 	if (!title || !author || !downloadUrl) {
 		throw new Error("Title, author and download link are required.");
 	}
-	if (!/^https?:\/\//i.test(downloadUrl)) {
+	if (!/^https?:\/\//i.test(downloadUrl) && !libraryAssetIdFromUrl(downloadUrl)?.startsWith("libb-")) {
 		throw new Error("Download link must be a valid URL.");
 	}
-	if (coverUrl && !/^https?:\/\//i.test(coverUrl)) {
+	if (coverUrl && !/^https?:\/\//i.test(coverUrl) && !libraryAssetIdFromUrl(coverUrl)?.startsWith("libc-")) {
 		throw new Error("Cover image link must be a valid URL.");
 	}
 
@@ -89,8 +90,15 @@ export async function deleteBook(formData: FormData) {
 		.catch(() => null);
 	if (book) {
 		// deleteFile يتجاهل بهدوء الروابط الخارجية (Drive...) ويحذف فقط ملفات R2
-		if (book.coverUrl) await deleteFile(book.coverUrl);
-		await deleteFile(book.downloadUrl);
+		for (const url of [book.coverUrl, book.downloadUrl]) {
+			if (!url) continue;
+			if (libraryAssetIdFromUrl(url)) {
+				const references = await prisma.libraryBook.count({ where: { OR: [{ coverUrl: url }, { downloadUrl: url }] } });
+				if (!references) await deleteLibraryAsset(url);
+			} else {
+				await deleteFile(url);
+			}
+		}
 	}
 	refresh();
 }
