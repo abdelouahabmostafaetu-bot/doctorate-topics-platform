@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/contributors`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${BASE}/latex-guide`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${BASE}/about`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${BASE}/privacy-policy`, changeFrequency: "monthly", priority: 0.3 },
+    { url: "https://docmathdz.dev/privacy-policy", changeFrequency: "monthly", priority: 0.3 },
     { url: `${BASE}/coffee`, changeFrequency: "monthly", priority: 0.3 },
   ];
 

@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "سياسة الخصوصية",
   description:
     "تعرّف على البيانات التي قد تعالجها منصة DocMath DZ، وملفات تعريف الارتباط، وخدمات Google والإعلانات، وخيارات الخصوصية والتواصل.",
-  alternates: { canonical: "/privacy-policy" },
+  alternates: { canonical: "https://docmathdz.dev/privacy-policy" },
   robots: { index: true, follow: true },
 };
 
