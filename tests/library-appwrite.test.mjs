@@ -19,10 +19,10 @@ test('tickets bind a unique Appwrite ID, role owner, type and size',()=>{
   assert.equal(libraryAssetIdFromUrl('/api/library/assets/pdf-123'),null);
   assert.equal(libraryAssetIdFromUrl(`https://attacker.test/api/library/assets/${a.data.id}`),null);
 });
-test('requires the reader project, a dedicated library key and an approved endpoint',()=>{
+test('requires the existing reader project, reader key and an approved endpoint',()=>{
  const previous={...process.env};
- try { Object.assign(process.env,{TOPIC_PDF_APPWRITE_ENDPOINT:'https://fra.cloud.appwrite.io/v1',TOPIC_PDF_APPWRITE_PROJECT:'project',TOPIC_PDF_APPWRITE_BUCKET:'bucket',LIBRARY_APPWRITE_KEY:'secret-key',AUTH_SECRET:secret});
- assert.ok(libraryConfig()); process.env.TOPIC_PDF_APPWRITE_ENDPOINT='https://attacker.invalid/v1'; assert.equal(libraryConfig(),null);
+ try { Object.assign(process.env,{TOPIC_PDF_APPWRITE_ENDPOINT:'https://fra.cloud.appwrite.io/v1',TOPIC_PDF_APPWRITE_PROJECT:'project',TOPIC_PDF_APPWRITE_BUCKET:'bucket',TOPIC_PDF_APPWRITE_KEY:'secret-key',AUTH_SECRET:secret});
+ assert.ok(libraryConfig()); delete process.env.TOPIC_PDF_APPWRITE_KEY; process.env.LIBRARY_APPWRITE_KEY='not-used'; assert.equal(libraryConfig(),null); process.env.TOPIC_PDF_APPWRITE_KEY='secret-key'; process.env.TOPIC_PDF_APPWRITE_ENDPOINT='https://attacker.invalid/v1'; assert.equal(libraryConfig(),null);
  } finally {process.env=previous;}
 });
 test('uploads small PDF privately with expected form and refuses spoofed content',async()=>{

@@ -11,10 +11,10 @@ type Kind = "book" | "cover";
 export type UploadTicket = { id: string; userId: string; kind: Kind; name: string; type: string; size: number; expires: number };
 type AppwriteConfig = { endpoint: string; project: string; bucket: string; key: string; secret: string };
 
-/** Reuse the reader's project and bucket. The write-capable key stays server-side. */
+/** Reuse the reader's project and bucket. The reader's existing key stays server-side. */
 export function libraryConfig(): AppwriteConfig | null {
   const { TOPIC_PDF_APPWRITE_ENDPOINT: endpoint, TOPIC_PDF_APPWRITE_PROJECT: project,
-    TOPIC_PDF_APPWRITE_BUCKET: bucket, LIBRARY_APPWRITE_KEY: key } = process.env;
+    TOPIC_PDF_APPWRITE_BUCKET: bucket, TOPIC_PDF_APPWRITE_KEY: key } = process.env;
   const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
   if (endpoint !== "https://fra.cloud.appwrite.io/v1" || !project || !bucket || !key || !secret ||
       ![project, bucket].every((value) => /^[a-zA-Z0-9._-]{1,36}$/.test(value))) return null;
