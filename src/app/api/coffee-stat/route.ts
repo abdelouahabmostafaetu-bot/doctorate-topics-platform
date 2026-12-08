@@ -5,17 +5,18 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 // عدّادات صفحة القهوة: زيارة الصفحة ونسخ حساب CCP
-const KEYS: Record<string, string> = {
-  view: "coffee_view",
-  copy: "coffee_copy",
-};
+function counterKey(type: unknown): string | null {
+  if (type === "view") return "coffee_view";
+  if (type === "copy" || type === "copy_count") return "coffee_copy";
+  return null;
+}
 
 export async function POST(req: Request) {
   try {
     const body = (await req.json().catch(() => null)) as {
       type?: string;
     } | null;
-    const key = KEYS[body?.type ?? ""];
+    const key = counterKey(body?.type);
     if (!key) {
       return NextResponse.json({ ok: false }, { status: 400 });
     }
@@ -24,7 +25,8 @@ export async function POST(req: Request) {
       update: { value: { increment: 1 } },
       create: { key, value: 1 },
     });
-    if (key === "coffee_copy") {
+    // Preserve the legacy detailed log; the new button requests aggregate only.
+    if (body?.type === "copy") {
       await logCcpCopy(req).catch(() => undefined);
     }
     return NextResponse.json({ ok: true });

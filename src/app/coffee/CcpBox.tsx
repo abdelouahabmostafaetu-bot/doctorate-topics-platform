@@ -20,6 +20,13 @@ export function CcpBox() {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(CCP);
       setStatus("copied");
+      // عدّ النسخ فقط بعد نجاحه، دون جمع هوية المستخدم أو تعطيل زر النسخ.
+      void fetch("/api/coffee-stat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "copy_count" }),
+        keepalive: true,
+      }).catch(() => {});
     } catch {
       // يظل الرقم ظاهرًا للنسخ اليدوي إذا منع المتصفح الوصول للحافظة.
       setStatus("error");
