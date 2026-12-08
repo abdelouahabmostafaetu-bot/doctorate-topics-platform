@@ -11,7 +11,7 @@ function redirect(response, expectedPath) {
 }
 
 test('anonymous reads are public but private pages and APIs remain protected', () => {
-  for (const path of ['/', '/about', '/privacy', '/search', '/topics/example']) assert.equal(check(path), true, path);
+  for (const path of ['/', '/about', '/privacy', '/privacy-policy', '/search', '/topics/example']) assert.equal(check(path), true, path);
   redirect(check('/account'), '/signin');
   redirect(check('/admin'), '/signin');
   redirect(check('/notes'), '/signin');

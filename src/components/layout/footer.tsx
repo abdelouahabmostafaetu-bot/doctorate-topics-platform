@@ -20,6 +20,9 @@ export function Footer() {
           <Link href="/about" className="transition hover:text-primary">
             حول الموقع
           </Link>
+          <Link href="/privacy-policy" className="transition hover:text-primary">
+            سياسة الخصوصية
+          </Link>
           <Link
             href="/coffee"
             className="text-amber-600 transition hover:text-amber-500 dark:text-amber-400 dark:hover:text-amber-300"

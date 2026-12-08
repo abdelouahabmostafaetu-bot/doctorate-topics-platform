@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { isPublicReadRequest } from '../src/lib/public-access.ts';
 
 test('only the intended page reads are public', () => {
-  for (const path of ['/', '/search', '/about', '/privacy', '/topics/example', '/topics/example/']) {
+  for (const path of ['/', '/search', '/about', '/privacy', '/privacy-policy', '/topics/example', '/topics/example/']) {
     assert.equal(isPublicReadRequest(path, 'GET'), true, path);
     assert.equal(isPublicReadRequest(path, 'HEAD'), true, path);
     assert.equal(isPublicReadRequest(path, 'POST'), false, path);
