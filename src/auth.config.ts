@@ -67,6 +67,7 @@ function isSelfHandledApiPath(pathname: string) {
   return (
     pathname === "/api/auth" ||
     pathname.startsWith("/api/auth/") ||
+    pathname === "/api/site-analytics" ||
     pathname === "/api/presence" ||
     pathname.startsWith("/api/presence/") ||
     pathname === "/api/tips" ||

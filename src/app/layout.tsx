@@ -22,6 +22,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { SwCleanup } from "@/components/sw-cleanup";
+import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { SiteNotices } from "@/components/site-notices";
 import { auth } from "@/auth";
@@ -109,6 +110,7 @@ export default async function RootLayout({
         <main className="flex-1">{children}</main>
         {showNavigation && <Footer />}
         <SwCleanup />
+        {showNavigation && !privateMode && <SiteAnalytics />}
         {showNavigation && isAuthenticated && (
           <PresenceHeartbeat authenticated={isAuthenticated} />
         )}
