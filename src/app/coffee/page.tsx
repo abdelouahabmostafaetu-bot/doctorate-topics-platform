@@ -3,6 +3,8 @@ import Image from "next/image";
 import "./profile.css";
 import { getNotesAdmin } from "@/lib/notes-admin";
 import { NotesButton } from "./notes-button";
+import StatPing from "./StatPing";
+import { CcpBox } from "./CcpBox";
 
 export const metadata: Metadata = {
   title: "قهوة الدكتوراه",
@@ -14,6 +16,7 @@ export default async function CoffeePage() {
 
   return (
     <main className="coffee-profile" dir="rtl">
+      <StatPing />
       <div className="coffee-profile__wrap">
         <h1 className="coffee-profile__title">قهوة الدكتوراه</h1>
 
@@ -54,6 +57,8 @@ export default async function CoffeePage() {
         <p className="coffee-profile__thanks">
           أتقدّم بخالص الشكر لكل من ساعد في إنشاء هذا الموقع وتطويره.
         </p>
+
+        <CcpBox />
 
         <a className="coffee-profile__email" href="mailto:edumoustapha60@gmail.com" dir="ltr">
           edumoustapha60@gmail.com

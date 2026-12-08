@@ -1,63 +1,43 @@
-"use client"
+"use client";
 
-import { useState } from "react"
+import { useEffect, useState } from "react";
 
-/** الرقم كما يُنسخ: أرقام متصلة بلا فراغات */
-const CCP_RAW = "00799999002781033371"
-
-/** الرقم كما يُقرأ: مجموعات رباعية تمنع ضياع العين */
-const CCP_PRETTY = "0079 9999 0027 8103 3371"
+// الرقم المؤكد من صاحب الموقع — يُنسخ دون مسافات.
+const CCP = "00799999002781033371";
+const DISPLAY_CCP = "0079 9999 0027 8103 3371";
 
 export function CcpBox() {
-	const [copied, setCopied] = useState(false)
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
-	async function handleCopy() {
-		try {
-			await navigator.clipboard.writeText(CCP_RAW)
-		} catch {
-			// clipboard غير متاح على اتصال غير مؤمّن وفي متصفحات الهاتف القديمة
-			try {
-				const field = document.createElement("textarea")
-				field.value = CCP_RAW
-				field.setAttribute("readonly", "")
-				field.style.position = "fixed"
-				field.style.opacity = "0"
-				document.body.appendChild(field)
-				field.select()
-				document.execCommand("copy")
-				field.remove()
-			} catch {
-				return // لا نزعم النسخ إن لم يحدث — الرقم مرئي للنقل يدويًا
-			}
-		}
+  useEffect(() => {
+    if (status === "idle") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 3000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
-		setCopied(true)
-		window.setTimeout(() => setCopied(false), 2000)
+  async function copyAccount() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(CCP);
+      setStatus("copied");
+    } catch {
+      // يظل الرقم ظاهرًا للنسخ اليدوي إذا منع المتصفح الوصول للحافظة.
+      setStatus("error");
+    }
+  }
 
-		// +1 في عدّاد «نسخ حساب CCP» في لوحة الإدارة — بلا انتظار ولا حجب للواجهة
-		fetch("/api/coffee-stat", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ type: "copy" }),
-		}).catch(() => {})
-	}
-
-	return (
-		<div className="fw__ccp">
-			<span className="fw__ccp-label">حساب بريدي جارٍ · CCP</span>
-
-			<span className="fw__ccp-num" dir="ltr">
-				{CCP_PRETTY}
-			</span>
-
-			<button type="button" className="fw__copy" onClick={handleCopy}>
-				<span aria-hidden="true">{copied ? "✓" : "⧉"}</span>
-				{copied ? "نُسخ الرقم" : "انسخ الرقم"}
-			</button>
-
-			<span className="fw__sr" role="status" aria-live="polite">
-				{copied ? "نُسخ رقم الحساب إلى الحافزة" : ""}
-			</span>
-		</div>
-	)
+  return (
+    <section className="coffee-support" aria-labelledby="coffee-support-title">
+      <h2 id="coffee-support-title">دعم الموقع</h2>
+      <p>لمن يرغب في دعم استمرار الموقع، يمكنه المساهمة عبر الحساب البريدي الجاري.</p>
+      <span className="coffee-support__label">حساب CCP</span>
+      <bdi className="coffee-support__number" dir="ltr">{DISPLAY_CCP}</bdi>
+      <button type="button" className="coffee-support__copy" onClick={copyAccount}>
+        {status === "copied" ? "تم نسخ الرقم ✓" : "نسخ رقم الحساب"}
+      </button>
+      <span className="coffee-support__status" role="status" aria-live="polite">
+        {status === "error" ? "تعذر النسخ، يمكنك نسخ الرقم يدويًا." : status === "copied" ? "تم نسخ رقم الحساب." : ""}
+      </span>
+    </section>
+  );
 }
