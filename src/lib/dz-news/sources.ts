@@ -21,7 +21,7 @@ export const DZ_SOURCES: DzSource[] = [
   { id: "cerist", name: "CERIST", base: "https://www.cerist.dz" },
 
   // ── كليات الرياضيات والعلوم الدقيقة ──
-  { id: "usthb-fm", name: "كلية الرياضيات USTHB", base: "https://fmath.usthb.dz", mathFaculty: true },
+  { id: "usthb-fm", name: "كلية الرياضيات USTHB", base: "https://fmath.usthb.dz", pages: ["https://fmath.usthb.dz", "https://fmath.usthb.dz/facult%C3%A9/actualit%C3%A9s"], mathFaculty: true },
   { id: "setif-fs", name: "كلية العلوم - جامعة سطيف 1", base: "https://fsciences.univ-setif.dz" },
   { id: "tiaret-fmi", name: "كلية الرياضيات والإعلام الآلي - تيارت", base: "https://fmi.univ-tiaret.dz" },
   { id: "boumerdes-fs", name: "كلية العلوم - جامعة بومرداس", base: "https://fs.univ-boumerdes.dz" },
