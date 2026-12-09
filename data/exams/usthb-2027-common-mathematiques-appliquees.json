@@ -1,0 +1,60 @@
+{
+  "slug": "usthb-2027-common-01-mathematiques-appliquees",
+  "title": "Concours Doctorat 2026-2027 — USTHB — Épreuve commune (1) : Mathématiques Appliquées",
+  "examType": "common",
+  "year": 2027,
+  "examNumber": 1,
+  "source": "Université des Sciences et de la Technologie Houari Boumediene (USTHB) — Faculté de Mathématiques — Concours d'accès à la formation de troisième cycle dans le cadre de l'école doctorale nationale en « Intelligence Artificielle et Systèmes Éducatifs virtuels » 2026-2027 — Filière Mathématiques Appliquées — Épreuve commune (1).",
+  "status": "published",
+  "university": {
+    "name": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+    "nameAr": "جامعة هواري بومدين للعلوم والتكنولوجيا (USTHB)",
+    "slug": "usthb"
+  },
+  "specialty": {
+    "name": "Applied Mathematics",
+    "nameAr": "الرياضيات التطبيقية"
+  },
+  "existingUniversityName": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+  "existingSpecialtyName": "Applied Mathematics",
+  "problems": [
+    {
+      "problemNumber": 1,
+      "title": "Densités conjointe, marginales et conditionnelles d'un couple gaussien",
+      "difficulty": "medium",
+      "tags": [
+        "probabilités",
+        "loi normale",
+        "densité conjointe",
+        "densité conditionnelle"
+      ],
+      "statement": "Soit $(X, Y)$ un couple de variables aléatoires indépendantes, dont chacune suit la loi $\\mathcal{N}(0, 1)$. On pose $U = 2X$, $V = X - Y$.\n\n1. Déterminer la densité conjointe du couple $(U, V)$, ainsi que les densités marginales de $U$ et de $V$.\n\n2. Déterminer la densité conditionnelle de $U$ conditionnellement à l'évènement $\\{V = 0\\}$.\n\n3. Déterminer la densité conditionnelle de $X + Y$ conditionnellement à $\\{V = 0\\}$.\n\n4. On constate que les densités conditionnelles trouvées en 2. et 3. sont égales entre elles et que leur valeur commune est la densité (non conditionnelle) de $X + Y$ ; en d'autres termes, on constate que\n\n$$\\mathcal{L}(2X \\mid X - Y = 0) = \\mathcal{L}(X + Y \\mid X - Y = 0) = \\mathcal{L}(X + Y).$$\n\nAurait-on pu prévoir ce résultat ?"
+    },
+    {
+      "problemNumber": 2,
+      "title": "Réduction, polynôme minimal et inverse d'une matrice symétrique à diagonale constante",
+      "difficulty": "medium",
+      "tags": [
+        "algèbre linéaire",
+        "réduction",
+        "valeurs propres",
+        "diagonalisation",
+        "polynôme minimal"
+      ],
+      "statement": "Soient $a$ et $b$ deux réels, avec $b \\neq 0$ et soit $n$ un entier naturel $\\ge 2$. On pose $\\beta = a - b$ et $\\gamma = a + (n - 1)b$.\n\nOn considère la matrice $A \\in M_n(\\mathbb{R})$ définie par :\n\n$$A = \\begin{pmatrix} a & b & \\cdots & b & b \\\\ b & a & \\cdots & b & b \\\\ \\vdots & \\vdots & \\ddots & \\vdots & \\vdots \\\\ b & b & \\cdots & a & b \\\\ b & b & \\cdots & b & a \\end{pmatrix}$$\n\n1. Donner le rang de la matrice $(A - \\beta I_n)$.\n\n2. En déduire que $\\beta$ est une valeur propre de $A$ et donner, en le justifiant, la dimension du sous-espace propre $E_\\beta$ associé à la valeur propre $\\beta$.\n\n3. En déduire le spectre de $A$ sur $\\mathbb{R}$ tout en précisant la multiplicité algébrique et géométrique de chaque valeur propre.\n\n4. Déduire si la matrice $A$ est diagonalisable sur $\\mathbb{R}$ ? Justifier.\n\n5. En déduire le déterminant de la matrice $A$. À quelle condition, sur $a$ et $b$, la matrice $A$ est-elle inversible ?\n\n6. Préciser, en le justifiant, le polynôme minimal $\\pi_A(X)$ de la matrice $A$.\n\n7. En déduire l'expression de l'inverse de $A$ lorsque $A$ est inversible."
+    },
+    {
+      "problemNumber": 3,
+      "title": "Convergence simple, convergence dominée dans $L^1(\\mathbb{R}^+)$ et série de fonctions",
+      "difficulty": "medium",
+      "tags": [
+        "analyse",
+        "convergence dominée",
+        "suites de fonctions",
+        "séries de fonctions",
+        "espaces Lp"
+      ],
+      "statement": "On considère la suite de fonctions $(f_n)_{n \\in \\mathbb{N}^*}$ définies sur $\\mathbb{R}^+$ à valeurs dans $\\mathbb{R}$ par :\n\n$$\\forall n \\in \\mathbb{N}^*, \\quad \\forall x \\in \\mathbb{R}^+, \\quad f_n(x) = \\frac{(x^2 + 2n e^{-x})(x^2 + 3)}{e^x + 2n}.$$\n\n(1) Étudier la convergence simple sur $\\mathbb{R}^+$ de la suite de fonctions $(f_n)_{n \\in \\mathbb{N}^*}$. On notera $f$ sa limite simple.\n\n(2) Montrer que, pour tout $n \\in \\mathbb{N}^*$, la fonction $f_n$ appartient à $L^1(\\mathbb{R}^+)$, et qu'il existe une fonction $g \\in L^1(\\mathbb{R}^+)$ telle que :\n\n$$\\forall n \\in \\mathbb{N}^*, \\quad \\forall x \\in \\mathbb{R}^+, \\quad |f_n(x) - f(x)| \\le g(x).$$\n\n(3) En déduire que $\\displaystyle \\lim_{n \\to +\\infty} \\int_{\\mathbb{R}^+} f_n(x) \\, dx = 5$.\n\n(4) La série de fonctions $\\displaystyle \\sum_{n \\ge 1} f_n$ converge-t-elle simplement sur $\\mathbb{R}^+$ ? Justifier votre réponse."
+    }
+  ]
+}
