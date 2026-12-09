@@ -1,14 +1,39 @@
-/** Official Algerian sources. Each is auto-detected: WordPress REST → RSS → HTML links. */
-export type DzSource = { id: string; name: string; base: string; pages?: string[] };
+/** Algerian sources (official universities/faculties + unofficial aggregators). Auto-detected: WP REST → RSS → HTML / Telegram. */
+export type DzSource = {
+  id: string;
+  name: string;
+  base: string;
+  pages?: string[];
+  official?: boolean;
+  /** Dedicated mathematics faculty/department — all PhD announcements are math. */
+  mathFaculty?: boolean;
+  /** National ministry / research authority — general calendars apply to all fields including math. */
+  national?: boolean;
+  type?: "telegram";
+};
 
 export const DZ_SOURCES: DzSource[] = [
-  { id: "mesrs", name: "وزارة التعليم العالي", base: "https://www.mesrs.dz" },
+  // ── هيئات وطنية رسمية ──
+  { id: "mesrs", name: "وزارة التعليم العالي", base: "https://www.mesrs.dz", national: true },
+  { id: "mesrs-ar", name: "وزارة التعليم العالي (العربية)", base: "https://www.mesrs.dz/ar", national: true },
+  { id: "mesrs-fr", name: "وزارة التعليم العالي (FR)", base: "https://www.mesrs.dz/fr", national: true },
+  { id: "dgrsdt", name: "المديرية العامة للبحث العلمي DGRSDT", base: "https://www.dgrsdt.dz", national: true },
+  { id: "cerist", name: "CERIST", base: "https://www.cerist.dz" },
+
+  // ── كليات الرياضيات والعلوم الدقيقة ──
+  { id: "usthb-fm", name: "كلية الرياضيات USTHB", base: "https://fmath.usthb.dz", mathFaculty: true },
+  { id: "setif-fs", name: "كلية العلوم - جامعة سطيف 1", base: "https://fsciences.univ-setif.dz" },
+  { id: "tiaret-fmi", name: "كلية الرياضيات والإعلام الآلي - تيارت", base: "https://fmi.univ-tiaret.dz" },
+  { id: "boumerdes-fs", name: "كلية العلوم - جامعة بومرداس", base: "https://fs.univ-boumerdes.dz" },
+
+  // ── الجامعات الجزائرية والمدارس العليا (ذات شعب رياضيات/علوم) ──
   { id: "usthb", name: "USTHB", base: "https://www.usthb.dz" },
   { id: "alger1", name: "جامعة الجزائر 1", base: "https://www.univ-alger.dz" },
   { id: "blida", name: "جامعة البليدة 1", base: "https://www.univ-blida.dz" },
   { id: "setif", name: "جامعة سطيف 1", base: "https://www.univ-setif.dz" },
   { id: "annaba", name: "جامعة عنابة", base: "https://www.univ-annaba.dz" },
   { id: "oran1", name: "جامعة وهران 1", base: "https://www.univ-oran1.dz" },
+  { id: "batna1", name: "جامعة باتنة 1", base: "https://www.univ-batna.dz" },
   { id: "batna2", name: "جامعة باتنة 2", base: "https://www.univ-batna2.dz" },
   { id: "biskra", name: "جامعة بسكرة", base: "https://www.univ-biskra.dz" },
   { id: "tlemcen", name: "جامعة تلمسان", base: "https://www.univ-tlemcen.dz" },
@@ -17,9 +42,13 @@ export const DZ_SOURCES: DzSource[] = [
   { id: "kouba", name: "المدرسة العليا للأساتذة - القبة", base: "https://www.ens-kouba.dz" },
   { id: "skikda", name: "جامعة سكيكدة", base: "https://www.univ-skikda.dz" },
   { id: "constantine1", name: "جامعة قسنطينة 1", base: "https://www.umc.edu.dz" },
+  { id: "constantine2", name: "جامعة قسنطينة 2", base: "https://www.univ-constantine2.dz" },
   { id: "bejaia", name: "جامعة بجاية", base: "https://www.univ-bejaia.dz" },
+  { id: "bejaia2", name: "جامعة بجاية (العربية)", base: "https://www.univ-bejaia.dz/ar" },
   { id: "ouargla", name: "جامعة ورقلة", base: "https://www.univ-ouargla.dz" },
+  { id: "univ-ouargla2", name: "جامعة ورقلة (العربية)", base: "https://www.univ-ouargla.dz/ar" },
   { id: "tizi", name: "جامعة تيزي وزو", base: "https://www.ummto.dz" },
+  { id: "tiziouzou2", name: "جامعة تيزي وزو (العربية)", base: "https://www.ummto.dz/ar" },
   { id: "sba", name: "جامعة سيدي بلعباس", base: "https://www.univ-sba.dz" },
   { id: "mostaganem", name: "جامعة مستغانم", base: "https://www.univ-mosta.dz" },
   { id: "chlef", name: "جامعة الشلف", base: "https://www.univ-chlef.dz" },
@@ -33,13 +62,6 @@ export const DZ_SOURCES: DzSource[] = [
   { id: "boumerdes", name: "جامعة بومرداس", base: "https://www.univ-boumerdes.dz" },
   { id: "souk", name: "جامعة سوق أهراس", base: "https://www.univ-soukahras.dz" },
   { id: "usto", name: "USTO-MB وهران", base: "https://www.univ-usto.dz" },
-  { id: "ensia", name: "المدرسة العليا للأساتذة بوزريعة", base: "https://www.ens-bouzareah.dz" },
-  { id: "alger2", name: "جامعة الجزائر 2", base: "https://www.univ-alger2.dz" },
-  { id: "alger3", name: "جامعة الجزائر 3", base: "https://www.univ-alger3.dz" },
-  { id: "batna1", name: "جامعة باتنة 1", base: "https://www.univ-batna.dz" },
-  { id: "setif2", name: "جامعة سطيف 2", base: "https://www.univ-setif2.dz" },
-  { id: "constantine2", name: "جامعة قسنطينة 2", base: "https://www.univ-constantine2.dz" },
-  { id: "constantine3", name: "جامعة قسنطينة 3", base: "https://www.univ-constantine3.dz" },
   { id: "eloued", name: "جامعة الوادي", base: "https://www.univ-eloued.dz" },
   { id: "adrar", name: "جامعة أدرار", base: "https://www.univ-adrar.edu.dz" },
   { id: "tiaret", name: "جامعة تيارت", base: "https://www.univ-tiaret.dz" },
@@ -56,18 +78,15 @@ export const DZ_SOURCES: DzSource[] = [
   { id: "eltarf", name: "جامعة الطارف", base: "https://www.univ-eltarf.dz" },
   { id: "mila", name: "المركز الجامعي ميلة", base: "https://www.centre-univ-mila.dz" },
   { id: "bechar", name: "جامعة بشار", base: "https://www.univ-bechar.dz" },
-  { id: "tiziouzou2", name: "جامعة تيزي وزو (موقع بديل)", base: "https://www.ummto.dz/ar" },
-  { id: "usthb-fm", name: "كلية الرياضيات USTHB", base: "https://math.usthb.dz" },
   { id: "ensm", name: "المدرسة العليا للأساتذة - الأغواط", base: "https://www.ens-lagh.dz" },
-  { id: "enp", name: "المدرسة الوطنية متعددة التقنيات", base: "https://www.enp.edu.dz" },
-  { id: "esi", name: "المدرسة العليا للإعلام الآلي", base: "https://www.esi.dz" },
-  { id: "dgrsdt", name: "المديرية العامة للبحث العلمي DGRSDT", base: "https://www.dgrsdt.dz" },
-  { id: "cerist", name: "CERIST", base: "https://www.cerist.dz" },
   { id: "ens-setif", name: "المدرسة العليا للأساتذة - سطيف", base: "https://www.ens-setif.dz" },
   { id: "ens-bou", name: "المدرسة العليا للأساتذة - بوزريعة", base: "https://www.ens-bouzareah.dz" },
   { id: "ens-vst", name: "المدرسة العليا للأساتذة - ورقلة", base: "https://www.ens-ouargla.dz" },
-  { id: "mesrs-ar", name: "وزارة التعليم العالي (النسخة العربية)", base: "https://www.mesrs.dz/ar" },
-  { id: "mesrs-fr", name: "وزارة التعليم العالي (FR)", base: "https://www.mesrs.dz/fr" },
-  { id: "univ-ouargla2", name: "جامعة قاصدي مرباح ورقلة", base: "https://www.univ-ouargla.dz/ar" },
-  { id: "bejaia2", name: "جامعة بجاية (موقع بديل)", base: "https://www.univ-bejaia.dz/ar" },
+
+  // ── مصادر غير رسمية (تُقبل فقط بعد تحليل المحتوى والتأكد من الرياضيات) ──
+  { id: "tg-univdz24", name: "قناة University Dz (تلغرام)", base: "https://t.me/s/univdz24", official: false, type: "telegram" },
+  { id: "tg-mathdz", name: "قناة Math DZ (تلغرام)", base: "https://t.me/s/math_dz", official: false, type: "telegram" },
+  { id: "webdoctorat-elkhadra", name: "دليل الدكتوراه - الخضرة (غير رسمي)", base: "https://webdoctorat.elkhadra.com", official: false },
+  { id: "elkhadra", name: "موقع الخضرة (غير رسمي)", base: "https://www.elkhadra.com", official: false },
+  { id: "infoetudiant", name: "Info Etudiant (غير رسمي)", base: "https://www.infoetudiant.com", official: false },
 ];

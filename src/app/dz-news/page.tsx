@@ -77,7 +77,10 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
                   <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{n.university} · {n.publishedAt}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
                     {n.registration && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />تسجيل / مسابقة</span>}
-                    {n.mathSpecific ? <span>رياضيات</span> : <span>إعلان عام — تحقّق من تخصص الرياضيات</span>}
+                    {n.verdict === "math" ? <span className="text-emerald-600 dark:text-emerald-400" title={n.evidence}>✓ رياضيات (تم التحقق من المحتوى)</span>
+                      : n.verdict === "national" ? <span>إعلان وطني عام (يشمل الرياضيات)</span>
+                      : <span>تحقّق من التخصصات في الإعلان الأصلي</span>}
+                    {n.official === false && <span className="text-amber-600 dark:text-amber-400">مصدر غير رسمي — راجع الإعلان الأصلي</span>}
                   </div>
                 </div>
                 {n.deadline && (

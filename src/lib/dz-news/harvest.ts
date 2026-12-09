@@ -2,13 +2,15 @@ import { MongoClient } from "mongodb";
 import { get, getJson, rssItems, htmlToText, decodeEntities, clip, parseDate } from "@/lib/opportunities/parse";
 import { DZ_SOURCES, type DzSource } from "./sources";
 import { classifyDz } from "./classify";
+import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 
 export type DzNews = {
   sourceUrl: string; title: string; sourceId: string; university: string;
   publishedAt: string; deadline: string; mathSpecific: boolean; registration: boolean;
   hidden: boolean; firstSeenAt: Date; lastSeenAt: Date;
+  verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date;
 };
-type Raw = { title: string; link: string; date: string; excerpt: string };
+type Raw = { title: string; link: string; date: string; excerpt: string; body?: string };
 
 let client: MongoClient | undefined;
 export async function newsCol() {
@@ -20,7 +22,23 @@ export async function newsCol() {
   return col;
 }
 
+async function fetchTelegram(s: DzSource): Promise<Raw[]> {
+  const html = await get(s.base, 15_000);
+  const out: Raw[] = [];
+  for (const blk of html.split("tgme_widget_message_wrap").slice(1)) {
+    const link = blk.match(/tgme_widget_message_date" href="([^"]+)"/)?.[1];
+    const textHtml = blk.match(/tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/)?.[1];
+    if (!link || !textHtml) continue;
+    const text = htmlToText(textHtml.replace(/<br\s*\/?>/gi, "\n"));
+    const title = text.split(/\n/).map((x) => x.trim()).find((x) => x.length > 8)?.slice(0, 200) ?? "";
+    const date = blk.match(/<time datetime="([^"]+)"/)?.[1]?.slice(0, 10) ?? "";
+    if (title) out.push({ title, link: decodeEntities(link), date, excerpt: text, body: text });
+  }
+  return out;
+}
+
 async function fetchRaw(s: DzSource): Promise<Raw[]> {
+  if (s.type === "telegram") return fetchTelegram(s);
   try {
     const posts = await getJson<{ link: string; date: string; title: { rendered: string }; excerpt?: { rendered: string } }[]>(
       `${s.base}/wp-json/wp/v2/posts?per_page=40&_fields=link,date,title,excerpt`, 15_000);
@@ -52,6 +70,8 @@ export async function runDzHarvest(deadlineMs = 50_000) {
   const started = Date.now();
   const report: Record<string, string> = {};
   let added = 0;
+  let analyses = 0;
+  const MAX_ANALYSES = 40;
   const today = new Date();
   await Promise.all(DZ_SOURCES.map(async (s) => {
     try {
@@ -64,15 +84,27 @@ export async function runDzHarvest(deadlineMs = 50_000) {
         const v = classifyDz(r.title, r.excerpt, !!r.date);
         if (!v.ok) continue;
         const published = r.date || today.toISOString().slice(0, 10);
-        // ignore stale items (> 120 days)
-        if (Date.now() - Date.parse(published) > 120 * 86_400_000) continue;
+        if (Date.now() - Date.parse(published) > 120 * 86_400_000) continue; // stale
+        const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1 } });
+        const official = s.official !== false;
+        const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, registration: v.registration, official };
+        if (existing?.analyzedAt) { await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today } }); kept++; continue; }
+        if (analyses >= MAX_ANALYSES || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
+        analyses++;
+        const a = await analyzeAnnouncement(r.link, r.title, {
+          inlineBody: r.body,
+          nationalSource: !!s.national,
+          mathFaculty: !!s.mathFaculty,
+        });
+        // Strict: show ONLY confirmed mathematics announcements or official nationwide calendars/PROGRES notices.
+        const hidden = !(a.verdict === "math" || (official && a.verdict === "national"));
         const deadline = parseDate(`${r.title} ${r.excerpt}`);
         const res = await col.updateOne({ sourceUrl: r.link }, {
-          $set: { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, mathSpecific: v.mathSpecific, registration: v.registration, deadline: deadline > published ? deadline : "" },
-          $setOnInsert: { publishedAt: published, hidden: false, firstSeenAt: today },
+          $set: { ...base, mathSpecific: a.verdict === "math", verdict: a.verdict, evidence: clip(a.evidence, 160), analyzedAt: today, hidden, deadline: deadline > published ? deadline : "" },
+          $setOnInsert: { publishedAt: published, firstSeenAt: today },
         }, { upsert: true });
-        if (res.upsertedCount) added++;
-        kept++;
+        if (res.upsertedCount && !hidden) added++;
+        if (!hidden) kept++;
       }
       report[s.id] = `ok:${raw.length}/${kept}`;
     } catch (e) { report[s.id] = `fail:${(e as Error).message.slice(0, 40)}`; }
