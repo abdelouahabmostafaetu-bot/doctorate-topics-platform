@@ -2,7 +2,7 @@ name: Harvest international undergraduate mathematics theses
 on:
   workflow_dispatch:
   schedule:
-    - cron: '25 3 * * *'
+    - cron: '25 0,8,16 * * *'
 permissions:
   contents: read
 concurrency:

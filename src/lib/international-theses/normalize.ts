@@ -7,11 +7,11 @@ type SourceRecord = {
   countries?: Array<{ code?: unknown }> | null;
   organizations?: Array<{ legalName?: unknown; countries?: Array<{ code?: unknown }> | null }> | null;
   subjects?: Array<{ subject?: { scheme?: unknown; value?: unknown } }> | null;
-  instances?: Array<{ type?: unknown; urls?: unknown[] | null; accessRight?: { label?: unknown } | null }> | null;
+  instances?: Array<{ type?: unknown; urls?: unknown[] | null; hostedBy?: { key?: unknown } | null; accessRight?: { label?: unknown } | null }> | null;
 };
 export type ThesisDegree = "bachelor" | "master";
 export type InternationalThesis = {
-  _id: string; title: string; authors: string[]; country: string; countryBasis: "institution" | "repository";
+  _id: string; title: string; authors: string[]; country: string; countryBasis: "institution" | "repository" | "aggregator";
   university: string | null; year: number | null; branch: string; branchAr: string; degree?: ThesisDegree;
   sourceUrl: string; pdfUrl: string | null; st: string; visible: boolean; cycle: string; updatedAt: Date;
 };
@@ -37,7 +37,13 @@ export function normalizeRecord(raw: SourceRecord, cycle: string, degree: Thesis
   const orgs = (Array.isArray(raw.organizations) ? raw.organizations : []).filter(o => text(o.legalName) && Array.isArray(o.countries));
   const orgCountries = [...new Set(orgs.flatMap(o => (o.countries || []).map(c => code(c.code))).filter(Boolean))];
   const repoCountries = [...new Set((Array.isArray(raw.countries) ? raw.countries : []).map(c => code(c.code)).filter(Boolean))];
-  const candidates = orgCountries.length ? orgCountries : repoCountries;
+  // RECOLECTA is Spain's national open-repository aggregator, as documented in
+  // OpenAIRE's data-source registry. This is the aggregator's country, not a
+  // claim about an author or university. Never infer other provider countries.
+  const bachelorOrMasterInstances = instances.filter(i => i.type === targetType);
+  const recolectaOnly = bachelorOrMasterInstances.length > 0 && bachelorOrMasterInstances.every(i => i.hostedBy?.key === "openaire____::4cb2a3eb94033446c37331f60fad0847");
+  const inferred = !orgCountries.length && !repoCountries.length && recolectaOnly;
+  const candidates = orgCountries.length ? orgCountries : repoCountries.length ? repoCountries : inferred ? ["ES"] : [];
   if (candidates.length !== 1 || candidates[0] === "DZ") return null;
   const country = candidates[0];
   const university = orgCountries.length ? text(orgs.find(o => (o.countries || []).some(c => code(c.code) === country))?.legalName) || null : null;
@@ -50,7 +56,7 @@ export function normalizeRecord(raw: SourceRecord, cycle: string, degree: Thesis
   const y = yearRaw ? Number(yearRaw) : 0;
   const year = y >= 1000 && y <= new Date().getFullYear() + 1 ? y : null;
   const branch = detectBranch(buildSearchText(title));
-  return { _id: id, title, authors, country, countryBasis: orgCountries.length ? "institution" : "repository", university, year, degree, branch: branch.key, branchAr: branch.ar, sourceUrl, pdfUrl, st: buildSearchText(title, authors, university), visible: true, cycle, updatedAt: new Date() };
+  return { _id: id, title, authors, country, countryBasis: orgCountries.length ? "institution" : inferred ? "aggregator" : "repository", university, year, degree, branch: branch.key, branchAr: branch.ar, sourceUrl, pdfUrl, st: buildSearchText(title, authors, university), visible: true, cycle, updatedAt: new Date() };
 }
 export function countryName(country: string): string {
   try { return new Intl.DisplayNames(["ar"], { type: "region" }).of(country) || country; } catch { return country; }

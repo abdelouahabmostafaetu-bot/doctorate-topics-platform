@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { internationalCol } from "@/lib/international-theses/db";
-import { countryFlag, countryName } from "@/lib/international-theses/normalize";
+import { countryName } from "@/lib/international-theses/normalize";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مذكرات تخرج الرياضيات حول العالم", description: "تصفّح مذكرات الليسانس والبكالوريوس والماستر في الرياضيات حسب الدولة والجامعة والسنة." };
@@ -11,25 +11,24 @@ export default async function InternationalTheses() {
   try {
     const col = await internationalCol();
     countries = await col.aggregate<{ _id: string; count: number }>([
-      { $match: { visible: true } }, { $group: { _id: "$country", count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } },
+      { $match: { visible: true, country: { $regex: "^[A-Z]{2}$", $ne: "DZ" } } }, { $group: { _id: "$country", count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } },
     ]).toArray();
   } catch { failed = true; }
-  return <main dir="rtl" className="mx-auto max-w-5xl px-4 py-10">
-    <Link href="/" className="text-sm text-primary hover:underline">الرئيسية</Link>
-    <header className="mt-6 border-b border-border pb-6">
-      <p className="text-sm font-medium text-primary">أرشيف الرياضيات الدولي</p>
-      <h1 className="mt-2 text-2xl font-bold sm:text-3xl">مذكرات تخرج حول العالم</h1>
-      <p className="mt-3 max-w-3xl leading-7 text-muted-foreground">اكتشف مذكرات الليسانس والبكالوريوس والماستر في الرياضيات خارج الجزائر. اختر دولة لتصفّح المذكرات وتصفية النتائج حسب السنة والجامعة والتخصص.</p>
-      <p className="mt-2 text-xs leading-6 text-muted-foreground">التصنيف مستند إلى بيانات المصدر وقد يحتاج إلى التحقق. لا تشمل الصفحة الدكتوراه عن قصد.</p>
+  return <div dir="rtl" className="mx-auto max-w-xl px-4 py-8">
+    <header className="flex flex-wrap items-baseline justify-between gap-3">
+      <h1 className="text-base font-bold">🌍 مذكرات تخرّج حول العالم</h1>
+      <p className="text-[11px] text-muted-foreground">اختر الدولة ثم تصفّح المذكرات</p>
     </header>
-    {failed ? <p role="status" className="mt-8 rounded-xl border border-border p-5">تعذّر تحميل الفهرس حاليًا، يرجى المحاولة لاحقًا.</p> : countries.length === 0 ? <p role="status" className="mt-8 rounded-xl border border-border p-5">لا توجد مذكرات متاحة بعد. ستظهر الدول بعد تشغيل أول عملية جمع للبيانات.</p> : <>
-      <h2 className="mt-8 text-lg font-semibold">اختر الدولة <span className="text-sm font-normal text-muted-foreground">· {countries.length} دولة</span></h2>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {countries.map(c => <Link key={c._id} href={`/international-theses/${c._id.toLowerCase()}`} className="group flex min-h-24 items-center gap-3 rounded-xl border border-border bg-card p-4 transition hover:border-primary/60 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-          <span aria-hidden="true" className="text-3xl">{countryFlag(c._id)}</span><span><span className="block font-semibold group-hover:text-primary">{countryName(c._id)}</span><span className="mt-1 block text-xs text-muted-foreground">{c.count.toLocaleString("ar")} مذكرة</span></span>
-        </Link>)}
-      </div>
-    </>}
-    <footer className="mt-10 border-t border-border pt-5 text-xs leading-6 text-muted-foreground">البيانات الوصفية من <a className="text-primary underline" href="https://graph.openaire.eu/" target="_blank" rel="noreferrer">OpenAIRE Graph</a>. الملفات وروابطها تبقى لدى مصادرها الأصلية وتخضع لشروطها؛ قد تختلف إمكانية الوصول إليها.</footer>
-  </main>;
+    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">ليسانس وبكالوريوس وماستر في الرياضيات · التصنيف بحسب بيانات المصدر.</p>
+    <div className="mt-4 h-px bg-gradient-to-l from-primary/40 via-border to-transparent" />
+    {failed ? <p role="status" className="py-12 text-center text-sm text-muted-foreground">تعذّر تحميل الفهرس حاليًا، يرجى المحاولة لاحقًا.</p> : countries.length === 0 ? <p role="status" className="py-12 text-center text-sm text-muted-foreground">لا توجد مذكرات متاحة بعد. ستظهر الدول بعد جمع البيانات.</p> : <div className="mt-2 divide-y">
+      {countries.map(c => <Link key={c._id} href={`/international-theses/${c._id.toLowerCase()}`} className="group flex min-h-14 items-center gap-3 py-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`https://flagcdn.com/w80/${c._id.toLowerCase()}.png`} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-border" />
+        <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium transition group-hover:text-primary">{countryName(c._id)}</span><span className="mt-0.5 block text-[11px] text-muted-foreground">{c.count.toLocaleString("ar")} مذكرة</span></span>
+        <span aria-hidden="true" className="shrink-0 text-xs text-muted-foreground transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
+      </Link>)}
+    </div>}
+    <footer className="mt-10 border-t border-border pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">البيانات الوصفية من <a className="text-primary underline" href="https://graph.openaire.eu/" target="_blank" rel="noreferrer">OpenAIRE Graph</a>. الملفات تبقى لدى مصادرها الأصلية وتخضع لشروطها.</footer>
+  </div>;
 }

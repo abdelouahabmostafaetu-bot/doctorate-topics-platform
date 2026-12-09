@@ -2,14 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Filter } from "mongodb";
 import { internationalCol } from "@/lib/international-theses/db";
-import { countryFlag, countryName, type InternationalThesis } from "@/lib/international-theses/normalize";
+import { countryName, type InternationalThesis } from "@/lib/international-theses/normalize";
 import { BRANCHES, norm } from "@/lib/theses/normalize";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "مذكرات الرياضيات حسب الدولة", description: "مذكرات الليسانس والبكالوريوس والماستر في الرياضيات من المستودعات الدولية." };
 type SP = Record<string, string | string[] | undefined>;
 const one = (sp: SP, key: string) => typeof sp[key] === "string" ? sp[key] as string : "";
-const input = "rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline focus:outline-2 focus:outline-primary";
+const selectCls = "max-w-[42vw] cursor-pointer border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground transition focus:border-primary focus:outline-none sm:max-w-[220px]";
+const smallCls = "w-24 cursor-pointer border-0 border-b border-border bg-transparent px-1 py-1 text-[11px] text-foreground transition focus:border-primary focus:outline-none";
 export default async function CountryPage({ params, searchParams }: { params: Promise<{ country: string }>; searchParams: Promise<SP> }) {
   const country = (await params).country.toUpperCase();
   if (!/^[A-Z]{2}$/.test(country) || country === "DZ") notFound();
@@ -39,28 +40,47 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   } catch { failed = true; }
   const pageUrl = (p: number) => { const query = new URLSearchParams(); for (const [k, v] of Object.entries({ q, university, branch, year, degree, pdf: pdf ? "1" : "", page: String(p) })) if (v) query.set(k, v); return `?${query}`; };
   const pages = Math.ceil(total / 20);
-  return <main dir="rtl" className="mx-auto max-w-4xl px-4 py-10">
-    <Link href="/international-theses" className="text-sm text-primary hover:underline">← جميع الدول</Link>
-    <header className="mt-5 border-b border-border pb-5"><h1 className="text-2xl font-bold"><span aria-hidden="true">{countryFlag(country)} </span>مذكرات الرياضيات في {countryName(country)}</h1><p className="mt-2 text-sm text-muted-foreground">ليسانس وبكالوريوس وماستر · بيانات المصدر قد تحتاج إلى تحقق</p></header>
-    <form method="get" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="grid gap-1 text-xs">البحث<input name="q" type="search" defaultValue={q} placeholder="عنوان أو مؤلف" className={input} /></label>
-      <label className="grid gap-1 text-xs">المستوى<select name="degree" defaultValue={degree} className={input}><option value="">كل المستويات</option><option value="bachelor">ليسانس / بكالوريوس</option><option value="master">ماستر</option></select></label>
-      <label className="grid gap-1 text-xs">السنة<select name="year" defaultValue={year} className={input}><option value="">كل السنوات</option>{years.map(y => <option key={y._id} value={y._id}>{y._id}</option>)}</select></label>
-      <label className="grid gap-1 text-xs">الجامعة<select name="university" defaultValue={university} className={input}><option value="">كل الجامعات</option>{universities.map(u => <option key={u._id} value={u._id}>{u._id}</option>)}</select></label>
-      <label className="grid gap-1 text-xs">التخصص التقريبي<select name="branch" defaultValue={branch} className={input}><option value="">كل التخصصات</option>{BRANCHES.map(b => <option key={b.key} value={b.key}>{b.ar}</option>)}<option value="other">غير مصنّف</option></select></label>
-      <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="pdf" value="1" defaultChecked={pdf} /> روابط PDF مباشرة معلنة فقط</label>
-      <div className="flex gap-3 sm:col-span-2"><button className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground" type="submit">تطبيق الفلاتر</button><Link className="rounded-full border border-border px-5 py-2 text-sm" href={`/international-theses/${country.toLowerCase()}`}>مسح</Link></div>
+  const hasFilter = Boolean(q || university || branch || year || degree || pdf);
+  return <div dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
+    <Link href="/international-theses" className="block text-[11px] text-muted-foreground underline-offset-2 transition hover:text-primary hover:underline">→ كل الدول</Link>
+    <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+      <h1 className="flex items-center gap-2 text-base font-bold">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`https://flagcdn.com/w80/${country.toLowerCase()}.png`} alt="" width={20} height={20} className="h-5 w-5 rounded-full object-cover ring-1 ring-border" />
+        مذكرات الرياضيات في {countryName(country)}
+      </h1>
+      <p className="text-[11px] text-muted-foreground">ليسانس وبكالوريوس وماستر</p>
+    </div>
+    <form method="get" action={`/international-theses/${country.toLowerCase()}`} className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <input name="q" type="search" defaultValue={q} aria-label="البحث في المذكرات" placeholder="عنوان، مؤلف، جامعة…" className="min-w-0 flex-1 border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary" />
+      <button type="submit" className="rounded-full bg-primary px-4 py-1 text-[11px] font-medium text-primary-foreground transition hover:opacity-90">🔍 بحث</button>
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2">
+        <select name="university" defaultValue={university} aria-label="الجامعة" className={selectCls}><option value="">🏛️ كل الجامعات</option>{universities.map(u => <option key={u._id} value={u._id}>{u._id}</option>)}</select>
+        <select name="degree" defaultValue={degree} aria-label="المستوى" className={smallCls}><option value="">🎓 المستوى</option><option value="bachelor">ليسانس / بكالوريوس</option><option value="master">ماستر</option></select>
+        <select name="branch" defaultValue={branch} aria-label="التخصص التقريبي" className={selectCls}><option value="">🧭 كل الفروع</option>{BRANCHES.map(b => <option key={b.key} value={b.key}>{b.ar}</option>)}<option value="other">غير مصنّف</option></select>
+        <select name="year" defaultValue={year} aria-label="السنة" className={smallCls}><option value="">📅 السنة</option>{years.map(y => <option key={y._id} value={y._id}>{y._id}</option>)}</select>
+        <label className="flex cursor-pointer items-center gap-1 text-[11px] text-muted-foreground"><input type="checkbox" name="pdf" value="1" defaultChecked={pdf} className="h-3 w-3 cursor-pointer accent-primary" />⬇️ رابط PDF مباشر فقط</label>
+        {hasFilter && <Link href={`/international-theses/${country.toLowerCase()}`} className="text-[11px] text-muted-foreground transition hover:text-destructive">✕ مسح</Link>}
+      </div>
     </form>
-    {failed ? <p role="status" className="mt-8">تعذّر تحميل النتائج حاليًا، يرجى المحاولة لاحقًا.</p> : <section aria-live="polite" className="mt-8">
-      <h2 className="border-b border-border pb-3 text-sm font-semibold">{total.toLocaleString("ar")} نتيجة</h2>
-      {!rows.length ? <p className="py-8 text-sm text-muted-foreground">لا توجد نتائج مطابقة لهذه الفلاتر.</p> : <ul>{rows.map(r => <li key={r._id} className="border-b border-border py-5">
-        <h3 dir="auto" className="text-base font-semibold leading-7">{r.title}</h3>
-        <p dir="auto" className="mt-2 text-sm leading-6 text-muted-foreground">{[r.authors.join("، "), r.university, r.year, r.degree === "master" ? "ماستر" : "ليسانس / بكالوريوس", r.branchAr].filter(Boolean).join(" · ")}</p>
-        {r.countryBasis === "repository" && <p className="mt-1 text-xs text-muted-foreground">الدولة حسب المستودع، وليس بالضرورة الجامعة.</p>}
-        <div className="mt-3 flex flex-wrap gap-3 text-sm"><a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">فتح المصدر الأصلي ↗</a>{r.pdfUrl && r.pdfUrl !== r.sourceUrl && <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline">رابط PDF المعلن ↗</a>}</div>
-      </li>)}</ul>}
-      {pages > 1 && <nav aria-label="صفحات النتائج" className="mt-6 flex items-center gap-4 text-sm">{page > 1 && <Link href={pageUrl(page - 1)} className="text-primary underline">السابق</Link>}<span>صفحة {page} من {pages}</span>{page < pages && page < 1000 && <Link href={pageUrl(page + 1)} className="text-primary underline">التالي</Link>}</nav>}
+    <div className="mt-4 h-px bg-gradient-to-l from-primary/40 via-border to-transparent" />
+    {failed ? <p role="status" className="py-16 text-center text-sm text-muted-foreground">تعذّر تحميل النتائج حاليًا، يرجى المحاولة لاحقًا.</p> : <section aria-live="polite">
+      {!rows.length ? <p className="py-16 text-center text-sm text-muted-foreground">لا توجد نتائج. جرّب كلمات أقل أو أزل بعض الفلاتر.</p> : <>
+        <p className="mt-3 text-[11px] text-muted-foreground">عرض {((page - 1) * 20 + 1).toLocaleString("ar")}–{((page - 1) * 20 + rows.length).toLocaleString("ar")} من {total.toLocaleString("ar")}</p>
+        <div className="mt-1 divide-y">{rows.map(r => <div key={r._id} className="group flex items-start gap-3 py-3">
+          <span className="w-11 shrink-0 pt-0.5 text-center text-xs font-bold text-primary">{r.year || "—"}</span>
+          <div className="min-w-0 flex-1">
+            <a dir="auto" href={r.pdfUrl || r.sourceUrl} target="_blank" rel="noopener noreferrer" className="block text-sm font-medium leading-relaxed transition group-hover:text-primary">{r.title}</a>
+            <p dir="auto" className="mt-0.5 text-[11px] text-muted-foreground">{[r.degree === "master" ? "ماستر" : "ليسانس / بكالوريوس", r.branch !== "other" ? r.branchAr : null, r.university].filter(Boolean).join(" · ")}</p>
+            {r.authors.length > 0 && <p dir="auto" className="mt-0.5 truncate text-[11px] text-muted-foreground/70">{r.authors.join(" · ")}</p>}
+            {r.countryBasis === "repository" && <p className="mt-0.5 text-[10px] text-muted-foreground">الدولة حسب المستودع، وليس بالضرورة الجامعة.</p>}
+            {r.countryBasis === "aggregator" && <p className="mt-0.5 text-[10px] text-muted-foreground">الدولة حسب جهة تجميع البيانات، وليس بالضرورة الجامعة.</p>}
+          </div>
+          {r.pdfUrl && <a href={r.pdfUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 pt-0.5 text-[11px] text-primary transition hover:opacity-70" aria-label={`فتح ملف PDF: ${r.title}`}>⬇️ PDF</a>}
+        </div>)}</div>
+      </>}
+      {pages > 1 && <nav aria-label="صفحات النتائج" className="mt-6 flex items-center justify-center gap-3 text-xs">{page > 1 && <Link href={pageUrl(page - 1)} className="rounded-full border px-3 py-1 transition hover:border-primary hover:text-primary">→ السابق</Link>}<span className="text-muted-foreground">صفحة {page} من {pages}</span>{page < pages && page < 1000 && <Link href={pageUrl(page + 1)} className="rounded-full border px-3 py-1 transition hover:border-primary hover:text-primary">التالي ←</Link>}</nav>}
     </section>}
-    <footer className="mt-10 border-t border-border pt-5 text-xs leading-6 text-muted-foreground">البيانات الوصفية من <a href="https://graph.openaire.eu/" target="_blank" rel="noreferrer" className="text-primary underline">OpenAIRE Graph</a>، والملفات لدى مصادرها الأصلية وقد تتطلب إجراءات أو صلاحيات من المصدر.</footer>
-  </main>;
+    <footer className="mt-10 border-t border-border pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">البيانات الوصفية من <a href="https://graph.openaire.eu/" target="_blank" rel="noreferrer" className="text-primary underline">OpenAIRE Graph</a>. عند عدم توفر رابط PDF مباشر، يفتح العنوان صفحة العمل في المصدر. الملفات تخضع لشروط أصحابها.</footer>
+  </div>;
 }

@@ -1,0 +1,26 @@
+name: Backfill international thesis sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: international-thesis-harvest
+  cancel-in-progress: false
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.INTERNATIONAL_THESES_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Validate database configuration
+        run: test -n "$DATABASE_URL" || { echo 'Set INTERNATIONAL_THESES_DATABASE_URL in GitHub Actions secrets'; exit 1; }
+      - run: pnpm exec tsx scripts/harvest-international-theses.ts --backfill --degree=bachelor --max-pages=15
+      - run: pnpm exec tsx scripts/harvest-international-theses.ts --backfill --degree=master --max-pages=15
