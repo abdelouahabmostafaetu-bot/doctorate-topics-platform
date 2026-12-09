@@ -49,17 +49,30 @@ function withReversedArabic(text: string): string {
   return rev === text ? text : `${text}\n${rev}`;
 }
 
-/** Extract PDF URLs from <a>, <iframe>, <embed>, <object>, and Google Drive links. */
-function extractPdfUrls(html: string, baseUrl: string): string[] {
-  const urls = new Set<string>();
-  const add = (raw: string) => {
-    try { urls.add(new URL(decodeEntities(raw), baseUrl).toString()); } catch {}
+const BOILERPLATE_PDF_RX = /(charte|colloque|seminaire|s[ée]minaire|brochure|statut|reglement_interieur|cellule_de_num)/i;
+const PRIORITY_PDF_RX = /(doctorat|concours|annexe|ecole|arrete|arr[êe]t[ée]|calendrier|poste|2026|2027|دكتوراه|مسابقة|ملحق|قرار|رزنامة)/i;
+
+/** Extract PDF URLs from <a>, <iframe>, <embed>, <object>, and Google Drive links, prioritizing article-body & doctorate PDFs. */
+function extractPdfUrls(mainHtml: string, fullHtml: string, baseUrl: string): string[] {
+  const collect = (h: string) => {
+    const found: string[] = [];
+    const push = (raw: string) => {
+      try {
+        const u = new URL(decodeEntities(raw).replace(/ /g, "%20"), baseUrl).toString();
+        if (!BOILERPLATE_PDF_RX.test(u)) found.push(u);
+      } catch {}
+    };
+    for (const m of h.matchAll(/(?:href|src|data)="([^"]+\.pdf(?:\?[^"]*)?)"/gi)) push(m[1]);
+    for (const m of h.matchAll(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/gi)) {
+      found.push(`https://drive.google.com/uc?export=download&id=${m[1]}`);
+    }
+    return found;
   };
-  for (const m of html.matchAll(/(?:href|src|data)="([^"]+\.pdf(?:\?[^"]*)?)"/gi)) add(m[1]);
-  for (const m of html.matchAll(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/gi)) {
-    urls.add(`https://drive.google.com/uc?export=download&id=${m[1]}`);
-  }
-  return [...urls].slice(0, 4);
+  const primary = collect(mainHtml);
+  const secondary = collect(fullHtml).filter((u) => PRIORITY_PDF_RX.test(u));
+  const merged = [...new Set([...primary, ...secondary])];
+  merged.sort((a, b) => Number(PRIORITY_PDF_RX.test(b)) - Number(PRIORITY_PDF_RX.test(a)));
+  return merged.slice(0, 4);
 }
 
 /** Extract main announcement image URLs (for scanned/poster announcements). */
@@ -67,8 +80,8 @@ function extractPosterImages(html: string, baseUrl: string): string[] {
   const urls = new Set<string>();
   for (const m of html.matchAll(/<img[^>]+src="([^"]+\.(?:jpe?g|png|webp)(?:\?[^"]*)?)"/gi)) {
     const u = decodeEntities(m[1]);
-    if (/(logo|icon|avatar|emoji|banner|flag|150x150|32x32)/i.test(u)) continue;
-    try { urls.add(new URL(u, baseUrl).toString()); } catch {}
+    if (/(logo|icon|avatar|emoji|banner|flag|150x150|32x32|separateur|slide-)/i.test(u)) continue;
+    try { urls.add(new URL(u.replace(/ /g, "%20"), baseUrl).toString()); } catch {}
   }
   return [...urls].slice(0, 2);
 }
@@ -125,8 +138,12 @@ async function visionCheckImages(imageUrls: string[], title: string): Promise<Ma
   } catch { return null; }
 }
 
-/** Fetch article body + up to 4 attached PDFs (including iframes & Google Drive) and poster image OCR. */
+/** Fetch article body + attached PDFs (or direct PDF if url ends in .pdf) + poster image OCR. */
 export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[] }> {
+  // Direct PDF announcement link (very common on Algerian university homepages)
+  if (/\.pdf(?:\?|$)/i.test(url)) {
+    return { text: await pdfText(url), images: [] };
+  }
   let html = "";
   try { html = await dzGetText(url, 12_000); } catch { return { text: "", images: [] }; }
   const main =
@@ -138,7 +155,7 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
     .replace(/<div[^>]+class="[^"]*(?:related|yarpp|jp-relatedposts|sharedaddy|post-navigation)[^"]*"[\s\S]*$/i, "");
   let text = cleanedMain ? htmlToText(cleanedMain) : "";
   text = text.replace(/(?:You may also like|Articles similaires|Related Posts|مواضيع ذات صلة|قد يعجبك)[\s\S]*$/i, "");
-  const pdfs = extractPdfUrls(html, url);
+  const pdfs = extractPdfUrls(cleanedMain, html, url);
   for (const p of pdfs) text += "\n" + (await pdfText(p));
   const images = extractPosterImages(cleanedMain || html, url);
   // Image-only announcement (e.g. JPEG poster table): OCR via Tesseract / OCR.space.

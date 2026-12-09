@@ -5,7 +5,7 @@ import { classifyDz } from "./classify";
 import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 import { dzGetText, dzGetJson } from "./http";
 
-const ANALYZER_VERSION = 2;
+const ANALYZER_VERSION = 3;
 
 export type DzNews = {
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
@@ -47,10 +47,10 @@ function extractHtmlLinks(html: string, page: string): Raw[] {
   const out: Raw[] = [];
   for (const m of html.matchAll(/<a\b[^>]+href="([^"#]+)"[^>]*>([\s\S]{1,4000}?)<\/a>/gi)) {
     let link = "";
-    try { link = new URL(decodeEntities(m[1]), page).toString(); } catch { continue; }
+    try { link = new URL(decodeEntities(m[1]).replace(/ /g, "%20"), page).toString(); } catch { continue; }
     let title = htmlToText(m[2]).replace(/\s+/g, " ").trim();
     if (title.length < 12 && /(doctorat|concours|دكتوراه)/i.test(link)) {
-      title = decodeURIComponent(link.split("/").filter(Boolean).pop() || "").replace(/[-_]+/g, " ").trim();
+      title = decodeURIComponent(link.split("/").filter(Boolean).pop() || "").replace(/\.pdf$/i, "").replace(/[-_]+/g, " ").trim();
     }
     if (title.length < 12) continue;
     out.push({ title: clip(title, 220), link, date: "", excerpt: "" });
@@ -86,13 +86,20 @@ async function fetchRaw(s: DzSource): Promise<Raw[]> {
       if (seen.size) return [...seen.values()];
     }
   } catch {}
+  const seen = new Map<string, Raw>();
   for (const path of ["/feed", "/feed/", "/rss", "/?format=feed&type=rss"]) {
     try {
-      const items = rssItems(await dzGetText(`${s.base}${path}`, 15_000, "application/xml,text/xml,*/*"));
-      if (items.length) return items.map((i) => ({ title: i.title, link: i.link, date: i.pubDate ? new Date(i.pubDate).toISOString().slice(0, 10) : "", excerpt: htmlToText(i.description) }));
+      const items = rssItems(await dzGetText(`${s.base}${path}`, 12_000, "application/xml,text/xml,*/*"));
+      if (items.length) {
+        for (const i of items) {
+          if (i.link && !seen.has(i.link)) {
+            seen.set(i.link, { title: i.title, link: i.link, date: i.pubDate ? new Date(i.pubDate).toISOString().slice(0, 10) : "", excerpt: htmlToText(i.description) });
+          }
+        }
+        break;
+      }
     } catch {}
   }
-  const seen = new Map<string, Raw>();
   const pagesToVisit = [...(s.pages ?? [s.base])];
   const visited = new Set<string>();
   const baseHost = new URL(s.base).hostname;
@@ -101,7 +108,7 @@ async function fetchRaw(s: DzSource): Promise<Raw[]> {
     if (visited.has(page)) continue;
     visited.add(page);
     try {
-      const html = await dzGetText(page, 15_000);
+      const html = await dzGetText(page, 12_000);
       const links = extractHtmlLinks(html, page);
       for (const r of links) {
         if (!seen.has(r.link)) seen.set(r.link, r);

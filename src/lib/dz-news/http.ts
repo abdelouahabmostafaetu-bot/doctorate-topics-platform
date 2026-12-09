@@ -28,11 +28,12 @@ function requestRaw(
       clearTimeout(hardTimer);
       fn();
     };
+    const rawPath = (u.pathname + u.search).replace(/ /g, "%20");
     const req = mod.request(
       {
         hostname: u.hostname,
         port: u.port || (isHttps ? 443 : 80),
-        path: u.pathname + u.search,
+        path: rawPath,
         method: "GET",
         family: 4,
         timeout: opts.timeoutMs,
