@@ -9,9 +9,10 @@ type SourceRecord = {
   subjects?: Array<{ subject?: { scheme?: unknown; value?: unknown } }> | null;
   instances?: Array<{ type?: unknown; urls?: unknown[] | null; accessRight?: { label?: unknown } | null }> | null;
 };
+export type ThesisDegree = "bachelor" | "master";
 export type InternationalThesis = {
   _id: string; title: string; authors: string[]; country: string; countryBasis: "institution" | "repository";
-  university: string | null; year: number | null; branch: string; branchAr: string;
+  university: string | null; year: number | null; branch: string; branchAr: string; degree?: ThesisDegree;
   sourceUrl: string; pdfUrl: string | null; st: string; visible: boolean; cycle: string; updatedAt: Date;
 };
 const text = (x: unknown, limit = 500) => typeof x === "string" ? x.trim().slice(0, limit) : "";
@@ -25,11 +26,13 @@ function safeUrl(value: unknown): string | null {
     return u.toString();
   } catch { return null; }
 }
-export function normalizeRecord(raw: SourceRecord, cycle: string): InternationalThesis | null {
+export function normalizeRecord(raw: SourceRecord, cycle: string, degree: ThesisDegree = "bachelor"): InternationalThesis | null {
   const id = text(raw.id, 300), title = text(raw.mainTitle, 1000);
   const instances = Array.isArray(raw.instances) ? raw.instances : [];
-  if (!id || !title || !instances.some(i => i.type === "Bachelor thesis")) return null;
-  if (instances.some(i => /master|doctor|ph\.?d|postgraduate|magister/i.test(text(i.type)))) return null;
+  const targetType = degree === "master" ? "Master thesis" : "Bachelor thesis";
+  if (!id || !title || !instances.some(i => i.type === targetType)) return null;
+  if (instances.some(i => /doctor|ph\.?d|postgraduate|magister/i.test(text(i.type)))) return null;
+  if (instances.some(i => degree === "master" ? /bachelor/i.test(text(i.type)) : /master/i.test(text(i.type)))) return null;
   if (!Array.isArray(raw.subjects) || !raw.subjects.some(s => s.subject?.scheme === "FOS" && s.subject?.value === "0101 mathematics")) return null;
   const orgs = (Array.isArray(raw.organizations) ? raw.organizations : []).filter(o => text(o.legalName) && Array.isArray(o.countries));
   const orgCountries = [...new Set(orgs.flatMap(o => (o.countries || []).map(c => code(c.code))).filter(Boolean))];
@@ -38,7 +41,7 @@ export function normalizeRecord(raw: SourceRecord, cycle: string): International
   if (candidates.length !== 1 || candidates[0] === "DZ") return null;
   const country = candidates[0];
   const university = orgCountries.length ? text(orgs.find(o => (o.countries || []).some(c => code(c.code) === country))?.legalName) || null : null;
-  const links = instances.filter(i => i.type === "Bachelor thesis" && i.accessRight?.label === "OPEN").flatMap(i => (i.urls || []).map(safeUrl).filter((u): u is string => !!u));
+  const links = instances.filter(i => i.type === targetType && i.accessRight?.label === "OPEN").flatMap(i => (i.urls || []).map(safeUrl).filter((u): u is string => !!u));
   if (!links.length) return null;
   const sourceUrl = links.find(u => !/\.pdf(?:[?#]|$)/i.test(u)) || links[0];
   const pdfUrl = links.find(u => /\.pdf(?:[?#]|$)/i.test(u)) || null;
@@ -47,7 +50,7 @@ export function normalizeRecord(raw: SourceRecord, cycle: string): International
   const y = yearRaw ? Number(yearRaw) : 0;
   const year = y >= 1000 && y <= new Date().getFullYear() + 1 ? y : null;
   const branch = detectBranch(buildSearchText(title));
-  return { _id: id, title, authors, country, countryBasis: orgCountries.length ? "institution" : "repository", university, year, branch: branch.key, branchAr: branch.ar, sourceUrl, pdfUrl, st: buildSearchText(title, authors, university), visible: true, cycle, updatedAt: new Date() };
+  return { _id: id, title, authors, country, countryBasis: orgCountries.length ? "institution" : "repository", university, year, degree, branch: branch.key, branchAr: branch.ar, sourceUrl, pdfUrl, st: buildSearchText(title, authors, university), visible: true, cycle, updatedAt: new Date() };
 }
 export function countryName(country: string): string {
   try { return new Intl.DisplayNames(["ar"], { type: "region" }).of(country) || country; } catch { return country; }

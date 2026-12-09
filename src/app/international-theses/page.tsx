@@ -3,7 +3,7 @@ import { internationalCol } from "@/lib/international-theses/db";
 import { countryFlag, countryName } from "@/lib/international-theses/normalize";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "مذكرات تخرج الرياضيات حول العالم", description: "تصفّح مذكرات الليسانس والبكالوريوس في الرياضيات حسب الدولة والجامعة والسنة." };
+export const metadata = { title: "مذكرات تخرج الرياضيات حول العالم", description: "تصفّح مذكرات الليسانس والبكالوريوس والماستر في الرياضيات حسب الدولة والجامعة والسنة." };
 
 export default async function InternationalTheses() {
   let countries: { _id: string; count: number }[] = [];
@@ -19,8 +19,8 @@ export default async function InternationalTheses() {
     <header className="mt-6 border-b border-border pb-6">
       <p className="text-sm font-medium text-primary">أرشيف الرياضيات الدولي</p>
       <h1 className="mt-2 text-2xl font-bold sm:text-3xl">مذكرات تخرج حول العالم</h1>
-      <p className="mt-3 max-w-3xl leading-7 text-muted-foreground">اكتشف مذكرات الليسانس والبكالوريوس في الرياضيات خارج الجزائر. اختر دولة لتصفّح المذكرات وتصفية النتائج حسب السنة والجامعة والتخصص.</p>
-      <p className="mt-2 text-xs leading-6 text-muted-foreground">التصنيف مستند إلى بيانات المصدر وقد يحتاج إلى التحقق. لا تشمل الصفحة الماستر أو الدكتوراه عن قصد.</p>
+      <p className="mt-3 max-w-3xl leading-7 text-muted-foreground">اكتشف مذكرات الليسانس والبكالوريوس والماستر في الرياضيات خارج الجزائر. اختر دولة لتصفّح المذكرات وتصفية النتائج حسب السنة والجامعة والتخصص.</p>
+      <p className="mt-2 text-xs leading-6 text-muted-foreground">التصنيف مستند إلى بيانات المصدر وقد يحتاج إلى التحقق. لا تشمل الصفحة الدكتوراه عن قصد.</p>
     </header>
     {failed ? <p role="status" className="mt-8 rounded-xl border border-border p-5">تعذّر تحميل الفهرس حاليًا، يرجى المحاولة لاحقًا.</p> : countries.length === 0 ? <p role="status" className="mt-8 rounded-xl border border-border p-5">لا توجد مذكرات متاحة بعد. ستظهر الدول بعد تشغيل أول عملية جمع للبيانات.</p> : <>
       <h2 className="mt-8 text-lg font-semibold">اختر الدولة <span className="text-sm font-normal text-muted-foreground">· {countries.length} دولة</span></h2>

@@ -3,7 +3,9 @@ import { internationalClient, internationalCol } from "../src/lib/international-
 import { normalizeRecord } from "../src/lib/international-theses/normalize";
 
 const ENDPOINT = "https://api.openaire.eu/graph/v4/research-products";
-const FILTER = "type:publication,instances.type:Bachelor thesis,fos:0101 mathematics";
+const degree = process.argv.includes("--degree=master") ? "master" : "bachelor";
+const FILTER = `type:publication,instances.type:${degree === "master" ? "Master thesis" : "Bachelor thesis"},fos:0101 mathematics`;
+const stateId = degree === "master" ? "openaire-master-v1" : "openaire-v1";
 const dry = process.argv.includes("--dry-run");
 const arg = process.argv.find(x => x.startsWith("--max-pages="));
 const maxPages = Math.max(1, Math.min(30, Number(arg?.split("=")[1]) || 30));
@@ -20,7 +22,7 @@ async function main() {
     await col.createIndex({ visible: 1, country: 1, university: 1 });
     await col.createIndex({ visible: 1, cycle: 1 });
   }
-  let state = await states?.findOne({ _id: "openaire-v1" }) || { _id: "openaire-v1", cursor: "*", cycle: randomUUID(), startedAt: new Date(), pages: 0 };
+  let state = await states?.findOne({ _id: stateId }) || { _id: stateId, cursor: "*", cycle: randomUUID(), startedAt: new Date(), pages: 0 };
   let accepted = 0, seen = 0;
   for (let n = 0; n < maxPages; n++) {
     const url = new URL(ENDPOINT);
@@ -32,7 +34,7 @@ async function main() {
     const operations: Parameters<NonNullable<typeof col>["bulkWrite"]>[0] = [];
     for (const record of data.results) {
       seen++;
-      const mapped = normalizeRecord(record, state.cycle);
+      const mapped = normalizeRecord(record, state.cycle, degree);
       if (mapped) { accepted++; const { _id, ...fields } = mapped; operations.push({ updateOne: { filter: { _id }, update: { $set: fields }, upsert: true } }); }
       else if (typeof record?.id === "string" && record.id.length <= 300) operations.push({ updateOne: { filter: { _id: record.id }, update: { $set: { visible: false, cycle: state.cycle, updatedAt: new Date() } }, upsert: false } });
     }
@@ -41,7 +43,10 @@ async function main() {
     const finished = data.results.length === 0 || !next || next === state.cursor;
     if (finished) {
       // Never reconcile against an empty or malformed first page.
-      if (col && state.pages > 0 && data.results.length === 0) await col.updateMany({ visible: true, cycle: { $ne: state.cycle } }, { $set: { visible: false } });
+      if (col && state.pages > 0 && data.results.length === 0) {
+        const scope = degree === "master" ? { degree: "master" as const } : { $or: [{ degree: "bachelor" as const }, { degree: { $exists: false } }] };
+        await col.updateMany({ visible: true, cycle: { $ne: state.cycle }, ...scope }, { $set: { visible: false } });
+      }
       state = { _id: state._id, cursor: "*", cycle: randomUUID(), startedAt: new Date(), pages: 0, lastCompletedAt: new Date() };
       if (states) await states.replaceOne({ _id: state._id }, state, { upsert: true });
       console.log("Scan complete"); break;
@@ -51,6 +56,6 @@ async function main() {
     if (states) await states.replaceOne({ _id: state._id }, state, { upsert: true });
     if (n + 1 < maxPages) await sleep(2200);
   }
-  console.log(`Scanned ${seen} records; ${accepted} eligible. ${dry ? "Dry run, no writes." : "Progress saved."}`);
+  console.log(`${degree}: scanned ${seen} records; ${accepted} eligible. ${dry ? "Dry run, no writes." : "Progress saved."}`);
 }
 main().finally(async () => { await activeClient?.close(); }).catch(e => { console.error(e instanceof Error ? e.message : "Harvest failed"); process.exitCode = 1; });
