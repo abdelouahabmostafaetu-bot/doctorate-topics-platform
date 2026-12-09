@@ -1,0 +1,46 @@
+{
+  "slug": "usthb-2027-specialty-03-ingenierie-mathematiques-ia",
+  "title": "Concours Doctorat 2026-2027 — USTHB — Épreuve de spécialité : Ingénierie Mathématiques et Intelligence Artificielle",
+  "examType": "specialty",
+  "year": 2027,
+  "examNumber": 3,
+  "source": "Université des Sciences et de la Technologie Houari Boumediene (USTHB) — Faculté de Mathématiques — Concours d'accès à la formation de troisième cycle dans le cadre de l'école doctorale nationale en « Intelligence Artificielle et Systèmes Éducatifs virtuels » 2026-2027 — Filière Mathématiques Appliquées — Épreuve de spécialité « Ingénierie Mathématiques et Intelligence Artificielle ».",
+  "status": "published",
+  "university": {
+    "name": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+    "nameAr": "جامعة هواري بومدين للعلوم والتكنولوجيا (USTHB)",
+    "slug": "usthb"
+  },
+  "specialty": {
+    "name": "Applied Mathematics",
+    "nameAr": "الرياضيات التطبيقية"
+  },
+  "existingUniversityName": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+  "existingSpecialtyName": "Applied Mathematics",
+  "problems": [
+    {
+      "problemNumber": 1,
+      "title": "Modélisation par programmation linéaire, Simplexe, dualité et analyse de sensibilité",
+      "difficulty": "medium",
+      "tags": [
+        "programmation linéaire",
+        "simplexe",
+        "dualité",
+        "analyse de sensibilité"
+      ],
+      "statement": "Un atelier fabrique deux produits $P_1$ et $P_2$ sur deux machines $M_1$ et $M_2$. La fabrication d'une unité de $P_1$ nécessite $2\\text{h}$ sur $M_1$ et $1\\text{h}$ sur $M_2$, et rapporte un profit unitaire de $50\\text{ DA}$. Une unité de $P_2$ nécessite $1\\text{h}$ sur $M_1$ et $2\\text{h}$ sur $M_2$, et rapporte $40\\text{ DA}$. Les capacités hebdomadaires sont de $80\\text{h}$ pour $M_1$ et $100\\text{h}$ pour $M_2$. De plus, la demande maximale pour $P_1$ est limitée à $35$ unités par semaine.\n\n1. Modéliser ce problème sous forme d'un programme linéaire $(P)$ visant à maximiser le profit hebdomadaire.\n\n2. Résoudre $(P)$ par l'algorithme du Simplexe (présenter clairement tous les tableaux et pivots). Donner la solution optimale et le profit maximal.\n\n3. Écrire le programme dual $(D)$ associé à $(P)$. En utilisant le théorème des écarts complémentaires (ou le dernier tableau du Simplexe), déterminer la solution optimale duale $y^*$ et donner son interprétation économique.\n\n4. *Analyse de sensibilité* : Quelle variation $\\Delta b_1$ de la capacité de la machine $M_1$ (initialement $b_1 = 80\\text{h}$) laisse la base optimale inchangée ? Quel serait le nouveau profit si $b_1$ passe à $95\\text{h}$ ?"
+    },
+    {
+      "problemNumber": 2,
+      "title": "Loi binomiale et approximation pour le contrôle qualité",
+      "difficulty": "easy",
+      "tags": [
+        "probabilités",
+        "loi binomiale",
+        "approximation",
+        "contrôle qualité"
+      ],
+      "statement": "Une entreprise fabrique des composants électroniques. La probabilité qu'un composant soit défectueux est de $p = 0{,}04$. On suppose que les états des composants sont indépendants.\n\nL'entreprise prélève au hasard un échantillon de $20$ composants.\n\n1. Définir une variable aléatoire permettant de modéliser le nombre de composants défectueux dans l'échantillon.\n\n2. Déterminer sa loi de probabilité, son espérance et sa variance.\n\n3. Calculer la probabilité que l'échantillon contienne exactement deux composants défectueux.\n\n4. Calculer la probabilité qu'il contienne au moins un composant défectueux.\n\n5. On considère maintenant que l'entreprise produit $500$ composants par jour. Proposer une approximation de la loi précédente et calculer la probabilité d'obtenir au plus $15$ composants défectueux.\n\n6. Interpréter les résultats dans le contexte de la qualité de production."
+    }
+  ]
+}

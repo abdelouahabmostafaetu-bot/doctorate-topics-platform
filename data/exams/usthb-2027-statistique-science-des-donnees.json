@@ -1,0 +1,63 @@
+{
+  "slug": "usthb-2027-specialty-01-statistique-science-donnees",
+  "title": "Concours Doctorat 2026-2027 — USTHB — Épreuve de spécialité : Statistique et Science des Données",
+  "examType": "specialty",
+  "year": 2027,
+  "examNumber": 1,
+  "source": "Université des Sciences et de la Technologie Houari Boumediene (USTHB) — Faculté de Mathématiques — Concours d'accès à la formation de troisième cycle dans le cadre de l'école doctorale nationale en « Intelligence Artificielle et Systèmes Éducatifs virtuels » 2026-2027 — Filière Mathématiques Appliquées — Épreuve de spécialité « Statistique et Science des Données ».",
+  "status": "published",
+  "university": {
+    "name": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+    "nameAr": "جامعة هواري بومدين للعلوم والتكنولوجيا (USTHB)",
+    "slug": "usthb"
+  },
+  "specialty": {
+    "name": "Probability & Statistics",
+    "nameAr": "الاحتمالات والإحصاء"
+  },
+  "existingUniversityName": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+  "existingSpecialtyName": "Probability & Statistics",
+  "problems": [
+    {
+      "problemNumber": 1,
+      "title": "Système en série, chaîne de Markov à temps continu et renouvellement",
+      "difficulty": "hard",
+      "tags": [
+        "chaînes de Markov à temps continu",
+        "Chapman-Kolmogorov",
+        "distribution stationnaire",
+        "théorie du renouvellement",
+        "fiabilité"
+      ],
+      "statement": "On considère un système composé de $n$ éléments (composants) disposés en série. Le système fonctionne correctement si et seulement si tous les composants sont opérationnels. La durée de vie $Y_i$ du composant $i$ suit une loi exponentielle de paramètre $\\lambda_i$, et le temps de réparation $Z_i$ du composant $i$ suit une loi exponentielle de paramètre $\\mu_i$. À l'instant initial $t = 0$, tous les composants sont en état de fonctionnement. Dès qu'un composant tombe en panne, le système tombe immédiatement en panne et la réparation du composant défaillant commence aussitôt. Tant que le système est à l'arrêt, aucun autre composant ne peut tomber en panne. Les durées de vie et de réparation des composants sont supposées indépendantes.\n\nOn définit le processus aléatoire $\\{X_t, t \\ge 0\\}$ par\n\n$$\nX_t = \\begin{cases} 0, & \\text{si le système fonctionne à l'instant } t, \\\\ i, & \\text{si le composant } i \\text{ est en cours de réparation à l'instant } t, \\quad 1 \\le i \\le n. \\end{cases}\n$$\n\n1. Donner l'espace des états du processus $(X_t)_{t \\ge 0}$ et son générateur infinitésimal.\n\n2. Établir le système d'équations différentielles de Chapman–Kolmogorov de la distribution du processus en précisant toutes les étapes. On posera $p_i(t) = \\mathbb{P}(X_t = i)$.\n\n3. Déterminer la distribution stationnaire $\\pi = (\\pi_0, \\pi_1, \\dots, \\pi_n)$, lorsqu'elle existe. Donner une interprétation des $\\pi_i$ pour $i = 0, \\dots, n$.\n\n4. Déterminer la proportion de temps à long terme pendant laquelle le système est en panne.\n\n5. Soient $T_B$ le temps de bon fonctionnement et $T_I$ le temps d'indisponibilité du système.\n\n**(a)** Écrire $T_B$ en fonction des $Y_i$ et donner sa loi. En déduire le temps moyen de bon fonctionnement.\n\n**(b)** Calculer la probabilité $\\alpha_i$ que le composant $i$ tombe en panne (c'est-à-dire que le composant $i$ cause la panne du système). Écrire $T_I$ en fonction des $Z_i$, puis déterminer le temps moyen d'indisponibilité.\n\n6. Définir un cycle de régénération du système. En déduire la disponibilité du système à l'aide de la théorie du renouvellement.\n\n7. On considère le cas homogène où $\\lambda_i = \\lambda$ et $\\mu_i = \\mu$, $\\forall i = 1, \\dots, n$.\n\n**(a)** Simplifier l'expression de la distribution stationnaire et de la disponibilité du système dans ce cas.\n\n**(b)** Étudier le comportement asymptotique de la disponibilité lorsque $n \\to +\\infty$."
+    },
+    {
+      "problemNumber": 2,
+      "title": "Estimateur à noyau de Parzen–Rosenblatt et effet de bord",
+      "difficulty": "hard",
+      "tags": [
+        "statistique non paramétrique",
+        "estimateur de Parzen-Rosenblatt",
+        "estimation de densité",
+        "biais",
+        "variance",
+        "consistance"
+      ],
+      "statement": "Soit $(X_1, \\dots, X_n)$ un échantillon i.i.d. de densité $f$, telle que $f(x) = 0$ pour tout $x < 0$, et $f$ de classe $\\mathcal{C}^3$ au voisinage de $x$, $x \\in [0, +\\infty[$ (dérivée à droite en $0$), avec $f(0) > 0$. On considère l'estimateur de Parzen–Rosenblatt\n\n$$\n\\hat{f}_n(x) = \\frac{1}{nh} \\sum_{i=1}^n K\\left(\\frac{x - X_i}{h}\\right), \\quad x \\ge 0,\n$$\n\noù $h = h_n \\to 0$ et $nh_n \\to +\\infty$, et où $K$ est un noyau symétrique, borné, à support dans $[-1, 1]$.\nOn pose, pour $t \\in [0, 1]$,\n\n$$\na_j(t) = \\int_{-1}^t u^j K(u)\\,du, \\quad \\text{et} \\quad b(t) = \\int_{-1}^t K^2(u)\\,du\n$$\n\n1. Soit $x > 0$ fixé, et $n$ est supposé assez grand pour que $h_n \\le x$. Montrer que,\n\n**(a)** $\\mathbb{E}\\left[\\hat{f}_n(x)\\right] - f(x) = \\frac{h^2}{2} f''(x) \\int u^2 K(u)\\,du + o(h^2)$,\n\n**(b)** $\\operatorname{Var} \\hat{f}_n(x) = \\frac{f(x)}{nh} \\int K^2(u)\\,du + o\\left(\\frac{1}{nh}\\right)$.\n\n2. On considère maintenant $x = x_n = th$ avec $t \\in [0, 1]$ fixé.\n\n**(a)** Montrer que\n\n$$\n\\mathbb{E}\\hat{f}_n(th) = \\int_{-1}^t K(u)\\,f(th - hu)\\,du.\n$$\n\n**(b)** En déduire le développement\n\n$$\n\\mathbb{E}\\hat{f}_n(th) = a_0(t) f(0) + h\\big(t\\,a_0(t) - a_1(t)\\big) f'(0) + O(h^2).\n$$\n\n**(c)** Calculer $\\operatorname{Var} \\hat{f}_n(th)$ et montrer que\n\n$$\n\\operatorname{Var} \\hat{f}_n(th) = \\frac{f(0)\\,b(t)}{nh}\\big(1 + o(1)\\big).\n$$\n\n**(d)** Montrer que $\\widehat{f}_n(th)$ n'est pas un estimateur consistant de $f(th)$ en étudiant la limite de son espérance et celle de son erreur quadratique moyenne. Que constate-t-on pour $t = 0$ ? Interpréter."
+    },
+    {
+      "problemNumber": 3,
+      "title": "Estimation paramétrique pour la loi de Rayleigh",
+      "difficulty": "medium",
+      "tags": [
+        "loi de Rayleigh",
+        "statistique exhaustive",
+        "maximum de vraisemblance",
+        "méthode des moments",
+        "information de Fisher",
+        "Cramér-Rao"
+      ],
+      "statement": "Soit $\\theta > 0$ un paramètre inconnu. On considère une variable aléatoire réelle $X$ suivant la loi de Rayleigh de paramètre $\\theta$, dont la densité de probabilité est donnée par :\n\n$$\nf_\\theta(x) = \\frac{x}{\\theta} \\exp\\left(-\\frac{x^2}{2\\theta}\\right) \\mathbf{1}_{[0, +\\infty[}(x)\n$$\n\nSoit $(X_1, X_2, \\dots, X_n)$ un échantillon aléatoire i.i.d. de même loi que $X$ ($n \\ge 2$).\n\n1. On pose $Y = X^2$. Déterminer la fonction de répartition puis la densité de probabilité de $Y$. Préciser son espérance et sa variance en fonction de $\\theta$.\n\n2. Déterminer une statistique $T$ exhaustive pour le paramètre $\\theta$ et donner sa loi.\n\n3. Déterminer l'estimateur du maximum de vraisemblance $\\widehat{\\theta}_n$ de $\\theta$. Calculer son biais et sa variance, puis étudier sa convergence.\n\n4. Calculer $\\mathbb{E}_\\theta[X]$ et $\\operatorname{Var}_\\theta(X)$. En déduire l'estimateur $\\widetilde{\\theta}_n$ de $\\theta$ obtenu par la méthode des moments.\n\n5. Montrer que $\\widetilde{\\theta}_n$ est biaisé. Proposer un estimateur $\\theta_n^*$, proportionnel à $\\widetilde{\\theta}_n$, qui soit sans biais pour $\\theta$.\n\n6. Calculer l'information de Fisher $I_n(\\theta)$ apportée par l'échantillon, et en déduire la borne inférieure de Cramér–Rao (CRLB) pour tout estimateur sans biais de $\\theta$.\n\n7. Comparer la variance de $\\widehat{\\theta}_n$ à la borne de Cramér–Rao. Que peut-on en conclure quant à la comparaison de sa variance avec celle de $\\theta_n^*$ (sans calcul supplémentaire) ?"
+    }
+  ]
+}

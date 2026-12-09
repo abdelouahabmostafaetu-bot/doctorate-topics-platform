@@ -14,12 +14,13 @@ export default async function InternationalTheses() {
       { $match: { visible: true, country: { $regex: "^[A-Z]{2}$", $ne: "DZ" } } }, { $group: { _id: "$country", count: { $sum: 1 } } }, { $sort: { count: -1, _id: 1 } },
     ]).toArray();
   } catch { failed = true; }
+  const totalTheses = countries.reduce((sum, c) => sum + c.count, 0);
   return <div dir="rtl" className="mx-auto max-w-xl px-4 py-8">
     <header className="flex flex-wrap items-baseline justify-between gap-3">
       <h1 className="text-base font-bold">🌍 مذكرات تخرّج حول العالم</h1>
-      <p className="text-[11px] text-muted-foreground">اختر الدولة ثم تصفّح المذكرات</p>
+      <p className="text-[11px] text-muted-foreground">{countries.length > 0 ? `${countries.length.toLocaleString("ar")} دولة · ${totalTheses.toLocaleString("ar")} مذكرة` : "اختر الدولة ثم تصفّح المذكرات"}</p>
     </header>
-    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">ليسانس وبكالوريوس وماستر في الرياضيات · التصنيف بحسب بيانات المصدر.</p>
+    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">ليسانس وبكالوريوس وماستر ودكتوراه في الرياضيات من أكثر من 100 مستودع وجامعة دولية · التصنيف بحسب بيانات المصدر.</p>
     <div className="mt-4 h-px bg-gradient-to-l from-primary/40 via-border to-transparent" />
     {failed ? <p role="status" className="py-12 text-center text-sm text-muted-foreground">تعذّر تحميل الفهرس حاليًا، يرجى المحاولة لاحقًا.</p> : countries.length === 0 ? <p role="status" className="py-12 text-center text-sm text-muted-foreground">لا توجد مذكرات متاحة بعد. ستظهر الدول بعد جمع البيانات.</p> : <div className="mt-2 divide-y">
       {countries.map(c => <Link key={c._id} href={`/international-theses/${c._id.toLowerCase()}`} className="group flex min-h-14 items-center gap-3 py-2.5">
@@ -29,6 +30,6 @@ export default async function InternationalTheses() {
         <span aria-hidden="true" className="shrink-0 text-xs text-muted-foreground transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
       </Link>)}
     </div>}
-    <footer className="mt-10 border-t border-border pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">البيانات الوصفية من <a className="text-primary underline" href="https://graph.openaire.eu/" target="_blank" rel="noreferrer">OpenAIRE Graph</a>. الملفات تبقى لدى مصادرها الأصلية وتخضع لشروطها.</footer>
+    <footer className="mt-10 border-t border-border pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">البيانات الوصفية من <a className="text-primary underline" href="https://graph.openaire.eu/" target="_blank" rel="noreferrer">OpenAIRE Graph</a> و<a className="text-primary underline" href="https://openalex.org/" target="_blank" rel="noreferrer">OpenAlex</a> و<a className="text-primary underline" href="https://dumas.ccsd.cnrs.fr/" target="_blank" rel="noreferrer">HAL/DUMAS</a> ومستودعات جامعية دولية مفتوحة (OAI-PMH). الملفات تبقى لدى مصادرها الأصلية وتخضع لشروطها.</footer>
   </div>;
 }

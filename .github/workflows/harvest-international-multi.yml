@@ -1,0 +1,44 @@
+name: Harvest international math theses (multi-source 100+ repos)
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Source to harvest (all, hal, openalex, oai)"
+        required: false
+        default: "all"
+      per_country:
+        description: "OpenAlex records per country"
+        required: false
+        default: "50"
+      oai_batch:
+        description: "Number of OAI-PMH repos per run"
+        required: false
+        default: "25"
+  schedule:
+    - cron: '15 2,14 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: international-thesis-multi-harvest
+  cancel-in-progress: false
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.INTERNATIONAL_THESES_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Validate database configuration
+        run: test -n "$DATABASE_URL" || { echo 'Set INTERNATIONAL_THESES_DATABASE_URL in GitHub Actions secrets'; exit 1; }
+      - run: >
+          pnpm exec tsx scripts/harvest-international-multi.ts
+          --source=${{ github.event.inputs.source || 'all' }}
+          --per-country=${{ github.event.inputs.per_country || '50' }}
+          --oai-batch=${{ github.event.inputs.oai_batch || '25' }}

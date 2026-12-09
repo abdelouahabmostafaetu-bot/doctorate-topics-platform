@@ -21,6 +21,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const page = /^\d{1,4}$/.test(pageRaw) ? Math.max(1, Math.min(1000, Number(pageRaw))) : 1;
   const filter: Filter<InternationalThesis> = { visible: true, country };
   if (degree === "master") filter.degree = "master";
+  if (degree === "doctorate") filter.degree = "doctorate";
   if (degree === "bachelor") filter.$or = [{ degree: "bachelor" }, { degree: { $exists: false } }];
   if (university) filter.university = university;
   if (BRANCHES.some(b => b.key === branch) || branch === "other") filter.branch = branch;
@@ -41,6 +42,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
   const pageUrl = (p: number) => { const query = new URLSearchParams(); for (const [k, v] of Object.entries({ q, university, branch, year, degree, pdf: pdf ? "1" : "", page: String(p) })) if (v) query.set(k, v); return `?${query}`; };
   const pages = Math.ceil(total / 20);
   const hasFilter = Boolean(q || university || branch || year || degree || pdf);
+  const degreeLabel = (d?: string) => d === "master" ? "ماستر" : d === "doctorate" ? "دكتوراه" : d === "unspecified" ? "مذكرة / أطروحة" : "ليسانس / بكالوريوس";
   return <div dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
     <Link href="/international-theses" className="block text-[11px] text-muted-foreground underline-offset-2 transition hover:text-primary hover:underline">→ كل الدول</Link>
     <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -49,14 +51,14 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
         <img src={`https://flagcdn.com/w80/${country.toLowerCase()}.png`} alt="" width={20} height={20} className="h-5 w-5 rounded-full object-cover ring-1 ring-border" />
         مذكرات الرياضيات في {countryName(country)}
       </h1>
-      <p className="text-[11px] text-muted-foreground">ليسانس وبكالوريوس وماستر</p>
+      <p className="text-[11px] text-muted-foreground">ليسانس · ماستر · دكتوراه</p>
     </div>
     <form method="get" action={`/international-theses/${country.toLowerCase()}`} className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
       <input name="q" type="search" defaultValue={q} aria-label="البحث في المذكرات" placeholder="عنوان، مؤلف، جامعة…" className="min-w-0 flex-1 border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary" />
       <button type="submit" className="rounded-full bg-primary px-4 py-1 text-[11px] font-medium text-primary-foreground transition hover:opacity-90">🔍 بحث</button>
       <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2">
         <select name="university" defaultValue={university} aria-label="الجامعة" className={selectCls}><option value="">🏛️ كل الجامعات</option>{universities.map(u => <option key={u._id} value={u._id}>{u._id}</option>)}</select>
-        <select name="degree" defaultValue={degree} aria-label="المستوى" className={smallCls}><option value="">🎓 المستوى</option><option value="bachelor">ليسانس / بكالوريوس</option><option value="master">ماستر</option></select>
+        <select name="degree" defaultValue={degree} aria-label="المستوى" className={smallCls}><option value="">🎓 المستوى</option><option value="bachelor">ليسانس / بكالوريوس</option><option value="master">ماستر</option><option value="doctorate">دكتوراه</option></select>
         <select name="branch" defaultValue={branch} aria-label="التخصص التقريبي" className={selectCls}><option value="">🧭 كل الفروع</option>{BRANCHES.map(b => <option key={b.key} value={b.key}>{b.ar}</option>)}<option value="other">غير مصنّف</option></select>
         <select name="year" defaultValue={year} aria-label="السنة" className={smallCls}><option value="">📅 السنة</option>{years.map(y => <option key={y._id} value={y._id}>{y._id}</option>)}</select>
         <label className="flex cursor-pointer items-center gap-1 text-[11px] text-muted-foreground"><input type="checkbox" name="pdf" value="1" defaultChecked={pdf} className="h-3 w-3 cursor-pointer accent-primary" />⬇️ رابط PDF مباشر فقط</label>
@@ -71,7 +73,7 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
           <span className="w-11 shrink-0 pt-0.5 text-center text-xs font-bold text-primary">{r.year || "—"}</span>
           <div className="min-w-0 flex-1">
             <a dir="auto" href={r.pdfUrl || r.sourceUrl} target="_blank" rel="noopener noreferrer" className="block text-sm font-medium leading-relaxed transition group-hover:text-primary">{r.title}</a>
-            <p dir="auto" className="mt-0.5 text-[11px] text-muted-foreground">{[r.degree === "master" ? "ماستر" : "ليسانس / بكالوريوس", r.branch !== "other" ? r.branchAr : null, r.university].filter(Boolean).join(" · ")}</p>
+            <p dir="auto" className="mt-0.5 text-[11px] text-muted-foreground">{[degreeLabel(r.degree), r.branch !== "other" ? r.branchAr : null, r.university].filter(Boolean).join(" · ")}</p>
             {r.authors.length > 0 && <p dir="auto" className="mt-0.5 truncate text-[11px] text-muted-foreground/70">{r.authors.join(" · ")}</p>}
             {r.countryBasis === "repository" && <p className="mt-0.5 text-[10px] text-muted-foreground">الدولة حسب المستودع، وليس بالضرورة الجامعة.</p>}
             {r.countryBasis === "aggregator" && <p className="mt-0.5 text-[10px] text-muted-foreground">الدولة حسب جهة تجميع البيانات، وليس بالضرورة الجامعة.</p>}
@@ -81,6 +83,6 @@ export default async function CountryPage({ params, searchParams }: { params: Pr
       </>}
       {pages > 1 && <nav aria-label="صفحات النتائج" className="mt-6 flex items-center justify-center gap-3 text-xs">{page > 1 && <Link href={pageUrl(page - 1)} className="rounded-full border px-3 py-1 transition hover:border-primary hover:text-primary">→ السابق</Link>}<span className="text-muted-foreground">صفحة {page} من {pages}</span>{page < pages && page < 1000 && <Link href={pageUrl(page + 1)} className="rounded-full border px-3 py-1 transition hover:border-primary hover:text-primary">التالي ←</Link>}</nav>}
     </section>}
-    <footer className="mt-10 border-t border-border pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">البيانات الوصفية من <a href="https://graph.openaire.eu/" target="_blank" rel="noreferrer" className="text-primary underline">OpenAIRE Graph</a>. عند عدم توفر رابط PDF مباشر، يفتح العنوان صفحة العمل في المصدر. الملفات تخضع لشروط أصحابها.</footer>
+    <footer className="mt-10 border-t border-border pt-5 text-center text-[11px] leading-relaxed text-muted-foreground">البيانات الوصفية من <a href="https://graph.openaire.eu/" target="_blank" rel="noreferrer" className="text-primary underline">OpenAIRE Graph</a> و<a href="https://openalex.org/" target="_blank" rel="noreferrer" className="text-primary underline">OpenAlex</a> و<a href="https://dumas.ccsd.cnrs.fr/" target="_blank" rel="noreferrer" className="text-primary underline">HAL/DUMAS</a> ومستودعات جامعية دولية. عند عدم توفر رابط PDF مباشر، يفتح العنوان صفحة العمل في المصدر. الملفات تخضع لشروط أصحابها.</footer>
   </div>;
 }

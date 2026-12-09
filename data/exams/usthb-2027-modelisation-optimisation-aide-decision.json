@@ -1,0 +1,59 @@
+{
+  "slug": "usthb-2027-specialty-02-modelisation-optimisation-aide-decision",
+  "title": "Concours Doctorat 2026-2027 — USTHB — Épreuve de spécialité : Modélisation, Optimisation et Aide à la Décision",
+  "examType": "specialty",
+  "year": 2027,
+  "examNumber": 2,
+  "source": "Université des Sciences et de la Technologie Houari Boumediene (USTHB) — Faculté de Mathématiques — Concours d'accès à la formation de troisième cycle dans le cadre de l'école doctorale nationale en « Intelligence Artificielle et Systèmes Éducatifs virtuels » 2026-2027 — Filière Mathématiques Appliquées — Épreuve de spécialité « Modélisation, Optimisation et Aide à la Décision ».",
+  "status": "published",
+  "university": {
+    "name": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+    "nameAr": "جامعة هواري بومدين للعلوم والتكنولوجيا (USTHB)",
+    "slug": "usthb"
+  },
+  "specialty": {
+    "name": "Operations Research",
+    "nameAr": "بحوث العمليات"
+  },
+  "existingUniversityName": "Université des Sciences et de la Technologie Houari Boumediène (USTHB)",
+  "existingSpecialtyName": "Operations Research",
+  "problems": [
+    {
+      "problemNumber": 1,
+      "title": "Programmation linéaire, dualité et écarts complémentaires",
+      "difficulty": "medium",
+      "tags": [
+        "programmation linéaire",
+        "résolution graphique",
+        "dualité",
+        "écarts complémentaires"
+      ],
+      "statement": "Considérons le programme linéaire suivant :\n\n$$\n(P)\\begin{cases} \\max Z = & 2x_1 + x_2 \\\\ & 2x_1 + 3x_2 \\le 10 \\\\ & 2x_1 + x_2 \\le 4 \\\\ & x_1 + x_2 \\le 5 \\\\ & x_1,\\; x_2 \\ge 0 \\end{cases}\n$$\n\n1. Résoudre graphiquement $(P)$.\n\n2. Écrire le programme dual $(D)$ et le résoudre.\n\n3. Énoncer le théorème des écarts complémentaires et l'appliquer pour retrouver toutes les solutions optimales de $(P)$ et de $(D)$."
+    },
+    {
+      "problemNumber": 2,
+      "title": "Théorie des graphes : forêts, connexité et graphes complémentaires",
+      "difficulty": "medium",
+      "tags": [
+        "théorie des graphes",
+        "connexité",
+        "forêts",
+        "graphe complémentaire",
+        "graphe hamiltonien"
+      ],
+      "statement": "1. Soit $G$ un graphe simple d'ordre $n$ ($n \\ge 10$) et de taille $n - 5$. Supposons que $G$ est sans cycle et sans sommet isolé.\n\n**(a)** Dire si le graphe $G$ est connexe sinon déterminer, en justifiant, le nombre de composantes connexes de $G$.\n\n**(b)** Quel est le nombre minimum $r$ de sommets pendants que peut avoir le graphe $G$ ? Justifier.\n\n**(c)** Tracer le graphe $G$ avec $r$ sommets pendants pour $n = 12$.\n\n2. Considérons maintenant $G$ un graphe simple connexe d'ordre $n$ ($n \\ge 5$) et de taille $m$.\n\n**(a)** Montrer que $G$ ou $\\overline{G}$ contient un cycle.\n\n**(b)** Montrer que $G$ ou $\\overline{G}$ est connexe.\n\n**(c)** Si le graphe $G$ ne contient pas d'isthme, $G$ contient-il un point d'articulation ? Justifier.\n\n**(d)** Si le graphe $G$ est isomorphe à un cycle élémentaire, montrer que son complémentaire $\\overline{G}$ est Hamiltonien."
+    },
+    {
+      "problemNumber": 3,
+      "title": "Programmation linéaire en nombres entiers et Branch and Bound",
+      "difficulty": "medium",
+      "tags": [
+        "programmation linéaire en nombres entiers",
+        "simplexe",
+        "relaxation continue",
+        "Branch and Bound"
+      ],
+      "statement": "Considérons le programme linéaire en nombres entiers $(Q)$ suivant :\n\n$$\n(Q)\\begin{cases} \\max & Z = 5x_1 + 4x_2 + 2x_3 \\\\ \\text{s.c.} & 2x_1 + 2x_2 + 2x_3 \\le 3, \\\\ & 2x_1 + x_2 \\le 2, \\\\ & x_j \\in \\{0, 1\\}, \\qquad \\forall j \\in \\{1, 2, 3\\}. \\end{cases}\n$$\n\nOn note $(Q_0)$ le programme linéaire obtenu par relaxation continue des contraintes d'intégrité de $(Q)$.\n\n1. Résoudre le programme linéaire $(Q_0)$ à l'aide de l'algorithme du Simplexe. Donner la solution optimale $\\overline{x}^{(Q_0)}$ ainsi que la valeur optimale $Z^{(Q_0)}$ de $(Q_0)$.\n\n2. À partir de la résolution de $(Q_0)$ établie en (1), résoudre $(Q)$ par la méthode de séparation et évaluation (*Branch and Bound*). Dresser l'arborescence associée à la résolution en précisant les évaluations exactes, les critères de sondage (ou de coupe) des branches et la (ou les) solution(s) optimale(s) de $(Q)$.\n\n3. Donner la liste de toutes les solutions réalisables de $(Q)$. En déduire la (ou les) solution(s) optimale(s) et la valeur optimale de $(Q)$, puis vérifier qu'elles sont identiques à celles trouvées en (2)."
+    }
+  ]
+}

@@ -91,6 +91,8 @@ async function main() {
 
   if (problems.length === 0) throw new Error("لا توجد تمارين للاستيراد.");
 
+  const legacyId = -(Date.now() * 1000 + Math.floor(Math.random() * 1000));
+
   const topic = await prisma.topic.create({
     data: {
       slug: String(data.slug),
@@ -105,6 +107,7 @@ async function main() {
       durationMinutes: data.durationMinutes ?? null,
       problems,
       files: Array.isArray(data.files) ? data.files : [],
+      legacyId,
       status: "published",
     },
   });
