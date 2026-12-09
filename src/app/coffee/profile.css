@@ -46,4 +46,5 @@ html.dark .coffee-notes__btn:hover { color: #1b1812; }
 .coffee-support__copy:hover { background: var(--coffee-accent); color: #fff; }
 html.dark .coffee-support__copy:hover { color: #1b1812; }
 .coffee-support__copy:focus-visible { outline: 2px solid var(--coffee-accent); outline-offset: 4px; }
-.coffee-support__status { display: block; color: var(--coffee-muted); font-size: 13px; }
+.coffee-support__status { display: block; min-height: 20px; margin-top: 6px; color: var(--coffee-muted); font-size: 13px; }
+.coffee-support__item--divider { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--coffee-line); }
