@@ -5,7 +5,7 @@ import { classifyDz } from "./classify";
 import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 
 export type DzNews = {
-  sourceUrl: string; title: string; sourceId: string; university: string;
+  sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
   publishedAt: string; deadline: string; mathSpecific: boolean; registration: boolean;
   hidden: boolean; firstSeenAt: Date; lastSeenAt: Date;
   verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date;
@@ -42,6 +42,10 @@ type WpPost = { link: string; date: string; title: { rendered: string }; excerpt
 
 async function fetchRaw(s: DzSource): Promise<Raw[]> {
   if (s.type === "telegram") return fetchTelegram(s);
+  if (s.type === "rss") {
+    const items = rssItems(await get(s.base, 15_000, "application/xml,text/xml,*/*"));
+    return items.map((i) => ({ title: i.title, link: i.link, date: i.pubDate ? new Date(i.pubDate).toISOString().slice(0, 10) : "", excerpt: htmlToText(i.description) }));
+  }
   try {
     const fields = "_fields=link,date,title,excerpt";
     const after = `after=${MIN_DATE}T00:00:00`;
@@ -110,8 +114,8 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
         if (published < MIN_DATE) continue;
         const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1 } });
         const official = s.official !== false;
-        const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, registration: v.registration, official };
-        if (existing?.analyzedAt) { await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today } }); kept++; continue; }
+        const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, wilaya: s.wilaya, registration: v.registration, official };
+        if (existing?.analyzedAt) { await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today, wilaya: s.wilaya } }); kept++; continue; }
         if (analyses >= maxAnalyses || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
         analyses++;
         const a = await analyzeAnnouncement(r.link, r.title, {

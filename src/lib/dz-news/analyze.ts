@@ -1,64 +1,156 @@
 /**
- * Deep content analysis of an announcement: reads the article page and attached PDFs,
- * inspects the fields/specialties and verifies whether mathematics is covered.
- * Deterministic first; optional LLM second opinion if an AI key is configured in /admin/ai.
+ * Deep multi-layer content analyzer for Algerian PhD announcements:
+ * 1) Extracts main article text (stripping menus & related-posts widgets).
+ * 2) Extracts PDFs from <a>, <iframe>, <embed>, <object>, and Google Drive links (up to 4 PDFs).
+ * 3) Handles reversed-Arabic glyph streams from PDFs.
+ * 4) Falls back to OCR (ocrPdf / askVision via /admin/ai) for scanned PDFs or image-only posts.
+ * 5) Checks the full family of Algerian mathematics PhD domains & specialties (not just one keyword).
  */
 import { get, htmlToText, decodeEntities } from "@/lib/opportunities/parse";
 
 export type MathVerdict = "math" | "national" | "other" | "unknown";
 export type Analysis = { verdict: MathVerdict; evidence: string; chars: number };
 
-// Unambiguous mathematics discipline/specialty signals (AR + FR + EN).
-// Excludes "الرياضية" (sports) and exam-only subfields like "analyse numérique" inside a physics table.
-const MATH_DISCIPLINE = /((?<![\u0600-\u06FF])(?:ال)?رياضيات(?![\u0600-\u06FF])|(?<![\u0600-\u06FF])(?:ال)?احتمالات|(?<![\u0600-\u06FF])(?:ال)?جبر(?![\u0600-\u06FF])|الإحصاء والاحتمالات|إحصاء رياضي|هندسة تفاضلية|التحليل (?:الدالي|الرياضي)|تحليل (?:دالي|رياضي)|بحوث العمليات|البحث العملياتي|معادلات تفاضلية|math[ée]matiques?|\bmaths?\b|probabilit[ée]s?|alg[eè]bre|analyse fonctionnelle|recherche op[ée]rationnelle|mathematics)/i;
+// Full family of Algerian mathematics PhD disciplines & specialties (AR + FR + EN).
+// Deliberately excludes "الرياضية" (sports).
+const MATH_DISCIPLINE = new RegExp(
+  "(" +
+    "(?<![\\u0600-\\u06FF])(?:ال)?رياضيات(?![\\u0600-\\u06FF])|" +
+    "(?<![\\u0600-\\u06FF])(?:ال)?احتمالات|" +
+    "(?<![\\u0600-\\u06FF])(?:ال)?جبر(?![\\u0600-\\u06FF])|" +
+    "الإحصاء والاحتمالات|إحصاء رياضي|هندسة تفاضلية|طوبولوجيا|الطوبولوجيا|" +
+    "التحليل (?:الدالي|الرياضي|المركب|التوافقي)|تحليل (?:دالي|رياضي|مركب)|" +
+    "بحوث العمليات|البحث العملياتي|معادلات تفاضلية|المعادلات التفاضلية|" +
+    "النمذجة الرياضية|الأمثلية|أنظمة ديناميكية|الرياضيات التطبيقية|الرياضيات البحتة|" +
+    "math[ée]matiques?|\\bmaths?\\b|probabilit[ée]s?|alg[eè]bre|topologie|" +
+    "analyse (?:fonctionnelle|math[ée]matique|complexe|harmonique)|" +
+    "recherche op[ée]rationnelle|g[ée]om[ée]trie diff[ée]rentielle|" +
+    "[ée]quations? (?:aux d[ée]riv[ée]es partielles|diff[ée]rentielles)|\\bEDP\\b|" +
+    "syst[eè]mes? dynamiques?|mod[ée]lisation math[ée]matique|calcul scientifique|" +
+    "th[ée]orie des nombres|biomath[ée]matiques?|actuariat|mathematics" +
+  ")",
+  "i",
+);
 
-// Secondary math signals: only count if surrounding text is NOT physics/engineering (e.g. SM / Thermofluide).
-const MATH_SECONDARY = /(analyse num[ée]rique|تحليل عددي|التحليل العددي|statistiques? appliqu[ée]es?|statistique et)/i;
+// Secondary math signals: count as math unless inside a Physics/Engineering table (e.g. SM / Thermofluide).
+const MATH_SECONDARY = /(analyse num[ée]rique|تحليل عددي|التحليل العددي|statistiques? (?:appliqu[ée]es?|math[ée]matiques?)|statistique et|optimisation et)/i;
 const PHYSICS_ENG_CTX = /(فيزياء|فبياء|physique|thermofluide|m[ée]canique|g[ée]nie|\bSM\b|الطاق)/i;
 
 // Other, non-mathematics fields.
-const OTHER_FIELDS = /(informatique|إعلام آلي|الإعلام الآلي|ذكاء اصطناعي|chimie|كيمياء|physique|فيزياء|biolog|بيولوج|علوم الطبيعة|m[ée]decine|طب\b|pharmac|صيدلة|droit|حقوق|[ée]conomi|اقتصاد|gestion|تسيير|commerce|تجارة|g[ée]nie|هندسة|architecture|عمارة|agronom|فلاح|g[ée]ologie|جيولوجيا|langue|لغة|litt[ée]rature|أدب|histoire|تاريخ|sociologie|علم الاجتماع|psychologie|علم النفس|sport|رياضية|بدنية|[ée]nerg|طاق|cin[ée]ma|سينما|information et communication|إعلام واتصال|sciences politiques|علوم سياسية|islamique|إسلامية|traduction|ترجمة|مركبات|كهربائ)/gi;
+const OTHER_FIELDS = /(informatique|إعلام آلي|الإعلام الآلي|ذكاء اصطناعي|chimie|كيمياء|physique|فيزياء|biolog|بيولوج|علوم الطبيعة|m[ée]decine|طب\b|pharmac|صيدلة|droit|حقوق|[ée]conomi|اقتصاد|gestion|تسيير|commerce|تجارة|g[ée]nie|هندسة|architecture|عمارة|agronom|فلاح|g[ée]ologie|جيولوجيا|langue|لغة|litt[ée]rature|أدب|histoire|تاريخ|sociologie|علم الاجتماع|psychologie|علم النفس|sport|رياضية|بدنية|[ée]nerg|طاق|cin[ée]ma|سينما|information et communication|إعلام واتصال|sciences politiques|علوم سياسية|islamique|إسلامية|traduction|ترجمة|مركبات|كهربائ|طيران|a[ée]ronautique)/gi;
 
-// Signals of a nationwide general calendar / PROGRES registration announcement applying to all fields.
 const NATIONAL_GENERAL_RX = /(progres|بروغرس|بروغراس|webdoctorat|رزنامة تنظيم مسابقة الالتحاق|الرزنامة الوطنية|وزارة التعليم العالي|mesrs)/i;
+
+/** Reverse Arabic-only tokens so reversed glyph streams from PDFs ("تايضايرلا") still match. */
+function withReversedArabic(text: string): string {
+  const rev = text.replace(/[\u0600-\u06FF]{3,}/g, (w) => [...w].reverse().join(""));
+  return rev === text ? text : `${text}\n${rev}`;
+}
+
+/** Extract PDF URLs from <a>, <iframe>, <embed>, <object>, and Google Drive links. */
+function extractPdfUrls(html: string, baseUrl: string): string[] {
+  const urls = new Set<string>();
+  const add = (raw: string) => {
+    try { urls.add(new URL(decodeEntities(raw), baseUrl).toString()); } catch {}
+  };
+  for (const m of html.matchAll(/(?:href|src|data)="([^"]+\.pdf(?:\?[^"]*)?)"/gi)) add(m[1]);
+  for (const m of html.matchAll(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/gi)) {
+    urls.add(`https://drive.google.com/uc?export=download&id=${m[1]}`);
+  }
+  return [...urls].slice(0, 4);
+}
+
+/** Extract main announcement image URLs (for scanned/poster announcements). */
+function extractPosterImages(html: string, baseUrl: string): string[] {
+  const urls = new Set<string>();
+  for (const m of html.matchAll(/<img[^>]+src="([^"]+\.(?:jpe?g|png|webp)(?:\?[^"]*)?)"/gi)) {
+    const u = decodeEntities(m[1]);
+    if (/(logo|icon|avatar|emoji|banner|flag|150x150|32x32)/i.test(u)) continue;
+    try { urls.add(new URL(u, baseUrl).toString()); } catch {}
+  }
+  return [...urls].slice(0, 2);
+}
 
 async function pdfText(url: string): Promise<string> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ-news/1.0)" } });
     if (!res.ok) return "";
     const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.length > 6_000_000) return "";
+    if (buf.length > 7_000_000 || buf.length < 200) return "";
+    // Verify PDF magic header (%PDF-)
+    if (buf[0] !== 0x25 || buf[1] !== 0x50 || buf[2] !== 0x44 || buf[3] !== 0x46) return "";
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const doc = await pdfjs.getDocument({ data: buf, useSystemFonts: true, disableFontFace: true }).promise;
     let out = "";
-    for (let i = 1; i <= Math.min(doc.numPages, 12); i++) {
+    for (let i = 1; i <= Math.min(doc.numPages, 15); i++) {
       const page = await doc.getPage(i);
       const content = await page.getTextContent();
       out += content.items.map((it) => ("str" in it ? it.str : "")).join(" ") + "\n";
+    }
+    // Scanned image PDF (no selectable text): fall back to OCR via /admin/ai if configured.
+    if (out.replace(/\s+/g, "").length < 80 && buf.length <= 4_000_000) {
+      try {
+        const { resolveProvider, ocrPdf } = await import("@/lib/ai/llm");
+        if (await resolveProvider("general")) {
+          const dataUrl = `data:application/pdf;base64,${Buffer.from(buf).toString("base64")}`;
+          const ocr = await ocrPdf(dataUrl);
+          if (ocr) out += "\n" + ocr;
+        }
+      } catch {}
     }
     return out;
   } catch { return ""; }
 }
 
-/** Fetch article page + up to 2 attached PDFs and return plain text. */
-export async function fetchAnnouncementText(url: string): Promise<string> {
+/** Optional Vision OCR for image-only announcements (e.g., JPEG table posted without text/PDF). */
+async function visionCheckImages(imageUrls: string[], title: string): Promise<MathVerdict | null> {
+  if (!imageUrls.length) return null;
+  try {
+    const { resolveProvider, askVision } = await import("@/lib/ai/llm");
+    if (!(await resolveProvider("general"))) return null;
+    const dataUrls: string[] = [];
+    for (const u of imageUrls) {
+      try {
+        const r = await fetch(u, { signal: AbortSignal.timeout(10_000) });
+        if (!r.ok) continue;
+        const ct = r.headers.get("content-type") || "image/jpeg";
+        const b = Buffer.from(await r.arrayBuffer());
+        if (b.length > 3_000_000 || b.length < 5_000) continue;
+        dataUrls.push(`data:${ct.split(";")[0]};base64,${b.toString("base64")}`);
+      } catch {}
+    }
+    if (!dataUrls.length) return null;
+    const ans = await askVision(
+      `Algerian PhD announcement image. Title: "${title}". Does this announcement open positions/specialties in MATHEMATICS (Mathématiques, Probabilités, Statistique, Recherche Opérationnelle, Algèbre, Analyse)? Reply ONE word: MATH, OTHER, or UNCLEAR.`,
+      dataUrls,
+    );
+    const a = ans.trim().toUpperCase();
+    if (a.startsWith("MATH")) return "math";
+    if (a.startsWith("OTHER")) return "other";
+    return null;
+  } catch { return null; }
+}
+
+/** Fetch article body + up to 4 attached PDFs (including iframes & Google Drive) and poster image URLs. */
+export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[] }> {
   let html = "";
-  try { html = await get(url, 12_000); } catch { return ""; }
+  try { html = await get(url, 12_000); } catch { return { text: "", images: [] }; }
   const main = html.match(/<(article|main)[\s\S]*?<\/\1>/i)?.[0] ?? html.match(/class="[^"]*(?:entry-content|post-content|article-content)[^"]*"[\s\S]*/i)?.[0] ?? "";
-  // Drop page navigation/menus and related-posts blocks ("You may also like" / "مواضيع ذات صلة").
   const cleanedMain = main
     .replace(/<aside[\s\S]*?<\/aside>/gi, " ")
     .replace(/<div[^>]+class="[^"]*(?:related|yarpp|jp-relatedposts|sharedaddy|post-navigation)[^"]*"[\s\S]*$/i, "");
   let text = cleanedMain ? htmlToText(cleanedMain) : "";
   text = text.replace(/(?:You may also like|Articles similaires|Related Posts|مواضيع ذات صلة|قد يعجبك)[\s\S]*$/i, "");
   const scope = cleanedMain || html;
-  const pdfs = [...new Set([...scope.matchAll(/href="([^"]+\.pdf[^"]*)"/gi)].map((m) => { try { return new URL(decodeEntities(m[1]), url).toString(); } catch { return ""; } }).filter(Boolean))].slice(0, 2);
+  const pdfs = extractPdfUrls(scope, url);
   for (const p of pdfs) text += "\n" + (await pdfText(p));
-  return text;
+  const images = cleanedMain ? extractPosterImages(cleanedMain, url) : [];
+  return { text, images };
 }
 
 export function judge(title: string, body: string, opts?: { nationalSource?: boolean }): Analysis {
-  const text = `${title}\n${body}`.replace(/\s+/g, " ");
+  const rawText = `${title}\n${body}`.replace(/\s+/g, " ");
+  const text = withReversedArabic(rawText);
   const chars = body.replace(/\s+/g, " ").trim().length;
 
   const m = text.match(MATH_DISCIPLINE);
@@ -81,7 +173,6 @@ export function judge(title: string, body: string, opts?: { nationalSource?: boo
     return { verdict: "other", evidence: [...others].slice(0, 4).join("، "), chars };
   }
 
-  // Official nationwide MESRS / DGRSDT announcements apply to all specialties including mathematics.
   if (opts?.nationalSource && NATIONAL_GENERAL_RX.test(text)) {
     return { verdict: "national", evidence: "إعلان وطني رسمي (يشمل كل التخصصات)", chars };
   }
@@ -89,7 +180,7 @@ export function judge(title: string, body: string, opts?: { nationalSource?: boo
   return { verdict: "unknown", evidence: "", chars };
 }
 
-/** Optional AI second opinion for ambiguous cases. Never invents: answers only MATH/NATIONAL/OTHER/UNCLEAR. */
+/** Optional AI second opinion for ambiguous text cases. Never invents: answers only MATH/NATIONAL/OTHER/UNCLEAR. */
 export async function aiMathCheck(title: string, body: string): Promise<MathVerdict | null> {
   try {
     const { resolveProvider, askLLM } = await import("@/lib/ai/llm");
@@ -116,11 +207,15 @@ export async function analyzeAnnouncement(
   opts?: { inlineBody?: string; nationalSource?: boolean; mathFaculty?: boolean },
 ): Promise<Analysis> {
   if (opts?.mathFaculty) return { verdict: "math", evidence: "كلية الرياضيات", chars: title.length };
-  const body = opts?.inlineBody ?? (await fetchAnnouncementText(url));
-  let a = judge(title, body, { nationalSource: opts?.nationalSource });
-  if (a.verdict === "unknown" && body.length > 150) {
-    const ai = await aiMathCheck(title, body);
+  const fetched = opts?.inlineBody !== undefined ? { text: opts.inlineBody, images: [] } : await fetchAnnouncementContent(url);
+  let a = judge(title, fetched.text, { nationalSource: opts?.nationalSource });
+  if (a.verdict === "unknown" && fetched.text.length > 150) {
+    const ai = await aiMathCheck(title, fetched.text);
     if (ai) a = { ...a, verdict: ai, evidence: a.evidence || "تحقق بالذكاء الاصطناعي" };
+  }
+  if (a.verdict === "unknown" && fetched.images.length) {
+    const vis = await visionCheckImages(fetched.images, title);
+    if (vis) a = { ...a, verdict: vis, evidence: "تحقق من صورة الإعلان" };
   }
   return a;
 }
