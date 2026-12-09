@@ -5,7 +5,7 @@ import { classifyDz } from "./classify";
 import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 import { dzGetText, dzGetJson } from "./http";
 
-const ANALYZER_VERSION = 3;
+const ANALYZER_VERSION = 4;
 
 export type DzNews = {
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
@@ -167,7 +167,7 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
           const hidden = !(a.verdict === "math" || (official && a.verdict === "national"));
           const deadline = parseDate(`${r.title} ${r.excerpt}`);
           const res = await col.updateOne({ sourceUrl: r.link }, {
-            $set: { ...base, mathSpecific: a.verdict === "math", verdict: a.verdict, evidence: clip(a.evidence, 160), analyzedAt: today, analyzerVersion: ANALYZER_VERSION, hidden, deadline: deadline > published ? deadline : "" },
+            $set: { ...base, mathSpecific: a.verdict === "math", verdict: a.verdict, evidence: clip(a.evidence, 160), analyzedAt: today, analyzerVersion: a.ocrFailed ? 0 : ANALYZER_VERSION, hidden, deadline: deadline > published ? deadline : "" },
             $setOnInsert: { publishedAt: published, firstSeenAt: today },
           }, { upsert: true });
           if (res.upsertedCount && !hidden) added++;

@@ -11,7 +11,7 @@ import { ocrPdfSmart, ocrImageSmart } from "./ocr";
 import { dzGetText, dzGetBuffer } from "./http";
 
 export type MathVerdict = "math" | "national" | "other" | "unknown";
-export type Analysis = { verdict: MathVerdict; evidence: string; chars: number };
+export type Analysis = { verdict: MathVerdict; evidence: string; chars: number; ocrFailed?: boolean };
 
 // Full family of Algerian mathematics PhD disciplines & specialties (AR + FR + EN).
 // Deliberately excludes "الرياضية" (sports).
@@ -86,13 +86,13 @@ function extractPosterImages(html: string, baseUrl: string): string[] {
   return [...urls].slice(0, 2);
 }
 
-async function pdfText(url: string): Promise<string> {
+async function pdfText(url: string): Promise<{ text: string; ocrFailed: boolean }> {
   try {
     const res = await dzGetBuffer(url, 15_000, "application/pdf,*/*", 7_000_000);
     const buf = new Uint8Array(res.body);
-    if (buf.length > 7_000_000 || buf.length < 200) return "";
+    if (buf.length > 7_000_000 || buf.length < 200) return { text: "", ocrFailed: false };
     // Verify PDF magic header (%PDF-)
-    if (buf[0] !== 0x25 || buf[1] !== 0x50 || buf[2] !== 0x44 || buf[3] !== 0x46) return "";
+    if (buf[0] !== 0x25 || buf[1] !== 0x50 || buf[2] !== 0x44 || buf[3] !== 0x46) return { text: "", ocrFailed: false };
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const doc = await pdfjs.getDocument({ data: buf, useSystemFonts: true, disableFontFace: true }).promise;
     let out = "";
@@ -105,10 +105,11 @@ async function pdfText(url: string): Promise<string> {
     const realWords = (out.match(/[\u0600-\u06FFa-zA-Z]{4,}/g) ?? []).length;
     if (realWords < 15) {
       const ocr = await ocrPdfSmart(buf);
-      if (ocr) out += "\n" + ocr;
+      if (ocr) return { text: out + "\n" + ocr, ocrFailed: false };
+      return { text: out, ocrFailed: true };
     }
-    return out;
-  } catch { return ""; }
+    return { text: out, ocrFailed: false };
+  } catch { return { text: "", ocrFailed: true }; }
 }
 
 /** Optional Vision OCR for image-only announcements (e.g., JPEG table posted without text/PDF). */
@@ -139,13 +140,14 @@ async function visionCheckImages(imageUrls: string[], title: string): Promise<Ma
 }
 
 /** Fetch article body + attached PDFs (or direct PDF if url ends in .pdf) + poster image OCR. */
-export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[] }> {
+export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[]; ocrFailed: boolean }> {
   // Direct PDF announcement link (very common on Algerian university homepages)
   if (/\.pdf(?:\?|$)/i.test(url)) {
-    return { text: await pdfText(url), images: [] };
+    const p = await pdfText(url);
+    return { text: p.text, images: [], ocrFailed: p.ocrFailed };
   }
   let html = "";
-  try { html = await dzGetText(url, 12_000); } catch { return { text: "", images: [] }; }
+  try { html = await dzGetText(url, 12_000); } catch { return { text: "", images: [], ocrFailed: true }; }
   const main =
     html.match(/<(article|main)[\s\S]*?<\/\1>/i)?.[0] ??
     html.match(/class="[^"]*(?:entry-content|post-content|article-content|item-page|com-content-article)[^"]*"[\s\S]*/i)?.[0] ??
@@ -156,7 +158,12 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
   let text = cleanedMain ? htmlToText(cleanedMain) : "";
   text = text.replace(/(?:You may also like|Articles similaires|Related Posts|مواضيع ذات صلة|قد يعجبك)[\s\S]*$/i, "");
   const pdfs = extractPdfUrls(cleanedMain, html, url);
-  for (const p of pdfs) text += "\n" + (await pdfText(p));
+  let ocrFailed = false;
+  for (const p of pdfs) {
+    const res = await pdfText(p);
+    text += "\n" + res.text;
+    if (res.ocrFailed) ocrFailed = true;
+  }
   const images = extractPosterImages(cleanedMain || html, url);
   // Image-only announcement (e.g. JPEG poster table): OCR via Tesseract / OCR.space.
   if (text.replace(/\s+/g, "").length < 180 && images.length) {
@@ -165,10 +172,10 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
       if (ocr) text += "\n" + ocr;
     }
   }
-  return { text, images };
+  return { text, images, ocrFailed };
 }
 
-export function judge(title: string, body: string, opts?: { nationalSource?: boolean }): Analysis {
+export function judge(title: string, body: string, opts?: { nationalSource?: boolean; ocrFailed?: boolean }): Analysis {
   const rawText = `${title}\n${body}`.replace(/\s+/g, " ");
   const text = withReversedArabic(rawText);
   const chars = body.replace(/\s+/g, " ").trim().length;
@@ -186,6 +193,11 @@ export function judge(title: string, body: string, opts?: { nationalSource?: boo
     if (!PHYSICS_ENG_CTX.test(ctx)) {
       return { verdict: "math", evidence: ctx.trim(), chars };
     }
+  }
+
+  // If a scanned PDF failed to OCR, don't reject prematurely based on title alone — retry next run.
+  if (opts?.ocrFailed) {
+    return { verdict: "unknown", evidence: "", chars, ocrFailed: true };
   }
 
   const others = new Set((text.match(OTHER_FIELDS) ?? []).map((x) => x.toLowerCase()));
@@ -227,8 +239,8 @@ export async function analyzeAnnouncement(
   opts?: { inlineBody?: string; nationalSource?: boolean; mathFaculty?: boolean },
 ): Promise<Analysis> {
   if (opts?.mathFaculty) return { verdict: "math", evidence: "كلية الرياضيات", chars: title.length };
-  const fetched = opts?.inlineBody !== undefined ? { text: opts.inlineBody, images: [] } : await fetchAnnouncementContent(url);
-  let a = judge(title, fetched.text, { nationalSource: opts?.nationalSource });
+  const fetched = opts?.inlineBody !== undefined ? { text: opts.inlineBody, images: [], ocrFailed: false } : await fetchAnnouncementContent(url);
+  let a = judge(title, fetched.text, { nationalSource: opts?.nationalSource, ocrFailed: fetched.ocrFailed });
   if (a.verdict === "unknown" && fetched.text.length > 150) {
     const ai = await aiMathCheck(title, fetched.text);
     if (ai) a = { ...a, verdict: ai, evidence: a.evidence || "تحقق بالذكاء الاصطناعي" };

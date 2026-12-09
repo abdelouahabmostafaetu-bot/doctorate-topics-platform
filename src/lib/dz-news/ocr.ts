@@ -78,29 +78,59 @@ export async function tesseractImage(buf: Uint8Array, ext = "jpg"): Promise<stri
 
 const OCR_SPACE_KEY = () => process.env.OCR_SPACE_API_KEY || "K8935627866113088957";
 
-/** Tier 2: OCR.space Free API (uses OCR_SPACE_API_KEY env var or default free key). */
+let ocrInFlight = 0;
+const ocrQueue: Array<() => void> = [];
+async function withOcrSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (ocrInFlight >= 2) {
+    await new Promise<void>((resolve) => ocrQueue.push(resolve));
+  }
+  ocrInFlight++;
+  try {
+    return await fn();
+  } finally {
+    ocrInFlight--;
+    const next = ocrQueue.shift();
+    if (next) setTimeout(next, 350);
+  }
+}
+
+/** Tier 2: OCR.space Free API (concurrency-limited to max 2 with 1 retry). */
 export async function ocrSpace(buf: Uint8Array, filename: string, mime: string, language: "ara" | "fre" = "ara"): Promise<string> {
   const apiKey = OCR_SPACE_KEY();
   if (!apiKey || buf.length > 1_000_000 || buf.length < 500) return "";
-  try {
-    const form = new FormData();
-    form.append("apikey", apiKey);
-    form.append("language", language);
-    form.append("OCREngine", "2");
-    form.append("isTable", "true");
-    form.append("scale", "true");
-    form.append("file", new Blob([Buffer.from(buf)], { type: mime }), filename);
-    const res = await fetch("https://api.ocr.space/parse/image", {
-      method: "POST",
-      body: form,
-      signal: AbortSignal.timeout(25_000),
-    });
-    if (!res.ok) return "";
-    const json = (await res.json()) as { ParsedResults?: Array<{ ParsedText?: string }> };
-    return (json.ParsedResults ?? []).map((r) => r.ParsedText ?? "").join("\n").trim();
-  } catch {
+  return withOcrSlot(async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const form = new FormData();
+        form.append("apikey", apiKey);
+        form.append("language", language);
+        form.append("OCREngine", "2");
+        form.append("isTable", "true");
+        form.append("scale", "true");
+        form.append("file", new Blob([Buffer.from(buf)], { type: mime }), filename);
+        const res = await fetch("https://api.ocr.space/parse/image", {
+          method: "POST",
+          body: form,
+          signal: AbortSignal.timeout(25_000),
+        });
+        if (!res.ok) {
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
+          continue;
+        }
+        const json = (await res.json()) as { IsErroredOnProcessing?: boolean; ParsedResults?: Array<{ ParsedText?: string }> };
+        const txt = (json.ParsedResults ?? []).map((r) => r.ParsedText ?? "").join("\n").trim();
+        if (txt) return txt;
+        if (json.IsErroredOnProcessing && attempt === 0) {
+          await new Promise((r) => setTimeout(r, 800));
+          continue;
+        }
+        return "";
+      } catch {
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
+      }
+    }
     return "";
-  }
+  });
 }
 
 /** Full 3-tier OCR for a scanned PDF buffer. */
