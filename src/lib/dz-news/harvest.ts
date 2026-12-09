@@ -7,7 +7,7 @@ import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 export type DzNews = {
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
   publishedAt: string; deadline: string; mathSpecific: boolean; registration: boolean;
-  hidden: boolean; firstSeenAt: Date; lastSeenAt: Date;
+  hidden: boolean; closed?: boolean; manualHidden?: boolean; firstSeenAt: Date; lastSeenAt: Date;
   verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date;
 };
 type Raw = { title: string; link: string; date: string; excerpt: string; body?: string };
@@ -112,9 +112,10 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
         if (!v.ok) continue;
         const published = r.date || today.toISOString().slice(0, 10);
         if (published < MIN_DATE) continue;
-        const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1 } });
+        const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1, manualHidden: 1 } });
         const official = s.official !== false;
         const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, wilaya: s.wilaya, registration: v.registration, official };
+        if (existing?.manualHidden) continue;
         if (existing?.analyzedAt) { await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today, wilaya: s.wilaya } }); kept++; continue; }
         if (analyses >= maxAnalyses || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
         analyses++;
@@ -142,6 +143,6 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
 export async function latestDzNews(limit = 10) {
   try {
     const col = await newsCol();
-    return await col.find({ hidden: false }).sort({ publishedAt: -1, firstSeenAt: -1 }).limit(limit).toArray();
+    return await col.find({ hidden: false, closed: { $ne: true } }).sort({ publishedAt: -1, firstSeenAt: -1 }).limit(limit).toArray();
   } catch { return []; }
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { auth } from "@/auth";
 import { newsCol } from "@/lib/dz-news/harvest";
 import { DZ_SOURCES, SOURCE_WILAYA } from "@/lib/dz-news/sources";
 import { DZ_WILAYAS, WILAYA_MAP } from "@/lib/dz-news/wilayas";
+import { DzNewsAdminActions } from "@/components/dz-news-admin-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -18,6 +20,10 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
   const q = (p.q || "").trim();
   const w = (p.w || "").trim();
 
+  const session = await auth().catch(() => null);
+  const role = session?.user?.role;
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+
   async function fetchItems() {
     const col = await newsCol();
     const filter: Record<string, unknown> = { hidden: false };
@@ -33,8 +39,6 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
 
   let items: Awaited<ReturnType<typeof fetchItems>> = [];
   try { items = await fetchItems(); } catch {}
-
-  const sortedSources = [...DZ_SOURCES].sort((a, b) => a.wilaya.localeCompare(b.wilaya) || a.name.localeCompare(b.name, "ar"));
 
   return (
     <div dir="rtl" lang="ar" className="mx-auto max-w-3xl px-4 py-8">
@@ -76,28 +80,47 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
               const wCode = n.wilaya || SOURCE_WILAYA[n.sourceId] || "00";
               const wLabel = WILAYA_MAP[wCode] || "";
               return (
-                <a key={n.sourceUrl} href={n.sourceUrl} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 py-3">
-                  <span className="w-8 shrink-0 pt-0.5 text-center text-xs font-bold text-primary">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium leading-relaxed transition group-hover:text-primary">{n.title}</span>
-                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                      {wLabel ? `${wLabel} · ` : ""}{n.university} · {n.publishedAt}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
-                      {n.registration && <span className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />تسجيل / مسابقة</span>}
-                      {n.verdict === "math" ? <span className="text-emerald-600 dark:text-emerald-400" title={n.evidence}>✓ رياضيات</span>
-                        : n.verdict === "national" ? <span>إعلان وطني عام</span>
-                        : null}
-                      {n.official === false && <span className="text-amber-600 dark:text-amber-400">مصدر غير رسمي</span>}
+                <div key={n.sourceUrl} className="py-3">
+                  <a href={n.sourceUrl} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3">
+                    <span className="w-8 shrink-0 pt-0.5 text-center text-xs font-bold text-primary">{String(index + 1).padStart(2, "0")}</span>
+                    <div className="min-w-0 flex-1">
+                      <span className={`block text-sm font-medium leading-relaxed transition group-hover:text-primary ${n.closed ? "text-muted-foreground" : ""}`}>
+                        {n.title}
+                      </span>
+                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                        {wLabel ? `${wLabel} · ` : ""}{n.university} · {n.publishedAt}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
+                        {n.closed ? (
+                          <span className="inline-flex items-center gap-1 font-medium text-destructive">
+                            <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                            انتهى وقت التسجيل
+                          </span>
+                        ) : n.registration ? (
+                          <span className="inline-flex items-center gap-1">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            تسجيل / مسابقة
+                          </span>
+                        ) : null}
+                        {n.verdict === "math" ? <span className="text-emerald-600 dark:text-emerald-400" title={n.evidence}>✓ رياضيات</span>
+                          : n.verdict === "national" ? <span>إعلان وطني عام</span>
+                          : null}
+                        {n.official === false && <span className="text-amber-600 dark:text-amber-400">مصدر غير رسمي</span>}
+                      </div>
                     </div>
-                  </div>
-                  {n.deadline && (
-                    <div className="shrink-0 pt-0.5 text-end text-[11px]">
-                      <p className="text-muted-foreground">آخر أجل</p>
-                      <p className="font-semibold text-amber-600 dark:text-amber-400">{n.deadline}</p>
+                    {n.deadline && (
+                      <div className="shrink-0 pt-0.5 text-end text-[11px]">
+                        <p className="text-muted-foreground">آخر أجل</p>
+                        <p className={`font-semibold ${n.closed ? "text-muted-foreground line-through" : "text-amber-600 dark:text-amber-400"}`}>{n.deadline}</p>
+                      </div>
+                    )}
+                  </a>
+                  {isAdmin && (
+                    <div className="ms-11">
+                      <DzNewsAdminActions sourceUrl={n.sourceUrl} closed={!!n.closed} />
                     </div>
                   )}
-                </a>
+                </div>
               );
             })}
           </div>
@@ -107,19 +130,6 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
           <p className="text-sm text-muted-foreground">لا توجد إعلانات مطابقة حاليًا.</p>
         </div>
       )}
-
-      <section className="mt-10 border-t border-border pt-5">
-        <h2 className="text-xs font-bold text-foreground">المصادر ({DZ_SOURCES.length})</h2>
-        <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {sortedSources.map((s) => (
-            <li key={s.id} className="text-[11px]">
-              <a href={s.base} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground hover:text-primary">
-                {WILAYA_MAP[s.wilaya] ? `${WILAYA_MAP[s.wilaya]} — ` : ""}{s.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }
