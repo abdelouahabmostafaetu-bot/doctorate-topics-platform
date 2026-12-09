@@ -74,10 +74,15 @@ async function fetchRaw(s: DzSource): Promise<Raw[]> {
   for (const page of s.pages ?? [s.base]) {
     try {
       const html = await get(page, 15_000);
-      for (const m of html.matchAll(/<a[^>]+href="([^"#]+)"[^>]*>([\s\S]{8,1200}?)<\/a>/gi)) {
-        const title = htmlToText(m[2]);
+      for (const m of html.matchAll(/<a\b[^>]+href="([^"#]+)"[^>]*>([\s\S]{1,4000}?)<\/a>/gi)) {
+        let link = "";
+        try { link = new URL(decodeEntities(m[1]), page).toString(); } catch { continue; }
+        let title = htmlToText(m[2]).replace(/\s+/g, " ").trim();
+        if (title.length < 12 && /(doctorat|concours|دكتوراه)/i.test(link)) {
+          title = decodeURIComponent(link.split("/").filter(Boolean).pop() || "").replace(/[-_]+/g, " ").trim();
+        }
         if (title.length < 12) continue;
-        try { out.push({ title: clip(title, 220), link: new URL(decodeEntities(m[1]), page).toString(), date: "", excerpt: "" }); } catch {}
+        out.push({ title: clip(title, 220), link, date: "", excerpt: "" });
       }
     } catch {}
   }
