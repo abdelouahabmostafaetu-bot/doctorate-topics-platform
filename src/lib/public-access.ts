@@ -7,6 +7,7 @@ export function isPublicReadRequest(pathname: string, method: string): boolean {
     pathname === "/privacy" ||
     pathname === "/privacy-policy" ||
     pathname === "/search" ||
+    pathname === "/dz-news" ||
     /^\/topics\/[^/]+\/?$/.test(pathname)
   );
 }

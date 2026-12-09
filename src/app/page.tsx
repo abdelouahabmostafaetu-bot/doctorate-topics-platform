@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { DzNewsTicker } from "@/components/dz-news-ticker";
 
 export const revalidate = 3600; // ISR — تتجدد الصفحة كل ساعة (قرار AD-03)
 
@@ -53,6 +54,8 @@ export default async function HomePage() {
   };
 
   return (
+    <>
+    <DzNewsTicker />
     <div className="mx-auto max-w-5xl px-4 py-10">
       {/* بيانات منظمة لمحركات البحث */}
       <script
@@ -334,6 +337,6 @@ export default async function HomePage() {
         )}
       </section>
     </div>
+    </>
   );
 }
-

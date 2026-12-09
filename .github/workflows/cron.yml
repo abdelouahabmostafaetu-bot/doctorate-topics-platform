@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: "0 3 * * *"
     - cron: "30 4 * * *"
+    - cron: "15 */6 * * *"
   workflow_dispatch:
     inputs:
       target:
@@ -15,6 +16,7 @@ on:
           - both
           - health
           - opportunities
+          - dz-news
 
 permissions:
   contents: none
@@ -51,3 +53,19 @@ jobs:
             --retry 3 --retry-delay 5 --max-time 120 \
             --header "Authorization: Bearer $CRON_SECRET" \
             "https://docmathdz.dev/api/cron/opportunities"
+
+  dz-news:
+    name: Collect Algerian Math PhD News (every 6h)
+    if: github.event.schedule == '15 */6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.target == 'dz-news')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Call /api/cron/dz-news
+        run: |
+          test -n "$CRON_SECRET" || { echo "CRON_SECRET is not configured"; exit 1; }
+          curl --fail-with-body --silent --show-error --location \
+            --retry 3 --retry-delay 5 --max-time 120 \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "https://docmathdz.dev/api/cron/dz-news"
