@@ -94,7 +94,8 @@ async function pdfText(url: string): Promise<{ text: string; ocrFailed: boolean 
     // Verify PDF magic header (%PDF-)
     if (buf[0] !== 0x25 || buf[1] !== 0x50 || buf[2] !== 0x44 || buf[3] !== 0x46) return { text: "", ocrFailed: false };
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const doc = await pdfjs.getDocument({ data: buf, useSystemFonts: true, disableFontFace: true }).promise;
+    // Pass a copy to pdfjs because getDocument transfers/detaches the ArrayBuffer (zeroing buf.length to 0).
+    const doc = await pdfjs.getDocument({ data: buf.slice(), useSystemFonts: true, disableFontFace: true }).promise;
     let out = "";
     for (let i = 1; i <= Math.min(doc.numPages, 15); i++) {
       const page = await doc.getPage(i);

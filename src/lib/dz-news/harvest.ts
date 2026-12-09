@@ -5,7 +5,7 @@ import { classifyDz } from "./classify";
 import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 import { dzGetText, dzGetJson } from "./http";
 
-const ANALYZER_VERSION = 4;
+const ANALYZER_VERSION = 5;
 
 export type DzNews = {
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
