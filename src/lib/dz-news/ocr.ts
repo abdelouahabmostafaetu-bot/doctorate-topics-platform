@@ -75,9 +75,11 @@ export async function tesseractImage(buf: Uint8Array, ext = "jpg"): Promise<stri
   }
 }
 
-/** Tier 2: OCR.space Free API (uses OCR_SPACE_API_KEY env var). */
+const OCR_SPACE_KEY = () => process.env.OCR_SPACE_API_KEY || "K8935627866113088957";
+
+/** Tier 2: OCR.space Free API (uses OCR_SPACE_API_KEY env var or default free key). */
 export async function ocrSpace(buf: Uint8Array, filename: string, mime: string, language: "ara" | "fre" = "ara"): Promise<string> {
-  const apiKey = process.env.OCR_SPACE_API_KEY;
+  const apiKey = OCR_SPACE_KEY();
   if (!apiKey || buf.length > 1_000_000 || buf.length < 500) return "";
   try {
     const form = new FormData();
@@ -107,7 +109,7 @@ export async function ocrPdfSmart(buf: Uint8Array): Promise<string> {
   if (t.length >= 40) return t;
 
   // Tier 2: OCR.space Free API (<= 1MB, <= 3 pages)
-  if (process.env.OCR_SPACE_API_KEY && buf.length <= 1_000_000) {
+  if (OCR_SPACE_KEY() && buf.length <= 1_000_000) {
     let s = await ocrSpace(buf, "doc.pdf", "application/pdf", "ara");
     if (s.length < 40) s = (s + "\n" + (await ocrSpace(buf, "doc.pdf", "application/pdf", "fre"))).trim();
     if (s.length >= 30) return s;
@@ -146,7 +148,7 @@ export async function ocrImageSmart(url: string): Promise<string> {
     if (t.length >= 30) return t;
 
     // Tier 2: OCR.space Free API
-    if (process.env.OCR_SPACE_API_KEY && buf.length <= 1_000_000) {
+    if (OCR_SPACE_KEY() && buf.length <= 1_000_000) {
       let s = await ocrSpace(buf, `poster.${ext}`, ct, "ara");
       if (s.length < 30) s = (s + "\n" + (await ocrSpace(buf, `poster.${ext}`, ct, "fre"))).trim();
       if (s.length >= 25) return s;
