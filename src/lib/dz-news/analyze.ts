@@ -6,8 +6,9 @@
  * 4) Falls back to OCR (ocrPdf / askVision via /admin/ai) for scanned PDFs or image-only posts.
  * 5) Checks the full family of Algerian mathematics PhD domains & specialties (not just one keyword).
  */
-import { get, htmlToText, decodeEntities } from "@/lib/opportunities/parse";
+import { htmlToText, decodeEntities } from "@/lib/opportunities/parse";
 import { ocrPdfSmart, ocrImageSmart } from "./ocr";
+import { dzGetText, dzGetBuffer } from "./http";
 
 export type MathVerdict = "math" | "national" | "other" | "unknown";
 export type Analysis = { verdict: MathVerdict; evidence: string; chars: number };
@@ -74,9 +75,8 @@ function extractPosterImages(html: string, baseUrl: string): string[] {
 
 async function pdfText(url: string): Promise<string> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ-news/1.0)" } });
-    if (!res.ok) return "";
-    const buf = new Uint8Array(await res.arrayBuffer());
+    const res = await dzGetBuffer(url, 15_000, "application/pdf,*/*", 7_000_000);
+    const buf = new Uint8Array(res.body);
     if (buf.length > 7_000_000 || buf.length < 200) return "";
     // Verify PDF magic header (%PDF-)
     if (buf[0] !== 0x25 || buf[1] !== 0x50 || buf[2] !== 0x44 || buf[3] !== 0x46) return "";
@@ -107,12 +107,10 @@ async function visionCheckImages(imageUrls: string[], title: string): Promise<Ma
     const dataUrls: string[] = [];
     for (const u of imageUrls) {
       try {
-        const r = await fetch(u, { signal: AbortSignal.timeout(10_000) });
-        if (!r.ok) continue;
-        const ct = r.headers.get("content-type") || "image/jpeg";
-        const b = Buffer.from(await r.arrayBuffer());
-        if (b.length > 3_000_000 || b.length < 5_000) continue;
-        dataUrls.push(`data:${ct.split(";")[0]};base64,${b.toString("base64")}`);
+        const r = await dzGetBuffer(u, 10_000, "image/*,*/*", 3_000_000);
+        const ct = r.contentType || "image/jpeg";
+        if (r.body.length > 3_000_000 || r.body.length < 5_000) continue;
+        dataUrls.push(`data:${ct.split(";")[0]};base64,${r.body.toString("base64")}`);
       } catch {}
     }
     if (!dataUrls.length) return null;
@@ -130,8 +128,11 @@ async function visionCheckImages(imageUrls: string[], title: string): Promise<Ma
 /** Fetch article body + up to 4 attached PDFs (including iframes & Google Drive) and poster image OCR. */
 export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[] }> {
   let html = "";
-  try { html = await get(url, 12_000); } catch { return { text: "", images: [] }; }
-  const main = html.match(/<(article|main)[\s\S]*?<\/\1>/i)?.[0] ?? html.match(/class="[^"]*(?:entry-content|post-content|article-content)[^"]*"[\s\S]*/i)?.[0] ?? "";
+  try { html = await dzGetText(url, 12_000); } catch { return { text: "", images: [] }; }
+  const main =
+    html.match(/<(article|main)[\s\S]*?<\/\1>/i)?.[0] ??
+    html.match(/class="[^"]*(?:entry-content|post-content|article-content|item-page|com-content-article)[^"]*"[\s\S]*/i)?.[0] ??
+    "";
   const cleanedMain = main
     .replace(/<aside[\s\S]*?<\/aside>/gi, " ")
     .replace(/<div[^>]+class="[^"]*(?:related|yarpp|jp-relatedposts|sharedaddy|post-navigation)[^"]*"[\s\S]*$/i, "");
@@ -139,7 +140,7 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
   text = text.replace(/(?:You may also like|Articles similaires|Related Posts|مواضيع ذات صلة|قد يعجبك)[\s\S]*$/i, "");
   const pdfs = extractPdfUrls(html, url);
   for (const p of pdfs) text += "\n" + (await pdfText(p));
-  const images = cleanedMain ? extractPosterImages(cleanedMain, url) : [];
+  const images = extractPosterImages(cleanedMain || html, url);
   // Image-only announcement (e.g. JPEG poster table): OCR via Tesseract / OCR.space.
   if (text.replace(/\s+/g, "").length < 180 && images.length) {
     for (const img of images) {

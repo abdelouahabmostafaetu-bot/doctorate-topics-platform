@@ -1,14 +1,17 @@
 import { MongoClient } from "mongodb";
-import { get, getJson, rssItems, htmlToText, decodeEntities, clip, parseDate } from "@/lib/opportunities/parse";
+import { rssItems, htmlToText, decodeEntities, clip, parseDate } from "@/lib/opportunities/parse";
 import { DZ_SOURCES, type DzSource } from "./sources";
 import { classifyDz } from "./classify";
 import { analyzeAnnouncement, type MathVerdict } from "./analyze";
+import { dzGetText, dzGetJson } from "./http";
+
+const ANALYZER_VERSION = 2;
 
 export type DzNews = {
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
   publishedAt: string; deadline: string; mathSpecific: boolean; registration: boolean;
   hidden: boolean; closed?: boolean; manualHidden?: boolean; firstSeenAt: Date; lastSeenAt: Date;
-  verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date;
+  verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date; analyzerVersion?: number;
 };
 type Raw = { title: string; link: string; date: string; excerpt: string; body?: string };
 
@@ -23,7 +26,7 @@ export async function newsCol() {
 }
 
 async function fetchTelegram(s: DzSource): Promise<Raw[]> {
-  const html = await get(s.base, 15_000);
+  const html = await dzGetText(s.base, 15_000);
   const out: Raw[] = [];
   for (const blk of html.split("tgme_widget_message_wrap").slice(1)) {
     const link = blk.match(/tgme_widget_message_date" href="([^"]+)"/)?.[1];
@@ -40,10 +43,25 @@ async function fetchTelegram(s: DzSource): Promise<Raw[]> {
 const MIN_DATE = "2026-01-01";
 type WpPost = { link: string; date: string; title: { rendered: string }; excerpt?: { rendered: string } };
 
+function extractHtmlLinks(html: string, page: string): Raw[] {
+  const out: Raw[] = [];
+  for (const m of html.matchAll(/<a\b[^>]+href="([^"#]+)"[^>]*>([\s\S]{1,4000}?)<\/a>/gi)) {
+    let link = "";
+    try { link = new URL(decodeEntities(m[1]), page).toString(); } catch { continue; }
+    let title = htmlToText(m[2]).replace(/\s+/g, " ").trim();
+    if (title.length < 12 && /(doctorat|concours|دكتوراه)/i.test(link)) {
+      title = decodeURIComponent(link.split("/").filter(Boolean).pop() || "").replace(/[-_]+/g, " ").trim();
+    }
+    if (title.length < 12) continue;
+    out.push({ title: clip(title, 220), link, date: "", excerpt: "" });
+  }
+  return out;
+}
+
 async function fetchRaw(s: DzSource): Promise<Raw[]> {
   if (s.type === "telegram") return fetchTelegram(s);
   if (s.type === "rss") {
-    const items = rssItems(await get(s.base, 15_000, "application/xml,text/xml,*/*"));
+    const items = rssItems(await dzGetText(s.base, 15_000, "application/xml,text/xml,*/*"));
     return items.map((i) => ({ title: i.title, link: i.link, date: i.pubDate ? new Date(i.pubDate).toISOString().slice(0, 10) : "", excerpt: htmlToText(i.description) }));
   }
   try {
@@ -55,9 +73,9 @@ async function fetchRaw(s: DzSource): Promise<Raw[]> {
       `${s.base}/wp-json/wp/v2/posts?per_page=25&${after}&search=${encodeURIComponent("دكتوراه")}&${fields}`,
     ];
     const seen = new Map<string, Raw>();
-    const first = await getJson<WpPost[]>(urls[0], 12_000);
+    const first = await dzGetJson<WpPost[]>(urls[0], 12_000);
     if (Array.isArray(first)) {
-      const rest = await Promise.all(urls.slice(1).map((u) => getJson<WpPost[]>(u, 12_000).catch(() => [] as WpPost[])));
+      const rest = await Promise.all(urls.slice(1).map((u) => dzGetJson<WpPost[]>(u, 12_000).catch(() => [] as WpPost[])));
       for (const list of [first, ...rest]) {
         if (!Array.isArray(list)) continue;
         for (const p of list) {
@@ -68,29 +86,38 @@ async function fetchRaw(s: DzSource): Promise<Raw[]> {
       if (seen.size) return [...seen.values()];
     }
   } catch {}
-  for (const path of ["/feed", "/feed/", "/rss"]) {
+  for (const path of ["/feed", "/feed/", "/rss", "/?format=feed&type=rss"]) {
     try {
-      const items = rssItems(await get(`${s.base}${path}`, 15_000, "application/xml,text/xml,*/*"));
+      const items = rssItems(await dzGetText(`${s.base}${path}`, 15_000, "application/xml,text/xml,*/*"));
       if (items.length) return items.map((i) => ({ title: i.title, link: i.link, date: i.pubDate ? new Date(i.pubDate).toISOString().slice(0, 10) : "", excerpt: htmlToText(i.description) }));
     } catch {}
   }
-  const out: Raw[] = [];
-  for (const page of s.pages ?? [s.base]) {
+  const seen = new Map<string, Raw>();
+  const pagesToVisit = [...(s.pages ?? [s.base])];
+  const visited = new Set<string>();
+  const baseHost = new URL(s.base).hostname;
+  for (let idx = 0; idx < pagesToVisit.length && idx < 4; idx++) {
+    const page = pagesToVisit[idx];
+    if (visited.has(page)) continue;
+    visited.add(page);
     try {
-      const html = await get(page, 15_000);
-      for (const m of html.matchAll(/<a\b[^>]+href="([^"#]+)"[^>]*>([\s\S]{1,4000}?)<\/a>/gi)) {
-        let link = "";
-        try { link = new URL(decodeEntities(m[1]), page).toString(); } catch { continue; }
-        let title = htmlToText(m[2]).replace(/\s+/g, " ").trim();
-        if (title.length < 12 && /(doctorat|concours|دكتوراه)/i.test(link)) {
-          title = decodeURIComponent(link.split("/").filter(Boolean).pop() || "").replace(/[-_]+/g, " ").trim();
+      const html = await dzGetText(page, 15_000);
+      const links = extractHtmlLinks(html, page);
+      for (const r of links) {
+        if (!seen.has(r.link)) seen.set(r.link, r);
+        // Auto-discover up to 2 internal actualités / doctorat index pages from the homepage
+        if (idx === 0 && pagesToVisit.length < 4 && /(actualit|news|doctorat|post-grad|إعلانات|أخبار)/i.test(r.link)) {
+          try {
+            const u = new URL(r.link);
+            if (u.hostname === baseHost && !/\.(pdf|jpg|png|zip)$/i.test(u.pathname) && !pagesToVisit.includes(r.link)) {
+              pagesToVisit.push(r.link);
+            }
+          } catch {}
         }
-        if (title.length < 12) continue;
-        out.push({ title: clip(title, 220), link, date: "", excerpt: "" });
       }
     } catch {}
   }
-  return out;
+  return [...seen.values()];
 }
 
 export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
@@ -100,43 +127,50 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
   let added = 0;
   let analyses = 0;
   const today = new Date();
-  await Promise.all(DZ_SOURCES.map(async (s) => {
-    try {
-      const raw = await Promise.race([
-        fetchRaw(s),
-        new Promise<Raw[]>((_, rej) => setTimeout(() => rej(new Error("timeout")), Math.max(5_000, deadlineMs - (Date.now() - started)))),
-      ]);
-      let kept = 0;
-      for (const r of raw) {
-        const v = classifyDz(r.title, r.excerpt, !!r.date);
-        if (!v.ok) continue;
-        const published = r.date || today.toISOString().slice(0, 10);
-        if (published < MIN_DATE) continue;
-        const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1, manualHidden: 1 } });
-        const official = s.official !== false;
-        const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, wilaya: s.wilaya, registration: v.registration, official };
-        if (existing?.manualHidden) continue;
-        if (existing?.analyzedAt) { await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today, wilaya: s.wilaya } }); kept++; continue; }
-        if (analyses >= maxAnalyses || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
-        analyses++;
-        const a = await analyzeAnnouncement(r.link, r.title, {
-          inlineBody: r.body,
-          nationalSource: !!s.national,
-          mathFaculty: !!s.mathFaculty,
-        });
-        // Strict: show ONLY confirmed mathematics announcements or official nationwide calendars/PROGRES notices.
-        const hidden = !(a.verdict === "math" || (official && a.verdict === "national"));
-        const deadline = parseDate(`${r.title} ${r.excerpt}`);
-        const res = await col.updateOne({ sourceUrl: r.link }, {
-          $set: { ...base, mathSpecific: a.verdict === "math", verdict: a.verdict, evidence: clip(a.evidence, 160), analyzedAt: today, hidden, deadline: deadline > published ? deadline : "" },
-          $setOnInsert: { publishedAt: published, firstSeenAt: today },
-        }, { upsert: true });
-        if (res.upsertedCount && !hidden) added++;
-        if (!hidden) kept++;
-      }
-      report[s.id] = `ok:${raw.length}/${kept}`;
-    } catch (e) { report[s.id] = `fail:${(e as Error).message.slice(0, 40)}`; }
-  }));
+  await Promise.race([
+    Promise.all(DZ_SOURCES.map(async (s) => {
+      try {
+        const raw = await Promise.race([
+          fetchRaw(s),
+          new Promise<Raw[]>((_, rej) => setTimeout(() => rej(new Error("timeout")), Math.max(5_000, deadlineMs - (Date.now() - started)))),
+        ]);
+        let kept = 0;
+        for (const r of raw) {
+          const v = classifyDz(r.title, r.excerpt, !!r.date);
+          if (!v.ok) continue;
+          const published = r.date || today.toISOString().slice(0, 10);
+          if (published < MIN_DATE) continue;
+          const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1, manualHidden: 1, analyzerVersion: 1 } });
+          const official = s.official !== false;
+          const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, wilaya: s.wilaya, registration: v.registration, official };
+          if (existing?.manualHidden) continue;
+          if (existing?.analyzedAt && (existing.analyzerVersion ?? 1) >= ANALYZER_VERSION) {
+            await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today, wilaya: s.wilaya } });
+            kept++;
+            continue;
+          }
+          if (analyses >= maxAnalyses || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
+          analyses++;
+          const a = await analyzeAnnouncement(r.link, r.title, {
+            inlineBody: r.body,
+            nationalSource: !!s.national,
+            mathFaculty: !!s.mathFaculty,
+          });
+          // Strict: show ONLY confirmed mathematics announcements or official nationwide calendars/PROGRES notices.
+          const hidden = !(a.verdict === "math" || (official && a.verdict === "national"));
+          const deadline = parseDate(`${r.title} ${r.excerpt}`);
+          const res = await col.updateOne({ sourceUrl: r.link }, {
+            $set: { ...base, mathSpecific: a.verdict === "math", verdict: a.verdict, evidence: clip(a.evidence, 160), analyzedAt: today, analyzerVersion: ANALYZER_VERSION, hidden, deadline: deadline > published ? deadline : "" },
+            $setOnInsert: { publishedAt: published, firstSeenAt: today },
+          }, { upsert: true });
+          if (res.upsertedCount && !hidden) added++;
+          if (!hidden) kept++;
+        }
+        report[s.id] = `ok:${raw.length}/${kept}`;
+      } catch (e) { report[s.id] = `fail:${(e as Error).message.slice(0, 40)}`; }
+    })),
+    new Promise<void>((r) => setTimeout(r, deadlineMs)),
+  ]);
   return { added, report, ms: Date.now() - started };
 }
 

@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { mkdtemp, writeFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { dzGetBuffer } from "./http";
 
 const execFileAsync = promisify(execFile);
 
@@ -132,14 +133,10 @@ export async function ocrPdfSmart(buf: Uint8Array): Promise<string> {
 /** Full 3-tier OCR for an announcement poster image URL (JPEG/PNG/WebP). */
 export async function ocrImageSmart(url: string): Promise<string> {
   try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(12_000),
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ-news/1.0)" },
-    });
-    if (!res.ok) return "";
-    const ct = (res.headers.get("content-type") || "image/jpeg").split(";")[0];
+    const res = await dzGetBuffer(url, 12_000, "image/*,*/*", 4_000_000);
+    const ct = (res.contentType || "image/jpeg").split(";")[0];
     if (!ct.startsWith("image/")) return "";
-    const buf = new Uint8Array(await res.arrayBuffer());
+    const buf = new Uint8Array(res.body);
     if (buf.length < 5_000 || buf.length > 4_000_000) return "";
     const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : "jpg";
 
