@@ -16,7 +16,7 @@ export type Analysis = { verdict: MathVerdict; evidence: string; chars: number }
 // Deliberately excludes "الرياضية" (sports).
 const MATH_DISCIPLINE = new RegExp(
   "(" +
-    "(?<![\\u0600-\\u06FF])(?:ال)?رياضيات(?![\\u0600-\\u06FF])|" +
+    "(?<![\\u0600-\\u06FF])(?:[وبل])?(?:ال)?رياضيات(?![\\u0600-\\u06FF])|" +
     "(?<![\\u0600-\\u06FF])(?:ال)?احتمالات|" +
     "(?<![\\u0600-\\u06FF])(?:ال)?جبر(?![\\u0600-\\u06FF])|" +
     "الإحصاء والاحتمالات|إحصاء رياضي|هندسة تفاضلية|طوبولوجيا|الطوبولوجيا|" +
@@ -88,8 +88,9 @@ async function pdfText(url: string): Promise<string> {
       const content = await page.getTextContent();
       out += content.items.map((it) => ("str" in it ? it.str : "")).join(" ") + "\n";
     }
-    // Scanned image PDF (no selectable text): run 3-tier OCR (Tesseract → OCR.space → /admin/ai).
-    if (out.replace(/\s+/g, "").length < 80) {
+    // Scanned image PDF or corrupt/garbage embedded OCR layer: run 3-tier OCR (Tesseract → OCR.space → /admin/ai).
+    const realWords = (out.match(/[\u0600-\u06FFa-zA-Z]{4,}/g) ?? []).length;
+    if (realWords < 15) {
       const ocr = await ocrPdfSmart(buf);
       if (ocr) out += "\n" + ocr;
     }
