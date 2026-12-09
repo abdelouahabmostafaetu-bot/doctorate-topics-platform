@@ -8,14 +8,29 @@ import { sortNewsByExpiry } from "./extract-details";
 
 const ANALYZER_VERSION = 6;
 
+export type DzMathProgram = {
+  faculty?: string;
+  department?: string;
+  field: string;
+  branch: string;
+  specialty: string;
+  seats: number;
+  chair?: string;
+  exams?: Array<{ label: string; subject: string; coef: number; duration: string; time?: string }>;
+};
+
 export type DzNews = {
   _id?: ObjectId;
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
   publishedAt: string; deadline: string; mathSpecific: boolean; registration: boolean;
-  hidden: boolean; closed?: boolean; manualHidden?: boolean; firstSeenAt: Date; lastSeenAt: Date;
+  hidden: boolean; closed?: boolean; manualHidden?: boolean; editorial?: boolean; firstSeenAt: Date; lastSeenAt: Date;
   verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date; analyzerVersion?: number;
   pdfUrls?: string[]; registrationUrl?: string; registrationStart?: string; registrationEnd?: string;
   examDate?: string; specialties?: string[]; summaryText?: string;
+  mathProgram?: DzMathProgram[];
+  timeline?: Array<{ date: string; step: string }>;
+  eligibility?: string[];
+  notes?: string[];
 };
 type Raw = { title: string; link: string; date: string; excerpt: string; body?: string };
 
@@ -151,10 +166,10 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
           if (!v.ok) continue;
           const published = r.date || today.toISOString().slice(0, 10);
           if (published < MIN_DATE) continue;
-          const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1, manualHidden: 1, analyzerVersion: 1 } });
+          const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1, manualHidden: 1, editorial: 1, analyzerVersion: 1 } });
           const official = s.official !== false;
           const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, wilaya: s.wilaya, registration: v.registration, official };
-          if (existing?.manualHidden) continue;
+          if (existing?.manualHidden || existing?.editorial) continue;
           if (existing?.analyzedAt && (existing.analyzerVersion ?? 1) >= ANALYZER_VERSION) {
             await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today, wilaya: s.wilaya } });
             kept++;

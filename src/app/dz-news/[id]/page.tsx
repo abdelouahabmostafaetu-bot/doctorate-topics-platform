@@ -179,15 +179,83 @@ export default async function DzNewsDetailPage({ params }: { params: Promise<{ i
         </header>
 
         <div className="mt-7 space-y-7">
-          {/* 1. معلومات وخطوات التسجيل */}
+          {/* 1. تفاصيل التخصصات والمقاعد ومواد المسابقة في الرياضيات */}
+          {item.mathProgram && item.mathProgram.length > 0 && (
+            <section>
+              <h2 className="text-sm font-bold">التخصصات المفتوحة ومواد المسابقة في الرياضيات</h2>
+              <div className="mt-3 space-y-4">
+                {item.mathProgram.map((prog, i) => (
+                  <div key={i} className="rounded-xl border border-border bg-background p-4 text-xs leading-7">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="text-sm font-bold text-primary">{prog.specialty}</h3>
+                      <span className="rounded-full bg-red-500/10 px-2.5 py-0.5 text-[11px] font-bold text-red-600 dark:text-red-400">
+                        {prog.seats} مقاعد بيداغوجية
+                      </span>
+                    </div>
+                    <p className="mt-1 text-muted-foreground">
+                      {[prog.faculty, prog.department, `الميدان: ${prog.field}`, `الشعبة: ${prog.branch}`].filter(Boolean).join(" · ")}
+                    </p>
+                    {prog.chair && (
+                      <p className="mt-1 text-muted-foreground">
+                        مسؤول لجنة التكوين في الدكتوراه: <strong className="text-foreground">{prog.chair}</strong>
+                      </p>
+                    )}
+                    {prog.exams && prog.exams.length > 0 && (
+                      <div className="mt-3 space-y-2 border-t border-border pt-3">
+                        <p className="text-[11px] font-bold text-foreground">مواد الاختبار الكتابي:</p>
+                        {prog.exams.map((ex, j) => (
+                          <div key={j} className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2">
+                            <div>
+                              <span className="font-semibold text-foreground">{ex.label}: </span>
+                              <span dir="ltr" className="inline-block font-medium">{ex.subject}</span>
+                            </div>
+                            <span className="text-[11px] text-muted-foreground">
+                              المعامل {ex.coef} · المدة {ex.duration}{ex.time ? ` · ${ex.time}` : ""}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 2. الرزنامة الزمنية الرسمية */}
+          {item.timeline && item.timeline.length > 0 && (
+            <section>
+              <h2 className="text-sm font-bold">الرزنامة الرسمية للمسابقة</h2>
+              <ol className="mt-3 divide-y rounded-xl border border-border bg-background text-xs">
+                {item.timeline.map((step, i) => (
+                  <li key={i} className="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-baseline sm:gap-4">
+                    <span className="shrink-0 font-bold text-primary sm:w-48">{step.date}</span>
+                    <span className="leading-6 text-slate-800 dark:text-slate-100">{step.step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {/* 3. شروط الترشح */}
+          {item.eligibility && item.eligibility.length > 0 && (
+            <section>
+              <h2 className="text-sm font-bold">شروط الترشح</h2>
+              <ul className="mt-2.5 list-disc space-y-1.5 ps-5 text-sm leading-7 text-slate-800 dark:text-slate-100">
+                {item.eligibility.map((el, i) => <li key={i}>{el}</li>)}
+              </ul>
+            </section>
+          )}
+
+          {/* 4. معلومات وخطوات التسجيل */}
           <section>
             <h2 className="text-sm font-bold">معلومات وخطوات التسجيل</h2>
             <ul className="mt-2.5 list-disc space-y-1.5 ps-5 text-sm leading-7 text-slate-800 dark:text-slate-100">
               {usesProgres ? (
                 <>
-                  <li>يتم إيداع الترشح إلكترونيًا عبر الأرضية الرقمية الوطنية <strong>PROGRES (WebDoctorat)</strong> باستخدام حسابك في البوابة الوطنية للخدمات الرقمية.</li>
-                  <li>راجع الملحق الرسمي أو ملف الـ PDF أدناه للتأكد من الشُعب والتخصصات المقبولة وعدد المقاعد والمواد الممتحن فيها.</li>
-                  <li>تابع قائمة المترشحين المقبولين ومواعيد إيداع الطعون وتاريخ الامتحان الكتابي على نفس الأرضية وموقع الجامعة.</li>
+                  <li>يتم إيداع الترشح إلكترونيًا وحصريًا عبر الأرضية الرقمية الوطنية <strong>PROGRES (WebDoctorat)</strong> بصيغة «صفر ورق».</li>
+                  <li>راجع ملف الـ PDF الرسمي أدناه للتأكد من الشُعب والتخصصات المقبولة والمواد الممتحن فيها.</li>
+                  <li>تابع قائمة المترشحين المقبولين ومواعيد الطعون وتأكيد المشاركة على نفس الأرضية وموقع الجامعة.</li>
                 </>
               ) : (
                 <>
@@ -195,6 +263,7 @@ export default async function DzNewsDetailPage({ params }: { params: Promise<{ i
                   <li>في مسابقات الدكتوراه الوطنية في الجزائر يتم التسجيل عادةً عبر منصة <strong>PROGRES</strong> ما لم يذكر الإعلان منصة خاصة بالجامعة.</li>
                 </>
               )}
+              {(item.notes ?? []).map((note, i) => <li key={`n-${i}`}>{note}</li>)}
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               {item.registrationUrl && (
@@ -204,7 +273,7 @@ export default async function DzNewsDetailPage({ params }: { params: Promise<{ i
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-5 py-2 text-xs font-bold text-white transition hover:bg-red-700"
                 >
-                  بوابة التسجيل الرسمية ↗
+                  بوابة التسجيل الرسمية (PROGRES) ↗
                 </a>
               )}
               <a
@@ -218,7 +287,7 @@ export default async function DzNewsDetailPage({ params }: { params: Promise<{ i
             </div>
           </section>
 
-          {/* 2. ملفات PDF الرسمية المرفقة */}
+          {/* 5. ملفات PDF الرسمية المرفقة */}
           {pdfs.length > 0 && (
             <section>
               <h2 className="text-sm font-bold">ملفات PDF الرسمية المرفقة ({pdfs.length})</h2>
@@ -240,8 +309,8 @@ export default async function DzNewsDetailPage({ params }: { params: Promise<{ i
             </section>
           )}
 
-          {/* 3. مقتطف من نص الإعلان */}
-          {item.summaryText && (
+          {/* 6. مقتطف من نص الإعلان (يظهر للمنشورات الآلية بدون صياغة تحريرية كاملة) */}
+          {item.summaryText && !item.editorial && (
             <section>
               <h2 className="text-sm font-bold">مقتطف من محتوى الإعلان</h2>
               <p className="mt-2 whitespace-pre-line rounded-lg border border-border bg-background p-4 text-xs leading-7 text-slate-700 dark:text-slate-200">
