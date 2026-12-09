@@ -136,8 +136,7 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
     .replace(/<div[^>]+class="[^"]*(?:related|yarpp|jp-relatedposts|sharedaddy|post-navigation)[^"]*"[\s\S]*$/i, "");
   let text = cleanedMain ? htmlToText(cleanedMain) : "";
   text = text.replace(/(?:You may also like|Articles similaires|Related Posts|مواضيع ذات صلة|قد يعجبك)[\s\S]*$/i, "");
-  const scope = cleanedMain || html;
-  const pdfs = extractPdfUrls(scope, url);
+  const pdfs = extractPdfUrls(html, url);
   for (const p of pdfs) text += "\n" + (await pdfText(p));
   const images = cleanedMain ? extractPosterImages(cleanedMain, url) : [];
   // Image-only announcement (e.g. JPEG poster table): OCR via Tesseract / OCR.space.
