@@ -7,6 +7,7 @@
  * 5) Checks the full family of Algerian mathematics PhD domains & specialties (not just one keyword).
  */
 import { get, htmlToText, decodeEntities } from "@/lib/opportunities/parse";
+import { ocrPdfSmart, ocrImageSmart } from "./ocr";
 
 export type MathVerdict = "math" | "national" | "other" | "unknown";
 export type Analysis = { verdict: MathVerdict; evidence: string; chars: number };
@@ -87,16 +88,10 @@ async function pdfText(url: string): Promise<string> {
       const content = await page.getTextContent();
       out += content.items.map((it) => ("str" in it ? it.str : "")).join(" ") + "\n";
     }
-    // Scanned image PDF (no selectable text): fall back to OCR via /admin/ai if configured.
-    if (out.replace(/\s+/g, "").length < 80 && buf.length <= 4_000_000) {
-      try {
-        const { resolveProvider, ocrPdf } = await import("@/lib/ai/llm");
-        if (await resolveProvider("general")) {
-          const dataUrl = `data:application/pdf;base64,${Buffer.from(buf).toString("base64")}`;
-          const ocr = await ocrPdf(dataUrl);
-          if (ocr) out += "\n" + ocr;
-        }
-      } catch {}
+    // Scanned image PDF (no selectable text): run 3-tier OCR (Tesseract → OCR.space → /admin/ai).
+    if (out.replace(/\s+/g, "").length < 80) {
+      const ocr = await ocrPdfSmart(buf);
+      if (ocr) out += "\n" + ocr;
     }
     return out;
   } catch { return ""; }
@@ -131,7 +126,7 @@ async function visionCheckImages(imageUrls: string[], title: string): Promise<Ma
   } catch { return null; }
 }
 
-/** Fetch article body + up to 4 attached PDFs (including iframes & Google Drive) and poster image URLs. */
+/** Fetch article body + up to 4 attached PDFs (including iframes & Google Drive) and poster image OCR. */
 export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[] }> {
   let html = "";
   try { html = await get(url, 12_000); } catch { return { text: "", images: [] }; }
@@ -145,6 +140,13 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
   const pdfs = extractPdfUrls(scope, url);
   for (const p of pdfs) text += "\n" + (await pdfText(p));
   const images = cleanedMain ? extractPosterImages(cleanedMain, url) : [];
+  // Image-only announcement (e.g. JPEG poster table): OCR via Tesseract / OCR.space.
+  if (text.replace(/\s+/g, "").length < 180 && images.length) {
+    for (const img of images) {
+      const ocr = await ocrImageSmart(img);
+      if (ocr) text += "\n" + ocr;
+    }
+  }
   return { text, images };
 }
 

@@ -19,7 +19,7 @@ on:
           - dz-news
 
 permissions:
-  contents: none
+  contents: read
 
 jobs:
   health:
@@ -55,17 +55,39 @@ jobs:
             "https://docmathdz.dev/api/cron/opportunities"
 
   dz-news:
-    name: Collect Algerian Math PhD News (every 6h)
+    name: Collect Algerian Math PhD News + OCR (every 6h)
     if: github.event.schedule == '15 */6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.target == 'dz-news')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.INTERNATIONAL_THESES_DATABASE_URL }}
+      OCR_SPACE_API_KEY: ${{ secrets.OCR_SPACE_API_KEY }}
     steps:
-      - name: Call /api/cron/dz-news
+      - uses: actions/checkout@v4
+        if: env.DATABASE_URL != ''
+      - uses: pnpm/action-setup@v4
+        if: env.DATABASE_URL != ''
+      - uses: actions/setup-node@v4
+        if: env.DATABASE_URL != ''
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install Tesseract OCR (Arabic + French) & Poppler
+        if: env.DATABASE_URL != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara tesseract-ocr-fra poppler-utils
+      - name: Install dependencies
+        if: env.DATABASE_URL != ''
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Harvest Algerian Math PhD News with OCR
+        if: env.DATABASE_URL != ''
+        run: pnpm exec tsx scripts/harvest-dz-news.ts
+      - name: Revalidate site cache (or run remote cron if DATABASE_URL not set)
         run: |
           test -n "$CRON_SECRET" || { echo "CRON_SECRET is not configured"; exit 1; }
+          URL="https://docmathdz.dev/api/cron/dz-news"
+          if [ -n "$DATABASE_URL" ]; then URL="${URL}?revalidate=1"; fi
           curl --fail-with-body --silent --show-error --location \
             --retry 3 --retry-delay 5 --max-time 120 \
             --header "Authorization: Bearer $CRON_SECRET" \
-            "https://docmathdz.dev/api/cron/dz-news"
+            "$URL"
