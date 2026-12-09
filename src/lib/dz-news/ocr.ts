@@ -94,8 +94,13 @@ async function withOcrSlot<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Tier 2: OCR.space Free API (concurrency-limited to max 2 with 1 retry). */
-export async function ocrSpace(buf: Uint8Array, filename: string, mime: string, language: "ara" | "fre" = "ara"): Promise<string> {
+/** Tier 2: OCR.space Free API (concurrency-limited to max 2 with 1 transient retry). */
+export async function ocrSpace(
+  buf: Uint8Array,
+  filename: string,
+  mime: string,
+  opts: { language: "fre" | "arb"; engine: "1" | "2" } = { language: "fre", engine: "2" },
+): Promise<string> {
   const apiKey = OCR_SPACE_KEY();
   if (!apiKey || buf.length > 1_000_000 || buf.length < 500) return "";
   return withOcrSlot(async () => {
@@ -103,8 +108,8 @@ export async function ocrSpace(buf: Uint8Array, filename: string, mime: string, 
       try {
         const form = new FormData();
         form.append("apikey", apiKey);
-        form.append("language", language);
-        form.append("OCREngine", "2");
+        form.append("language", opts.language);
+        form.append("OCREngine", opts.engine);
         form.append("isTable", "true");
         form.append("scale", "true");
         form.append("file", new Blob([Buffer.from(buf)], { type: mime }), filename);
@@ -117,9 +122,11 @@ export async function ocrSpace(buf: Uint8Array, filename: string, mime: string, 
           if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
           continue;
         }
-        const json = (await res.json()) as { IsErroredOnProcessing?: boolean; ParsedResults?: Array<{ ParsedText?: string }> };
+        const json = (await res.json()) as { IsErroredOnProcessing?: boolean; ErrorMessage?: string[]; ParsedResults?: Array<{ ParsedText?: string }> };
         const txt = (json.ParsedResults ?? []).map((r) => r.ParsedText ?? "").join("\n").trim();
         if (txt) return txt;
+        const err = (json.ErrorMessage ?? []).join(" ");
+        if (/E201|E101|E301/i.test(err)) return "";
         if (json.IsErroredOnProcessing && attempt === 0) {
           await new Promise((r) => setTimeout(r, 800));
           continue;
@@ -140,9 +147,10 @@ export async function ocrPdfSmart(buf: Uint8Array): Promise<string> {
   if (t.length >= 40) return t;
 
   // Tier 2: OCR.space Free API (<= 1MB, <= 3 pages)
+  // Engine 2 + fre handles French/English + bilingual Algerian PDFs in 1 call; Engine 1 + arb is Arabic fallback.
   if (OCR_SPACE_KEY() && buf.length <= 1_000_000) {
-    let s = await ocrSpace(buf, "doc.pdf", "application/pdf", "ara");
-    if (s.length < 40) s = (s + "\n" + (await ocrSpace(buf, "doc.pdf", "application/pdf", "fre"))).trim();
+    let s = await ocrSpace(buf, "doc.pdf", "application/pdf", { language: "fre", engine: "2" });
+    if (s.length < 40) s = (s + "\n" + (await ocrSpace(buf, "doc.pdf", "application/pdf", { language: "arb", engine: "1" }))).trim();
     if (s.length >= 30) return s;
   }
 
@@ -176,8 +184,8 @@ export async function ocrImageSmart(url: string): Promise<string> {
 
     // Tier 2: OCR.space Free API
     if (OCR_SPACE_KEY() && buf.length <= 1_000_000) {
-      let s = await ocrSpace(buf, `poster.${ext}`, ct, "ara");
-      if (s.length < 30) s = (s + "\n" + (await ocrSpace(buf, `poster.${ext}`, ct, "fre"))).trim();
+      let s = await ocrSpace(buf, `poster.${ext}`, ct, { language: "fre", engine: "2" });
+      if (s.length < 30) s = (s + "\n" + (await ocrSpace(buf, `poster.${ext}`, ct, { language: "arb", engine: "1" }))).trim();
       if (s.length >= 25) return s;
     }
     return "";

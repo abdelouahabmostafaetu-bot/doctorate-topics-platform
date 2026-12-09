@@ -12,8 +12,8 @@ export function classifyDz(title: string, excerpt = "", dated = true): Verdict {
   const all = `${t} ${excerpt}`;
   if (!DOC_RX.test(t) && !(DOC_RX.test(all) && ACTION_RX.test(t))) return { ok: false, mathSpecific: false, registration: false };
   if (NOISE_RX.test(t)) return { ok: false, mathSpecific: false, registration: false };
-  // Dateless (HTML-scraped) titles must look like a dated announcement, not a menu link.
-  if (!dated && !/20\d{2}/.test(t)) return { ok: false, mathSpecific: false, registration: false };
+  // Dateless (HTML-scraped) titles must belong to 2026+ (drops menu links and 2016-2025 archive links).
+  if (!dated && !/202[6-9]/.test(t)) return { ok: false, mathSpecific: false, registration: false };
   const mathSpecific = MATH_RX.test(t);
   // Interdisciplinary national doctoral schools and ministerial decisions/annexes often include math seats inside their PDF even when the title names another theme (e.g. Biology/AI).
   const mayBeMultidisciplinary = /(قرار|ملحق|مقاعد|arr[êe]t[ée]|annexe|[ée]cole doctorale|مدرسة (?:ال)?دكتوراه|المدرسة الدكتورالية)/i.test(t);
