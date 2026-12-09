@@ -45,9 +45,13 @@ export async function fetchAnnouncementText(url: string): Promise<string> {
   let html = "";
   try { html = await get(url, 12_000); } catch { return ""; }
   const main = html.match(/<(article|main)[\s\S]*?<\/\1>/i)?.[0] ?? html.match(/class="[^"]*(?:entry-content|post-content|article-content)[^"]*"[\s\S]*/i)?.[0] ?? "";
-  // Drop page navigation/menus (they list unrelated faculties); rely on article body + attached PDFs.
-  let text = main ? htmlToText(main) : "";
-  const scope = main || html;
+  // Drop page navigation/menus and related-posts blocks ("You may also like" / "مواضيع ذات صلة").
+  const cleanedMain = main
+    .replace(/<aside[\s\S]*?<\/aside>/gi, " ")
+    .replace(/<div[^>]+class="[^"]*(?:related|yarpp|jp-relatedposts|sharedaddy|post-navigation)[^"]*"[\s\S]*$/i, "");
+  let text = cleanedMain ? htmlToText(cleanedMain) : "";
+  text = text.replace(/(?:You may also like|Articles similaires|Related Posts|مواضيع ذات صلة|قد يعجبك)[\s\S]*$/i, "");
+  const scope = cleanedMain || html;
   const pdfs = [...new Set([...scope.matchAll(/href="([^"]+\.pdf[^"]*)"/gi)].map((m) => { try { return new URL(decodeEntities(m[1]), url).toString(); } catch { return ""; } }).filter(Boolean))].slice(0, 2);
   for (const p of pdfs) text += "\n" + (await pdfText(p));
   return text;

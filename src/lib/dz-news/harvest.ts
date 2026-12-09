@@ -37,13 +37,32 @@ async function fetchTelegram(s: DzSource): Promise<Raw[]> {
   return out;
 }
 
+const MIN_DATE = "2026-01-01";
+type WpPost = { link: string; date: string; title: { rendered: string }; excerpt?: { rendered: string } };
+
 async function fetchRaw(s: DzSource): Promise<Raw[]> {
   if (s.type === "telegram") return fetchTelegram(s);
   try {
-    const posts = await getJson<{ link: string; date: string; title: { rendered: string }; excerpt?: { rendered: string } }[]>(
-      `${s.base}/wp-json/wp/v2/posts?per_page=40&_fields=link,date,title,excerpt`, 15_000);
-    if (Array.isArray(posts) && posts.length)
-      return posts.map((p) => ({ title: htmlToText(p.title.rendered), link: p.link, date: p.date?.slice(0, 10) ?? "", excerpt: htmlToText(p.excerpt?.rendered ?? "") }));
+    const fields = "_fields=link,date,title,excerpt";
+    const after = `after=${MIN_DATE}T00:00:00`;
+    const urls = [
+      `${s.base}/wp-json/wp/v2/posts?per_page=30&${after}&${fields}`,
+      `${s.base}/wp-json/wp/v2/posts?per_page=25&${after}&search=doctorat&${fields}`,
+      `${s.base}/wp-json/wp/v2/posts?per_page=25&${after}&search=${encodeURIComponent("دكتوراه")}&${fields}`,
+    ];
+    const seen = new Map<string, Raw>();
+    const first = await getJson<WpPost[]>(urls[0], 12_000);
+    if (Array.isArray(first)) {
+      const rest = await Promise.all(urls.slice(1).map((u) => getJson<WpPost[]>(u, 12_000).catch(() => [] as WpPost[])));
+      for (const list of [first, ...rest]) {
+        if (!Array.isArray(list)) continue;
+        for (const p of list) {
+          if (!p?.link || seen.has(p.link)) continue;
+          seen.set(p.link, { title: htmlToText(p.title?.rendered ?? ""), link: p.link, date: p.date?.slice(0, 10) ?? "", excerpt: htmlToText(p.excerpt?.rendered ?? "") });
+        }
+      }
+      if (seen.size) return [...seen.values()];
+    }
   } catch {}
   for (const path of ["/feed", "/feed/", "/rss"]) {
     try {
@@ -65,13 +84,12 @@ async function fetchRaw(s: DzSource): Promise<Raw[]> {
   return out;
 }
 
-export async function runDzHarvest(deadlineMs = 50_000) {
+export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
   const col = await newsCol();
   const started = Date.now();
   const report: Record<string, string> = {};
   let added = 0;
   let analyses = 0;
-  const MAX_ANALYSES = 40;
   const today = new Date();
   await Promise.all(DZ_SOURCES.map(async (s) => {
     try {
@@ -84,12 +102,12 @@ export async function runDzHarvest(deadlineMs = 50_000) {
         const v = classifyDz(r.title, r.excerpt, !!r.date);
         if (!v.ok) continue;
         const published = r.date || today.toISOString().slice(0, 10);
-        if (Date.now() - Date.parse(published) > 120 * 86_400_000) continue; // stale
+        if (published < MIN_DATE) continue;
         const existing = await col.findOne({ sourceUrl: r.link }, { projection: { analyzedAt: 1 } });
         const official = s.official !== false;
         const base = { lastSeenAt: today, title: clip(r.title, 220), sourceId: s.id, university: s.name, registration: v.registration, official };
         if (existing?.analyzedAt) { await col.updateOne({ sourceUrl: r.link }, { $set: { lastSeenAt: today } }); kept++; continue; }
-        if (analyses >= MAX_ANALYSES || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
+        if (analyses >= maxAnalyses || Date.now() - started > deadlineMs - 8_000) continue; // continue next run
         analyses++;
         const a = await analyzeAnnouncement(r.link, r.title, {
           inlineBody: r.body,
