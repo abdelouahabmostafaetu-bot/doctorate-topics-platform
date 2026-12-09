@@ -9,9 +9,10 @@
 import { htmlToText, decodeEntities } from "@/lib/opportunities/parse";
 import { ocrPdfSmart, ocrImageSmart } from "./ocr";
 import { dzGetText, dzGetBuffer } from "./http";
+import { extractDetails, type ExtractedDetails } from "./extract-details";
 
 export type MathVerdict = "math" | "national" | "other" | "unknown";
-export type Analysis = { verdict: MathVerdict; evidence: string; chars: number; ocrFailed?: boolean };
+export type Analysis = { verdict: MathVerdict; evidence: string; chars: number; ocrFailed?: boolean; details?: ExtractedDetails };
 
 // Full family of Algerian mathematics PhD disciplines & specialties (AR + FR + EN).
 // Deliberately excludes "الرياضية" (sports).
@@ -141,14 +142,14 @@ async function visionCheckImages(imageUrls: string[], title: string): Promise<Ma
 }
 
 /** Fetch article body + attached PDFs (or direct PDF if url ends in .pdf) + poster image OCR. */
-export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[]; ocrFailed: boolean }> {
+export async function fetchAnnouncementContent(url: string): Promise<{ text: string; images: string[]; pdfUrls: string[]; ocrFailed: boolean }> {
   // Direct PDF announcement link (very common on Algerian university homepages)
   if (/\.pdf(?:\?|$)/i.test(url)) {
     const p = await pdfText(url);
-    return { text: p.text, images: [], ocrFailed: p.ocrFailed };
+    return { text: p.text, images: [], pdfUrls: [url], ocrFailed: p.ocrFailed };
   }
   let html = "";
-  try { html = await dzGetText(url, 12_000); } catch { return { text: "", images: [], ocrFailed: true }; }
+  try { html = await dzGetText(url, 12_000); } catch { return { text: "", images: [], pdfUrls: [], ocrFailed: true }; }
   const main =
     html.match(/<(article|main)[\s\S]*?<\/\1>/i)?.[0] ??
     html.match(/class="[^"]*(?:entry-content|post-content|article-content|item-page|com-content-article)[^"]*"[\s\S]*/i)?.[0] ??
@@ -173,7 +174,7 @@ export async function fetchAnnouncementContent(url: string): Promise<{ text: str
       if (ocr) text += "\n" + ocr;
     }
   }
-  return { text, images, ocrFailed };
+  return { text, images, pdfUrls: pdfs, ocrFailed };
 }
 
 export function judge(title: string, body: string, opts?: { nationalSource?: boolean; ocrFailed?: boolean }): Analysis {
@@ -239,8 +240,12 @@ export async function analyzeAnnouncement(
   title: string,
   opts?: { inlineBody?: string; nationalSource?: boolean; mathFaculty?: boolean },
 ): Promise<Analysis> {
-  if (opts?.mathFaculty) return { verdict: "math", evidence: "كلية الرياضيات", chars: title.length };
-  const fetched = opts?.inlineBody !== undefined ? { text: opts.inlineBody, images: [], ocrFailed: false } : await fetchAnnouncementContent(url);
+  const fetched =
+    opts?.inlineBody !== undefined
+      ? { text: opts.inlineBody, images: [], pdfUrls: [], ocrFailed: false }
+      : await fetchAnnouncementContent(url);
+  const details = extractDetails(title, fetched.text, fetched.pdfUrls, url);
+  if (opts?.mathFaculty) return { verdict: "math", evidence: "كلية الرياضيات", chars: fetched.text.length || title.length, details };
   let a = judge(title, fetched.text, { nationalSource: opts?.nationalSource, ocrFailed: fetched.ocrFailed });
   if (a.verdict === "unknown" && fetched.text.length > 150) {
     const ai = await aiMathCheck(title, fetched.text);
@@ -250,5 +255,5 @@ export async function analyzeAnnouncement(
     const vis = await visionCheckImages(fetched.images, title);
     if (vis) a = { ...a, verdict: vis, evidence: "تحقق من صورة الإعلان" };
   }
-  return a;
+  return { ...a, details };
 }

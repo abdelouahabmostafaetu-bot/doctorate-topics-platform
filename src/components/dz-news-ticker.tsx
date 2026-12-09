@@ -7,22 +7,20 @@ export async function DzNewsTicker() {
   if (!items.length) return null;
   const row = (suffix: string) =>
     items.map((n) => (
-      <a
+      <Link
         key={n.sourceUrl + suffix}
-        href={n.sourceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        href="/dz-news"
         className="mx-6 inline-flex items-center gap-2 whitespace-nowrap text-sm transition hover:text-red-600 dark:hover:text-red-400"
       >
         <span className="text-red-600 dark:text-red-400">●</span>
         <span className="text-muted-foreground">{n.university}:</span>
         <span className="font-medium">{n.title}</span>
-        {n.deadline && (
+        {(n.deadline || n.registrationEnd) && (
           <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-600 dark:text-red-400">
-            آخر أجل {n.deadline}
+            آخر أجل {n.deadline || n.registrationEnd}
           </span>
         )}
-      </a>
+      </Link>
     ));
   return (
     <div className="border-b border-red-500/20 bg-red-500/[0.06] dark:bg-red-500/10" dir="rtl" aria-label="جديد الدكتوراه">

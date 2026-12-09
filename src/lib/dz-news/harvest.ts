@@ -1,17 +1,21 @@
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import { rssItems, htmlToText, decodeEntities, clip, parseDate } from "@/lib/opportunities/parse";
 import { DZ_SOURCES, type DzSource } from "./sources";
 import { classifyDz } from "./classify";
 import { analyzeAnnouncement, type MathVerdict } from "./analyze";
 import { dzGetText, dzGetJson } from "./http";
+import { sortNewsByExpiry } from "./extract-details";
 
-const ANALYZER_VERSION = 5;
+const ANALYZER_VERSION = 6;
 
 export type DzNews = {
+  _id?: ObjectId;
   sourceUrl: string; title: string; sourceId: string; university: string; wilaya?: string;
   publishedAt: string; deadline: string; mathSpecific: boolean; registration: boolean;
   hidden: boolean; closed?: boolean; manualHidden?: boolean; firstSeenAt: Date; lastSeenAt: Date;
   verdict?: MathVerdict; evidence?: string; official?: boolean; analyzedAt?: Date; analyzerVersion?: number;
+  pdfUrls?: string[]; registrationUrl?: string; registrationStart?: string; registrationEnd?: string;
+  examDate?: string; specialties?: string[]; summaryText?: string;
 };
 type Raw = { title: string; link: string; date: string; excerpt: string; body?: string };
 
@@ -165,9 +169,29 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
           });
           // Strict: show ONLY confirmed mathematics announcements or official nationwide calendars/PROGRES notices.
           const hidden = !(a.verdict === "math" || (official && a.verdict === "national"));
-          const deadline = parseDate(`${r.title} ${r.excerpt}`);
+          const det = a.details;
+          const parsedDeadline = det?.registrationEnd || parseDate(`${r.title} ${r.excerpt}`);
+          const deadline = parsedDeadline && parsedDeadline >= published ? parsedDeadline : det?.registrationEnd || "";
           const res = await col.updateOne({ sourceUrl: r.link }, {
-            $set: { ...base, mathSpecific: a.verdict === "math", verdict: a.verdict, evidence: clip(a.evidence, 160), analyzedAt: today, analyzerVersion: a.ocrFailed ? 0 : ANALYZER_VERSION, hidden, deadline: deadline > published ? deadline : "" },
+            $set: {
+              ...base,
+              mathSpecific: a.verdict === "math",
+              verdict: a.verdict,
+              evidence: clip(a.evidence, 160),
+              analyzedAt: today,
+              analyzerVersion: a.ocrFailed ? 0 : ANALYZER_VERSION,
+              hidden,
+              deadline,
+              ...(det ? {
+                pdfUrls: det.pdfUrls,
+                registrationUrl: det.registrationUrl,
+                registrationStart: det.registrationStart,
+                registrationEnd: det.registrationEnd,
+                examDate: det.examDate,
+                specialties: det.specialties,
+                summaryText: det.summaryText,
+              } : {}),
+            },
             $setOnInsert: { publishedAt: published, firstSeenAt: today },
           }, { upsert: true });
           if (res.upsertedCount && !hidden) added++;
@@ -184,6 +208,15 @@ export async function runDzHarvest(deadlineMs = 50_000, maxAnalyses = 50) {
 export async function latestDzNews(limit = 10) {
   try {
     const col = await newsCol();
-    return await col.find({ hidden: false, closed: { $ne: true } }).sort({ publishedAt: -1, firstSeenAt: -1 }).limit(limit).toArray();
+    const docs = await col.find({ hidden: false, closed: { $ne: true } }).limit(50).toArray();
+    return sortNewsByExpiry(docs).slice(0, limit);
   } catch { return []; }
+}
+
+export async function getDzNewsById(id: string) {
+  if (!ObjectId.isValid(id)) return null;
+  try {
+    const col = await newsCol();
+    return await col.findOne({ _id: new ObjectId(id), hidden: false });
+  } catch { return null; }
 }
