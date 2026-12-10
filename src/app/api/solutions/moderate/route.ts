@@ -1,46 +1,67 @@
 import { NextRequest, NextResponse } from "next/server"
+import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 
-// Moderation endpoint. Auth: ?key=SECRET or "Authorization: Bearer SECRET"
-// where SECRET = process.env.ADMIN_SECRET or process.env.MCP_SECRET.
-function isAuthorized(req: NextRequest): boolean {
+// Moderation endpoint. Auth: logged-in ADMIN/SUPER_ADMIN session,
+// OR ?key=SECRET / "Authorization: Bearer SECRET" (ADMIN_SECRET / MCP_SECRET).
+async function isAuthorized(req: NextRequest): Promise<boolean> {
+	try {
+		const session = await auth()
+		const role = session?.user?.role
+		if (role === "ADMIN" || role === "SUPER_ADMIN") {
+			return true
+		}
+	} catch {
+		// Fall back to secret check below
+	}
+
 	const secret = process.env.ADMIN_SECRET || process.env.MCP_SECRET
 	if (!secret) return false
 	const key = new URL(req.url).searchParams.get("key")
-	const auth = req.headers.get("authorization")
-	return key === secret || auth === `Bearer ${secret}`
+	const authHeader = req.headers.get("authorization")
+	return key === secret || authHeader === `Bearer ${secret}`
 }
 
-// GET /api/solutions/moderate?key=SECRET -> list PENDING suggestions
+// GET /api/solutions/moderate -> list suggestions (defaults to PENDING, or ?status=ALL)
 export async function GET(req: NextRequest) {
-	if (!isAuthorized(req)) {
+	if (!(await isAuthorized(req))) {
 		return NextResponse.json(
 			{ ok: false, error: "Unauthorized" },
 			{ status: 401 },
 		)
 	}
 	try {
+		const statusFilter = new URL(req.url).searchParams.get("status")
+		const where =
+			statusFilter === "ALL"
+				? {}
+				: statusFilter === "APPROVED" || statusFilter === "REJECTED"
+					? { status: statusFilter }
+					: { status: "PENDING" }
+
 		const pending = await prisma.solutionSuggestion.findMany({
-			where: { status: "PENDING" },
-			orderBy: { createdAt: "asc" },
+			where,
+			orderBy: { createdAt: "desc" },
 		})
 
 		const topicIds = Array.from(new Set(pending.map((p) => p.topicId)))
 		const topics = await prisma.topic.findMany({
 			where: { id: { in: topicIds } },
-			select: { id: true, title: true },
+			select: { id: true, title: true, slug: true },
 		})
-		const titleById = new Map(topics.map((t) => [t.id, t.title]))
+		const topicById = new Map(topics.map((t) => [t.id, t]))
 
 		return NextResponse.json({
 			ok: true,
 			pending: pending.map((p) => ({
 				id: p.id,
 				topicId: p.topicId,
-				topicTitle: titleById.get(p.topicId) ?? "",
+				topicTitle: topicById.get(p.topicId)?.title ?? "",
+				topicSlug: topicById.get(p.topicId)?.slug ?? "",
 				problemIndex: p.problemIndex,
 				authorName: p.authorName,
 				contentText: p.contentText,
+				status: p.status,
 				createdAt: p.createdAt,
 			})),
 		})
@@ -52,10 +73,10 @@ export async function GET(req: NextRequest) {
 	}
 }
 
-// POST /api/solutions/moderate?key=SECRET
-// Body: { id, action: "approve" | "reject" }
+// POST /api/solutions/moderate
+// Body: { id, action: "approve" | "reject" | "delete" }
 export async function POST(req: NextRequest) {
-	if (!isAuthorized(req)) {
+	if (!(await isAuthorized(req))) {
 		return NextResponse.json(
 			{ ok: false, error: "Unauthorized" },
 			{ status: 401 },
@@ -73,14 +94,18 @@ export async function POST(req: NextRequest) {
 	}
 
 	const { id, action } = body ?? {}
-	if (!id || (action !== "approve" && action !== "reject")) {
+	if (!id || (action !== "approve" && action !== "reject" && action !== "delete")) {
 		return NextResponse.json(
-			{ ok: false, error: "id and action (approve|reject) are required" },
+			{ ok: false, error: "id and action (approve|reject|delete) are required" },
 			{ status: 400 },
 		)
 	}
 
 	try {
+		if (action === "delete") {
+			await prisma.solutionSuggestion.delete({ where: { id } })
+			return NextResponse.json({ ok: true, id, status: "DELETED" })
+		}
 		const updated = await prisma.solutionSuggestion.update({
 			where: { id },
 			data: { status: action === "approve" ? "APPROVED" : "REJECTED" },
