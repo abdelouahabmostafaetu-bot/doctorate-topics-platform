@@ -51,12 +51,16 @@ const MATH_BLOCKS = [
     after: "\n\\end{aligned}\n$$\n",
     fallback: "f(x) &= x^2 \\\\\n&= x \\cdot x",
   },
-  { label: "Def", title: "Definition block", before: "\n> **Définition.** ", after: "\n", fallback: "Soit $G$ un groupe..." },
-  { label: "Thm", title: "Theorem block", before: "\n> **Théorème.** ", after: "\n", fallback: "Soit..." },
-  { label: "Lem", title: "Lemma block", before: "\n> **Lemme.** ", after: "\n", fallback: "" },
-  { label: "Prop", title: "Proposition block", before: "\n> **Proposition.** ", after: "\n", fallback: "" },
-  { label: "Proof", title: "Proof block", before: "\n*Démonstration.* ", after: " $\\square$\n", fallback: "" },
-  { label: "Rem", title: "Remark", before: "\n> *Remarque.* ", after: "\n", fallback: "" },
+  { label: "Def", title: "Définition", before: "\n> **Définition.**  \n> ", after: "\n", fallback: "Soit $G$ un groupe..." },
+  { label: "Thm", title: "Théorème", before: "\n> **Théorème.**  \n> ", after: "\n", fallback: "Soit..." },
+  { label: "Prop", title: "Proposition", before: "\n> **Proposition.**  \n> ", after: "\n", fallback: "" },
+  { label: "Lem", title: "Lemme", before: "\n> **Lemme.**  \n> ", after: "\n", fallback: "" },
+  { label: "Cor", title: "Corollaire", before: "\n> **Corollaire.**  \n> ", after: "\n", fallback: "" },
+  { label: "Ex", title: "Exemple", before: "\n> **Exemple.**  \n> ", after: "\n", fallback: "" },
+  { label: "Rem", title: "Remarque", before: "\n> **Remarque.**  \n> ", after: "\n", fallback: "" },
+  { label: "Att", title: "Attention", before: "\n> **Attention.**  \n> ", after: "\n", fallback: "" },
+  { label: "Proof", title: "Démonstration / Preuve", before: "\n> **Preuve.**  \n> ", after: " $\\square$\n", fallback: "" },
+  { label: "Exo", title: "Exercice", before: "\n> **Exercice.**  \n> ", after: "\n", fallback: "" },
 ] as const;
 
 const inputClasses =

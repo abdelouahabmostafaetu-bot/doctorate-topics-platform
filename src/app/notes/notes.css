@@ -55,6 +55,228 @@
 .notebook-prose .katex-display { display: block; width: 100%; margin: 1rem auto !important; text-align: center !important; direction: ltr; }
 .notebook-prose .katex-display > .katex { display: inline-block; text-align: initial; }
 
+/* صناديق الرياضيات الأكاديمية المميّزة (Proposition, Lemme, Théorème, Définition, ...) */
+.notebook-prose blockquote.math-callout {
+  --mc-accent: #2563eb;
+  --mc-bg: rgba(37, 99, 235, 0.045);
+  --mc-header-bg: rgba(37, 99, 235, 0.09);
+  --mc-border: rgba(37, 99, 235, 0.22);
+  margin: 1.5rem 0;
+  padding: 0;
+  border: 1px solid var(--mc-border);
+  border-inline-start: 4px solid var(--mc-accent);
+  border-radius: 0.75rem;
+  background: var(--mc-bg);
+  font-style: normal;
+  color: hsl(var(--foreground));
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  break-inside: avoid;
+}
+
+.notebook-prose blockquote.math-callout .math-callout__header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.05rem;
+  background: var(--mc-header-bg);
+  border-bottom: 1px solid var(--mc-border);
+  font-weight: 700;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--mc-accent);
+  unicode-bidi: plaintext;
+}
+
+.notebook-prose blockquote.math-callout .math-callout__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  flex-shrink: 0;
+  border-radius: 0.42rem;
+  background: var(--mc-accent);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notebook-prose blockquote.math-callout .math-callout__title {
+  min-width: 0;
+  color: var(--mc-accent);
+}
+
+.notebook-prose blockquote.math-callout .math-callout__title .katex {
+  color: inherit;
+}
+
+.notebook-prose blockquote.math-callout .math-callout__body {
+  padding: 0.9rem 1.15rem 1rem;
+  color: hsl(var(--foreground));
+  line-height: 1.85;
+}
+
+.notebook-prose blockquote.math-callout .math-callout__body > :last-child {
+  margin-bottom: 0;
+}
+
+.notebook-prose blockquote.math-callout .math-callout__body strong {
+  color: hsl(var(--foreground));
+}
+
+/* ألوان متناسقة لكل نوع رياضي (الوضع النهاري) */
+.notebook-prose blockquote.math-callout--theorem {
+  --mc-accent: #1d4ed8;
+  --mc-bg: rgba(29, 78, 216, 0.045);
+  --mc-header-bg: rgba(29, 78, 216, 0.095);
+  --mc-border: rgba(29, 78, 216, 0.24);
+}
+
+.notebook-prose blockquote.math-callout--proposition {
+  --mc-accent: #6d28d9;
+  --mc-bg: rgba(109, 40, 217, 0.045);
+  --mc-header-bg: rgba(109, 40, 217, 0.095);
+  --mc-border: rgba(109, 40, 217, 0.24);
+}
+
+.notebook-prose blockquote.math-callout--lemma {
+  --mc-accent: #0f766e;
+  --mc-bg: rgba(15, 118, 110, 0.045);
+  --mc-header-bg: rgba(15, 118, 110, 0.095);
+  --mc-border: rgba(15, 118, 110, 0.24);
+}
+
+.notebook-prose blockquote.math-callout--definition {
+  --mc-accent: #047857;
+  --mc-bg: rgba(4, 120, 87, 0.045);
+  --mc-header-bg: rgba(4, 120, 87, 0.09);
+  --mc-border: rgba(4, 120, 87, 0.24);
+}
+
+.notebook-prose blockquote.math-callout--corollary {
+  --mc-accent: #0369a1;
+  --mc-bg: rgba(3, 105, 161, 0.045);
+  --mc-header-bg: rgba(3, 105, 161, 0.09);
+  --mc-border: rgba(3, 105, 161, 0.24);
+}
+
+.notebook-prose blockquote.math-callout--example {
+  --mc-accent: #b45309;
+  --mc-bg: rgba(180, 83, 9, 0.045);
+  --mc-header-bg: rgba(180, 83, 9, 0.09);
+  --mc-border: rgba(180, 83, 9, 0.25);
+}
+
+.notebook-prose blockquote.math-callout--remark {
+  --mc-accent: #475569;
+  --mc-bg: rgba(71, 85, 105, 0.045);
+  --mc-header-bg: rgba(71, 85, 105, 0.085);
+  --mc-border: rgba(71, 85, 105, 0.22);
+}
+
+.notebook-prose blockquote.math-callout--warning {
+  --mc-accent: #be123c;
+  --mc-bg: rgba(190, 18, 60, 0.045);
+  --mc-header-bg: rgba(190, 18, 60, 0.09);
+  --mc-border: rgba(190, 18, 60, 0.26);
+}
+
+.notebook-prose blockquote.math-callout--exercise {
+  --mc-accent: #a21caf;
+  --mc-bg: rgba(162, 28, 175, 0.045);
+  --mc-header-bg: rgba(162, 28, 175, 0.09);
+  --mc-border: rgba(162, 28, 175, 0.24);
+}
+
+.notebook-prose blockquote.math-callout--proof {
+  --mc-accent: #334155;
+  --mc-bg: transparent;
+  --mc-header-bg: rgba(100, 116, 139, 0.06);
+  --mc-border: hsl(var(--border));
+  border-inline-start-style: dashed;
+  border-inline-start-width: 3px;
+  box-shadow: none;
+}
+
+.notebook-prose blockquote.math-callout--proof .math-callout__header {
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* الوضع الليلي — تباين واضح ومريح للعين */
+html.dark .notebook-prose blockquote.math-callout {
+  box-shadow: none;
+}
+html.dark .notebook-prose blockquote.math-callout .math-callout__glyph {
+  color: #0b0f14;
+}
+html.dark .notebook-prose blockquote.math-callout--theorem {
+  --mc-accent: #60a5fa;
+  --mc-bg: rgba(96, 165, 250, 0.07);
+  --mc-header-bg: rgba(96, 165, 250, 0.13);
+  --mc-border: rgba(96, 165, 250, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--proposition {
+  --mc-accent: #c084fc;
+  --mc-bg: rgba(192, 132, 252, 0.07);
+  --mc-header-bg: rgba(192, 132, 252, 0.13);
+  --mc-border: rgba(192, 132, 252, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--lemma {
+  --mc-accent: #2dd4bf;
+  --mc-bg: rgba(45, 212, 191, 0.07);
+  --mc-header-bg: rgba(45, 212, 191, 0.13);
+  --mc-border: rgba(45, 212, 191, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--definition {
+  --mc-accent: #34d399;
+  --mc-bg: rgba(52, 211, 153, 0.07);
+  --mc-header-bg: rgba(52, 211, 153, 0.13);
+  --mc-border: rgba(52, 211, 153, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--corollary {
+  --mc-accent: #38bdf8;
+  --mc-bg: rgba(56, 189, 248, 0.07);
+  --mc-header-bg: rgba(56, 189, 248, 0.13);
+  --mc-border: rgba(56, 189, 248, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--example {
+  --mc-accent: #fbbf24;
+  --mc-bg: rgba(251, 191, 36, 0.07);
+  --mc-header-bg: rgba(251, 191, 36, 0.13);
+  --mc-border: rgba(251, 191, 36, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--remark {
+  --mc-accent: #94a3b8;
+  --mc-bg: rgba(148, 163, 184, 0.07);
+  --mc-header-bg: rgba(148, 163, 184, 0.13);
+  --mc-border: rgba(148, 163, 184, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--warning {
+  --mc-accent: #fb7185;
+  --mc-bg: rgba(251, 113, 133, 0.07);
+  --mc-header-bg: rgba(251, 113, 133, 0.13);
+  --mc-border: rgba(251, 113, 133, 0.28);
+}
+html.dark .notebook-prose blockquote.math-callout--exercise {
+  --mc-accent: #e879f9;
+  --mc-bg: rgba(232, 121, 249, 0.07);
+  --mc-header-bg: rgba(232, 121, 249, 0.13);
+  --mc-border: rgba(232, 121, 249, 0.26);
+}
+html.dark .notebook-prose blockquote.math-callout--proof {
+  --mc-accent: #cbd5e1;
+  --mc-bg: transparent;
+  --mc-header-bg: rgba(148, 163, 184, 0.08);
+  --mc-border: hsl(var(--border));
+}
+
 @media print {
   .notes-no-print { display: none !important; }
+  .notebook-prose blockquote.math-callout {
+    box-shadow: none;
+    break-inside: avoid;
+  }
 }

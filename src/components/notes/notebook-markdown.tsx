@@ -6,6 +6,7 @@ import rehypeKatex from "rehype-katex";
 import {
   createRemarkNormalizeKatexMath,
   prepareNotebookSource,
+  rehypeStyleMathCallouts,
   rehypeWrapDisplayMath,
   remarkVideo,
 } from "@/lib/notebook-markdown";
@@ -26,6 +27,7 @@ export function NotebookMarkdown({ source }: { source: string }) {
         rehypePlugins={[
           rehypeRaw,
           [rehypeKatex, { strict: false, throwOnError: false }],
+          rehypeStyleMathCallouts,
           rehypeWrapDisplayMath,
         ]}
       >

@@ -279,6 +279,184 @@ export function rehypeWrapDisplayMath() {
   };
 }
 
+/* ----- تنسيق تلقائي لصناديق الرياضيات (Proposition, Lemme, Théorème, Définition, ...) ----- */
+
+type MathCalloutKind =
+  | "theorem"
+  | "proposition"
+  | "lemma"
+  | "definition"
+  | "corollary"
+  | "example"
+  | "remark"
+  | "warning"
+  | "proof"
+  | "exercise";
+
+const MATH_CALLOUT_RULES: Array<{ kind: MathCalloutKind; glyph: string; pattern: RegExp }> = [
+  {
+    kind: "definition",
+    glyph: "§",
+    pattern: /^(?:d[eé]finitions?|definitions?|notations?|تعريف(?:\s|$)|تعاريف)/i,
+  },
+  {
+    kind: "theorem",
+    glyph: "★",
+    pattern: /^(?:th[eé]or[eè]mes?|theorems?|مبرهن(?:ة|ات)|نظري(?:ة|ات))/i,
+  },
+  {
+    kind: "proposition",
+    glyph: "◆",
+    pattern: /^(?:propositions?|propri[eé]t[eé]s?|propert(?:y|ies)|قضي(?:ة|ا)|خاصي(?:ة|ات))/i,
+  },
+  {
+    kind: "lemma",
+    glyph: "▸",
+    pattern: /^(?:lemmes?|lemmas?|لمّ?ة|تمهيدي(?:ة|ات))/i,
+  },
+  {
+    kind: "corollary",
+    glyph: "↳",
+    pattern: /^(?:corollaires?|corollar(?:y|ies)|نتيج(?:ة|ات))/i,
+  },
+  {
+    kind: "example",
+    glyph: "◈",
+    pattern: /^(?:exemples?|examples?|contre-exemples?|applications?|مثال|أمثلة|تطبيق)/i,
+  },
+  {
+    kind: "warning",
+    glyph: "!",
+    pattern: /^(?:attention|warning|pi[eè]ge|تنبيه|انتباه)/i,
+  },
+  {
+    kind: "remark",
+    glyph: "※",
+    pattern: /^(?:remarques?|remarks?|notes?|rappels?|ملاحظ(?:ة|ات)|تذكير)/i,
+  },
+  {
+    kind: "proof",
+    glyph: "∎",
+    pattern: /^(?:d[eé]monstrations?|preuves?|proofs?|برهان|إثبات)/i,
+  },
+  {
+    kind: "exercise",
+    glyph: "✎",
+    pattern: /^(?:exercices?|exercises?|probl[eè]mes?|تمرين|تمارين|مسألة)/i,
+  },
+];
+
+function extractPlainText(node: HtmlNode): string {
+  if (node.type === "text" && typeof node.value === "string") return node.value;
+  if (!Array.isArray(node.children)) return "";
+  return node.children.map(extractPlainText).join("");
+}
+
+function isWhitespaceText(node: HtmlNode): boolean {
+  return node.type === "text" && typeof node.value === "string" && /^\s*$/.test(node.value);
+}
+
+function matchMathCallout(text: string) {
+  const cleaned = text.trim();
+  if (!cleaned) return null;
+  for (const rule of MATH_CALLOUT_RULES) {
+    if (rule.pattern.test(cleaned)) return rule;
+  }
+  return null;
+}
+
+function transformMathBlockquote(node: HtmlNode): void {
+  if (!Array.isArray(node.children) || node.children.length === 0) return;
+
+  const firstElIdx = node.children.findIndex((child) => child.type === "element");
+  if (firstElIdx === -1) return;
+  const firstEl = node.children[firstElIdx];
+  if (firstEl.tagName !== "p" || !Array.isArray(firstEl.children) || firstEl.children.length === 0) {
+    return;
+  }
+
+  const firstInlineIdx = firstEl.children.findIndex((c) => !isWhitespaceText(c));
+  if (firstInlineIdx === -1) return;
+  const firstInline = firstEl.children[firstInlineIdx];
+  if (firstInline.type !== "element" || (firstInline.tagName !== "strong" && firstInline.tagName !== "em")) {
+    return;
+  }
+
+  const headerText = extractPlainText(firstInline);
+  const matched = matchMathCallout(headerText);
+  if (!matched) return;
+
+  // إزالة عنوان الصندوق وما يتبعه من سطر جديد أو مسافات فارغة من الفقرة الأولى
+  const remainingInline = firstEl.children.slice(firstInlineIdx + 1);
+  while (
+    remainingInline.length > 0 &&
+    (isWhitespaceText(remainingInline[0]) ||
+      (remainingInline[0].type === "element" && remainingInline[0].tagName === "br"))
+  ) {
+    remainingInline.shift();
+  }
+  if (remainingInline.length > 0 && remainingInline[0].type === "text" && typeof remainingInline[0].value === "string") {
+    remainingInline[0] = { ...remainingInline[0], value: remainingInline[0].value.replace(/^\s+/, "") };
+  }
+
+  const bodyChildren: HtmlNode[] = [];
+  if (remainingInline.length > 0) {
+    bodyChildren.push({ ...firstEl, children: remainingInline });
+  }
+  for (let i = firstElIdx + 1; i < node.children.length; i += 1) {
+    bodyChildren.push(node.children[i]);
+  }
+
+  const headerNode: HtmlNode = {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["math-callout__header"] },
+    children: [
+      {
+        type: "element",
+        tagName: "span",
+        properties: { className: ["math-callout__glyph"], ariaHidden: "true" },
+        children: [{ type: "text", value: matched.glyph }],
+      },
+      {
+        type: "element",
+        tagName: "span",
+        properties: { className: ["math-callout__title"] },
+        children: firstInline.children ?? [],
+      },
+    ],
+  };
+
+  const bodyNode: HtmlNode = {
+    type: "element",
+    tagName: "div",
+    properties: { className: ["math-callout__body"] },
+    children: bodyChildren,
+  };
+
+  const existingClasses = getClassNames(node);
+  node.properties = {
+    ...(node.properties ?? {}),
+    className: [...existingClasses, "math-callout", `math-callout--${matched.kind}`],
+    "data-math-kind": matched.kind,
+  };
+  node.children = bodyChildren.length > 0 ? [headerNode, bodyNode] : [headerNode];
+}
+
+function visitMathCallouts(node: HtmlNode): void {
+  if (node.type === "element" && node.tagName === "blockquote") {
+    transformMathBlockquote(node);
+  }
+  if (!Array.isArray(node.children)) return;
+  node.children.forEach(visitMathCallouts);
+}
+
+export function rehypeStyleMathCallouts() {
+  return (tree: unknown) => {
+    visitMathCallouts(tree as HtmlNode);
+  };
+}
+
 /* ----- ```video / ```youtube / ```vimeo → مشغّل مضمّن ----- */
 
 const VIDEO_LANGUAGES = new Set(["video", "youtube", "vimeo"]);
