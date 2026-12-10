@@ -39,6 +39,7 @@ enum TopicStatus {
 enum FileKind {
   exam_pdf
   solution_pdf
+  official_paper
 }
 
 enum ReportType {
@@ -844,3 +845,18 @@ model NotebookPage {
   @@unique([notebookSlug, pageNumber])
   @@map("notebookpages")
 }
+
+// ===== الأوراق الرسمية للاختبارات (صور / PDF احتياطية عند غياب R2) =====
+model TopicOfficialAsset {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  topicId   String   @db.ObjectId
+  fileName  String
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([topicId])
+  @@map("topic_official_assets")
+}
+

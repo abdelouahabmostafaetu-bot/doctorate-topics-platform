@@ -37,7 +37,12 @@ export async function deleteTopicAction(id: string) {
   await requireAdmin();
   const topic = await prisma.topic.findUnique({ where: { id } });
   if (topic) {
-    await Promise.all(topic.files.map((f) => deleteFile(f.url)));
+    await Promise.all(
+      topic.files
+        .filter((f) => !f.url.startsWith("/api/topics/official-assets/"))
+        .map((f) => deleteFile(f.url)),
+    );
+    await prisma.topicOfficialAsset.deleteMany({ where: { topicId: id } });
   }
   await prisma.topic.delete({ where: { id } });
   revalidateTopicPaths(topic?.slug);

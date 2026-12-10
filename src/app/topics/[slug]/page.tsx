@@ -7,11 +7,9 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { MathContent } from "@/components/math-content";
 import { CopyLatexButton } from "@/components/copy-latex-button";
-import { FavoriteButton } from "@/components/favorite-button";
 import { ReportButton } from "@/components/report-button";
 import { TopicAiNotice } from "@/components/topics/topic-ai-notice";
-import { SolvedButton } from "@/components/topics/solved-button";
-import { SolveTimer } from "@/components/topics/solve-timer";
+import { TopicTopControls } from "@/components/topics/topic-top-controls";
 import { TopicAiPolish } from "@/components/topics/topic-ai-polish";
 import { ConfirmActionButton } from "@/components/admin/confirm-action-button";
 import { deleteTopicAction } from "@/app/admin/topics/actions";
@@ -121,6 +119,13 @@ export default async function TopicPage({
   const readerUrl = documentUrl && (officialDocument || canProxyTopicDocument(documentUrl))
     ? `/api/topics/${encodeURIComponent(topic.slug)}/document`
     : documentUrl;
+  const officialPaperFiles = topic.files
+    .filter((f) => f.kind === "official_paper")
+    .map((f) => ({
+      url: f.url,
+      fileName: f.fileName,
+      sizeBytes: f.sizeBytes,
+    }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -167,32 +172,16 @@ export default async function TopicPage({
         <p className="mt-1 truncate text-[11px] text-muted-foreground">
           {infoLine}
         </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {sourceUrl && (
-            <a
-              href={sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition hover:border-primary hover:text-primary"
-            >
-              🔗 المصدر الأصلي <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          <FavoriteButton
-            topicId={topic.id}
-            slug={topic.slug}
-            initialFavorited={Boolean(favorite)}
-            isLoggedIn={Boolean(userId)}
-          />
-          <SolvedButton
-            topicId={topic.id}
-            slug={topic.slug}
-            initialDone={Boolean(progress)}
-            isLoggedIn={Boolean(userId)}
-          />
-          <SolveTimer />
-          <ReportButton topicId={topic.id} />
-        </div>
+        <TopicTopControls
+          topicId={topic.id}
+          slug={topic.slug}
+          sourceUrl={sourceUrl}
+          initialFavorited={Boolean(favorite)}
+          initialDone={Boolean(progress)}
+          isLoggedIn={Boolean(userId)}
+          isAdmin={isAdmin}
+          initialOfficialFiles={officialPaperFiles}
+        />
         {isAdmin && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Link

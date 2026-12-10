@@ -81,7 +81,8 @@ function isSelfHandledApiPath(pathname: string) {
     pathname.startsWith("/api/sndl/") ||
     pathname.startsWith("/api/cron/") ||
     pathname === "/api/theses/harvest" ||
-    pathname === "/api/solutions/moderate"
+    pathname === "/api/solutions/moderate" ||
+    pathname.startsWith("/api/topics/")
   );
 }
 
