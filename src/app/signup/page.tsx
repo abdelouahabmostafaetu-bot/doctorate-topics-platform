@@ -21,16 +21,19 @@ export default async function SignUpPage({
 
   return (
     <div dir="rtl" className="mx-auto w-full max-w-sm px-6 py-16">
-      {/* شعار الموقع الرسمي — بدون إطار */}
+      {/* شعار الموقع المتحرك (GIF) */}
       <div className="text-center">
-        <Image
-          src="/icon.png"
-          alt="DocMath DZ"
-          width={44}
-          height={44}
-          className="mx-auto h-11 w-11 object-contain"
-          priority
-        />
+        <div className="mx-auto w-56 overflow-hidden rounded-2xl shadow-md ring-1 ring-white/10">
+          <Image
+            src="/auth-logo.gif"
+            alt="DocMath DZ"
+            width={640}
+            height={360}
+            unoptimized
+            priority
+            className="h-auto w-full object-cover"
+          />
+        </div>
         <h1 className="mt-5 text-xl font-bold tracking-tight">إنشاء حساب</h1>
         <p className="mt-2 text-xs text-muted-foreground">
           أنشئ حسابك كطالب أو أستاذ خلال دقيقة واحدة
