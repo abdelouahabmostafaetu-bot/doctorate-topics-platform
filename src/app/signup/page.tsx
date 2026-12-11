@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { AuthHeroLogo } from "@/components/auth/auth-hero-logo";
 import { SignupForm } from "@/components/auth/signup-form";
 import { safeInternalPath } from "@/lib/safe-redirect";
 
@@ -19,21 +20,11 @@ export default async function SignUpPage({
   if (session?.user) redirect(callbackUrl);
 
   return (
-    <div dir="rtl" className="mx-auto w-full max-w-sm px-6 py-16">
-      {/* شعار الموقع المتحرك (GIF) */}
+    <div dir="rtl" className="mx-auto w-full max-w-sm px-6 py-14">
+      {/* شعار الموقع المتحرك — نسختان للنهار والليل بدون صندوق */}
       <div className="text-center">
-        <div className="mx-auto w-56 overflow-hidden rounded-2xl shadow-md ring-1 ring-white/10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/auth-logo.gif"
-            alt="DocMath DZ"
-            width={640}
-            height={360}
-            fetchPriority="high"
-            className="h-auto w-full object-cover"
-          />
-        </div>
-        <h1 className="mt-5 text-xl font-bold tracking-tight">إنشاء حساب</h1>
+        <AuthHeroLogo />
+        <h1 className="mt-4 text-xl font-bold tracking-tight">إنشاء حساب</h1>
         <p className="mt-2 text-xs text-muted-foreground">
           أنشئ حسابك كطالب أو أستاذ خلال دقيقة واحدة
         </p>

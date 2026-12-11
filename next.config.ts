@@ -69,7 +69,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
-      { source: "/:path(icon.png|apple-icon.png|opengraph-image.png|auth-logo.gif)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/:path(icon.png|apple-icon.png|opengraph-image.png|auth-logo.gif|auth-logo-light.gif|auth-logo-dark.gif)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
