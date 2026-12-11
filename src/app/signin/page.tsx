@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
@@ -24,13 +23,13 @@ export default async function SignInPage({
       {/* شعار الموقع المتحرك (GIF) */}
       <div className="text-center">
         <div className="mx-auto w-56 overflow-hidden rounded-2xl shadow-md ring-1 ring-white/10">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/auth-logo.gif"
             alt="DocMath DZ"
             width={640}
             height={360}
-            unoptimized
-            priority
+            fetchPriority="high"
             className="h-auto w-full object-cover"
           />
         </div>
