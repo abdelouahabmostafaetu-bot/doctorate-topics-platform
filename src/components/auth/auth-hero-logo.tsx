@@ -37,10 +37,10 @@ export function AuthHeroLogo() {
         className="pointer-events-none absolute inset-x-8 inset-y-4 rounded-full bg-primary/8 blur-2xl dark:bg-sky-400/10"
       />
 
-      {/* نسخة وضع النهار — مدمجة مع خلفية الموقع الدافئة بدون أي صندوق أو إطار */}
+      {/* نسخة وضع النهار — شفافة بالكامل (Animated WebP) تندمج مع أي خلفية بدون أي إطار أو مستطيل */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/auth-logo-light.gif"
+        src="/auth-logo-light.webp"
         alt="DocMath DZ"
         width={640}
         height={360}
@@ -48,10 +48,10 @@ export function AuthHeroLogo() {
         className="relative block h-auto w-full object-contain dark:hidden"
       />
 
-      {/* نسخة الوضع المظلم — مدمجة مع خلفية الموقع الليلية #1a1a1a بدون أي صندوق أو إطار */}
+      {/* نسخة الوضع المظلم — شفافة بالكامل (Animated WebP) تندمج مع خلفية الوضع الليلي والتوهج الخلفي */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/auth-logo-dark.gif"
+        src="/auth-logo-dark.webp"
         alt="DocMath DZ"
         width={640}
         height={360}
