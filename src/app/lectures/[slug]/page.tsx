@@ -4,16 +4,6 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const TYPE_LABEL: Record<string, string> = {
-  cours: "درس",
-  td: "أعمال موجهة",
-  tp: "أعمال تطبيقية",
-  resume: "ملخص",
-  book: "كتاب",
-  exam: "امتحان",
-  other: "ملف",
-};
-
 export async function generateMetadata({
   params,
 }: {
@@ -23,13 +13,13 @@ export async function generateMetadata({
   const university = await prisma.university.findUnique({ where: { slug } });
   if (!university) return {};
   return {
-    title: `دروس ماستر ${university.nameAr} — DocMath DZ`,
-    description: `محاضرات ودروس ماستر الرياضيات في ${university.nameAr} مصنفة حسب التخصص والمقياس.`,
+    title: `تخصصات ماستر ${university.nameAr} — DocMath DZ`,
+    description: `تخصصات ماستر الرياضيات في ${university.nameAr} ودروس كل تخصص ومقاييسه.`,
     alternates: { canonical: `https://docmathdz.dev/lectures/${slug}` },
   };
 }
 
-// صفحة جامعة داخل قسم المحاضرات — تخصصات الماستر ومقاييسها وملفاتها
+// صفحة جامعة داخل قسم المحاضرات — تخصصات الماستر فقط، والضغط على تخصص يفتح مقاييسه
 export default async function UniversityLecturesPage({
   params,
 }: {
@@ -45,10 +35,7 @@ export default async function UniversityLecturesPage({
         include: {
           modules: {
             where: { level: { in: ["M1", "M2"] } },
-            orderBy: [{ semester: "asc" }, { name: "asc" }],
-            include: {
-              resources: { orderBy: [{ type: "asc" }, { title: "asc" }] },
-            },
+            include: { _count: { select: { resources: true } } },
           },
         },
       },
@@ -56,9 +43,12 @@ export default async function UniversityLecturesPage({
   });
   if (!university) notFound();
 
-  const specialties = university.lectureSpecialties.filter(
-    (s) => s.modules.length > 0,
-  );
+  const specialties = university.lectureSpecialties
+    .map((s) => ({
+      ...s,
+      files: s.modules.reduce((a, m) => a + m._count.resources, 0),
+    }))
+    .filter((s) => s.modules.length > 0);
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
@@ -87,63 +77,34 @@ export default async function UniversityLecturesPage({
             {university.nameAr}
           </h1>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            محاضرات ودروس الماستر
+            تخصصات الماستر
             {university.city ? ` · ${university.city}` : ""}
           </p>
         </div>
       </header>
 
       {specialties.length > 0 ? (
-        specialties.map((s) => (
-          <section key={s.id} className="mt-10">
-            <h2 className="text-sm font-semibold text-foreground">
-              {s.name}
-              <span className="mr-2 text-[10px] font-normal text-muted-foreground">
-                {s.level === "M1" ? "ماستر 1" : "ماستر 2"}
-              </span>
-            </h2>
-            <div className="mt-4 space-y-5">
-              {s.modules.map((m) => (
-                <div key={m.id}>
-                  <h3 className="text-[13px] font-medium text-foreground">
-                    {m.name}
-                    <span className="mr-2 text-[10px] font-normal text-muted-foreground">
-                      السداسي {m.semester}
-                    </span>
-                  </h3>
-                  {m.resources.length > 0 ? (
-                    <ul className="mt-2 divide-y divide-border/40">
-                      {m.resources.map((r) => (
-                        <li key={r.id}>
-                          <a
-                            href={r.fileUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-baseline justify-between gap-4 py-2.5"
-                          >
-                            <span className="min-w-0 truncate text-[12px] text-foreground transition-colors group-hover:text-primary">
-                              {r.title}
-                            </span>
-                            <span className="shrink-0 text-[10px] text-muted-foreground/80">
-                              {TYPE_LABEL[r.type] ?? r.type}
-                            </span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-1 text-[11px] text-muted-foreground">
-                      لا ملفات بعد
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        ))
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+          {specialties.map((s) => (
+            <li key={s.id}>
+              <Link
+                href={`/lectures/${slug}/${s.slug}`}
+                className="block rounded-xl border border-border/50 px-4 py-3.5 transition-colors hover:border-primary/50"
+              >
+                <span className="block text-[13px] font-medium text-foreground">
+                  {s.name}
+                </span>
+                <span className="mt-1 block text-[10px] text-muted-foreground/80">
+                  {s.level === "M1" ? "ماستر 1" : "ماستر 2"} ·{" "}
+                  {s.modules.length} مقياس · {s.files} ملف
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : (
         <p className="mt-14 text-center text-[11px] text-muted-foreground">
-          لا دروس ماستر مضافة لهذه الجامعة بعد
+          لا تخصصات ماستر مضافة لهذه الجامعة بعد
         </p>
       )}
     </main>
