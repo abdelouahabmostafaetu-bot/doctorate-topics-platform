@@ -66,6 +66,12 @@ const nextConfig: NextConfig = {
       "katex",
     ],
   },
+  async rewrites() {
+    return [
+      // Google يطلب /favicon.ico أولًا: قدّم أيقونة الموقع نفسها بدل 404
+      { source: "/favicon.ico", destination: "/icon.png" },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
