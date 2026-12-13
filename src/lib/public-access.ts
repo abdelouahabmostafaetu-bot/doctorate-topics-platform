@@ -3,6 +3,7 @@ export function isPublicReadRequest(pathname: string, method: string): boolean {
   if (method !== "GET" && method !== "HEAD") return false;
   return (
     pathname === "/" ||
+    pathname === "/ads.txt" ||
     pathname === "/about" ||
     pathname === "/privacy" ||
     pathname === "/privacy-policy" ||
