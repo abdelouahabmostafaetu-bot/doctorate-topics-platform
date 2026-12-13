@@ -116,6 +116,47 @@ export const STATIC_LECTURE_UNIVERSITIES: StaticLectureUniversity[] = [
             ],
           },
           {
+            name: "التوافقيات",
+            slug: "combinatoire",
+            semester: 1,
+            files: [
+              {
+                title: "مدخل إلى التوافقيات — الفصل الأول Bazeniar",
+                type: "cours",
+                url: "https://elearning.univ-mila.dz/a2025/pluginfile.php/140858/mod_resource/content/1/Chapitre1-combinatoire.pdf",
+              },
+              {
+                title: "سلسلة تمارين التوافقيات مع الحل",
+                type: "td",
+                url: "https://elearning.univ-mila.dz/a2025/pluginfile.php/143233/mod_resource/content/1/Combinatoire-TD1%2BSol.pdf",
+              },
+            ],
+          },
+          {
+            name: "معادلات الفروق",
+            slug: "equations-aux-differences",
+            semester: 1,
+            files: [
+              {
+                title: "صفحة مقرر معادلات الفروق — Yacine Halim",
+                type: "other",
+                url: "https://elearning.centre-univ-mila.dz/a2024/course/view.php?id=79",
+              },
+            ],
+          },
+          {
+            name: "السلاسل الزمنية",
+            slug: "series-chronologiques",
+            semester: 2,
+            files: [
+              {
+                title: "ملخص السلاسل الزمنية — Boularouk Yakoub",
+                type: "resume",
+                url: "https://elearning.univ-mila.dz/a2026/course/info.php?id=399",
+              },
+            ],
+          },
+          {
             name: "برنامج التخصص",
             slug: "programme",
             semester: 1,
@@ -143,6 +184,25 @@ export const STATIC_LECTURE_UNIVERSITIES: StaticLectureUniversity[] = [
                 title: "صفحة مقرر الأمثلية غير الخطية",
                 type: "other",
                 url: "https://elearning.centre-univ-mila.dz/a2024/course/view.php?id=1901&lang=en",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        name: "الرياضيات التطبيقية",
+        slug: "mathematiques-appliquees-m2-redaction",
+        level: "M2",
+        modules: [
+          {
+            name: "الكتابة العلمية في الرياضيات",
+            slug: "redaction-scientifique",
+            semester: 3,
+            files: [
+              {
+                title: "كتاب الكتابة العلمية في الرياضيات — Yacine Halim",
+                type: "book",
+                url: "https://elearning.univ-mila.dz/a2026/pluginfile.php/101542/mod_resource/content/1/Reda.pdf",
               },
             ],
           },
