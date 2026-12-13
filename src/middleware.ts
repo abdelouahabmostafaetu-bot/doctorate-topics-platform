@@ -109,6 +109,16 @@ const runAuthHandler = authHandler as unknown as (
 export default function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // النطاق الأساسي دون www: تحويل دائم يحفظ المسار والاستعلام (SEO)
+  const host = (req.headers.get("host") ?? "").toLowerCase();
+  if (host === "www.docmathdz.dev") {
+    const url = req.nextUrl.clone();
+    url.protocol = "https:";
+    url.host = "docmathdz.dev";
+    url.port = "";
+    return NextResponse.redirect(url, 301);
+  }
+
   // 0) الملفات الثابتة وملف البيان (manifest.webmanifest) وعامل الخدمة والـ SEO تمرّ مباشرة دون مصادقة
   if (isPublicStaticBypass(pathname)) {
     return NextResponse.next();
