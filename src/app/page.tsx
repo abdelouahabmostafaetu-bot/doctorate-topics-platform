@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { DzNewsTicker } from "@/components/dz-news-ticker";
+import { staticSuccessStories } from "@/lib/static-success-stories";
 
 export const revalidate = 3600; // ISR — تتجدد الصفحة كل ساعة (قرار AD-03)
 
@@ -45,7 +46,13 @@ export default async function HomePage() {
     ]);
 
   const [first, ...rest] = topContributors;
-  const [featuredStory, ...otherStories] = latestSuccessStories;
+  const homepageStories = [
+    ...staticSuccessStories.filter(
+      (story) => !latestSuccessStories.some((db) => db.slug === story.slug),
+    ),
+    ...latestSuccessStories,
+  ].slice(0, 3);
+  const [featuredStory, ...otherStories] = homepageStories;
 
   // بيانات منظمة (JSON-LD) — تعريف الموقع لمحركات البحث
   const websiteJsonLd = {
