@@ -28,7 +28,7 @@ import { SiteNotices } from "@/components/site-notices";
 import { auth } from "@/auth";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.docmathdz.dev"),
+  metadataBase: new URL("https://docmathdz.dev"),
   title: {
     default: "مواضيع مسابقات دكتوراه الرياضيات في الجزائر | DocMath DZ",
     template: "%s | DocMath DZ",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ar_DZ",
-    url: "https://www.docmathdz.dev",
+    url: "https://docmathdz.dev",
     siteName: "DocMath DZ",
     title: "مواضيع مسابقات دكتوراه الرياضيات في الجزائر",
     description:

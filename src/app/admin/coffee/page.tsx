@@ -144,11 +144,11 @@ export default function CoffeeAdminPage() {
   function buildPost(kind: ImageKind) {
     if (kind === "quote") {
       const author = form.quote.author?.trim() ? `\n— ${form.quote.author.trim()}` : ""
-      return `✨ مقولة اليوم\n\n“${form.quote.text.trim()}”${author}\n\nشاركونا آراءكم في التعليقات 💬\n\n🌐 www.docmathdz.dev\n\n#DocMathDZ #مقولة_اليوم #رياضيات #دكتوراه_الرياضيات`
+      return `✨ مقولة اليوم\n\n“${form.quote.text.trim()}”${author}\n\nشاركونا آراءكم في التعليقات 💬\n\n🌐 docmathdz.dev\n\n#DocMathDZ #مقولة_اليوم #رياضيات #دكتوراه_الرياضيات`
     }
     const difficulty = "★".repeat(form.problem.difficulty) + "☆".repeat(3 - form.problem.difficulty)
     const source = form.problem.source.trim() ? `\n📚 المصدر: ${form.problem.source.trim()}` : ""
-    return `🧮 مسألة اليوم | ${form.problem.subject || "رياضيات"}\n${difficulty}${source}\n\n${form.problem.statement.trim()}\n\n✍️ اكتبوا حلولكم في التعليقات، وسيُنشر الحل لاحقًا.\n\n🌐 المزيد من المسائل على www.docmathdz.dev\n\n#DocMathDZ #مسألة_اليوم #رياضيات #مسابقة_الدكتوراه #الجزائر`
+    return `🧮 مسألة اليوم | ${form.problem.subject || "رياضيات"}\n${difficulty}${source}\n\n${form.problem.statement.trim()}\n\n✍️ اكتبوا حلولكم في التعليقات، وسيُنشر الحل لاحقًا.\n\n🌐 المزيد من المسائل على docmathdz.dev\n\n#DocMathDZ #مسألة_اليوم #رياضيات #مسابقة_الدكتوراه #الجزائر`
   }
 
   async function copyPost(kind: ImageKind) {

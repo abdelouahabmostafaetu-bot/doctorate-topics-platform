@@ -8,7 +8,7 @@ const TELEGRAM_HOST = "https://api.telegram.org"
 /** دون فراغات: لمسةٌ واحدة تنسخ ما يحتاجه التحويل البريدي تمامًا */
 const CCP = "00799999002781033371"
 
-const PAGE_URL = "https://www.docmathdz.dev/coffee"
+const PAGE_URL = "https://docmathdz.dev/coffee"
 
 const SUPPORT_COMMANDS = ["/coffee", "/support", "/\u062fعم"]
 

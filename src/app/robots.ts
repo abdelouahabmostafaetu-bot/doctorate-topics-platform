@@ -18,6 +18,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: "https://www.docmathdz.dev/sitemap.xml",
+    sitemap: "https://docmathdz.dev/sitemap.xml",
   };
 }

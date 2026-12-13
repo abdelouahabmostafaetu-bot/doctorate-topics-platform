@@ -10,7 +10,7 @@ import {
 } from "./normalize";
 import type { InternationalRepoSource } from "./sources";
 
-const UA = "DocMathDZ/1.0 (https://www.docmathdz.dev; mailto:contact@docmathdz.dev)";
+const UA = "DocMathDZ/1.0 (https://docmathdz.dev; mailto:contact@docmathdz.dev)";
 const MAX_YEAR = new Date().getFullYear() + 1;
 const validYear = (y: unknown): number | null => {
   const n = typeof y === "number" ? y : Number(String(y ?? "").match(/\b(19|20)\d{2}\b/)?.[0] || 0);

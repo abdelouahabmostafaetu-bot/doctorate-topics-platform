@@ -86,7 +86,7 @@ function renderTable(lines: string[]): string {
 // إلى روابط كاملة يستطيع متصفح PDF بدون واجهة (Chromium) تحميلها فعليًا عبر الشبكة
 const SITE_ORIGIN =
   (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "") ||
-  "https://www.docmathdz.dev";
+  "https://docmathdz.dev";
 
 function resolveImageSrc(src: string): string {
   const s = (src ?? "").trim();

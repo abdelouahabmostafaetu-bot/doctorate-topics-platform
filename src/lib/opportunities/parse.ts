@@ -2,7 +2,7 @@ import type { Opportunity, OpportunityKind } from "./store";
 
 /** Shared fetch / parsing helpers for the opportunity harvesters. */
 
-export const UA = "Mozilla/5.0 (compatible; DocMathDZ-opportunities/1.0; +https://www.docmathdz.dev)";
+export const UA = "Mozilla/5.0 (compatible; DocMathDZ-opportunities/1.0; +https://docmathdz.dev)";
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 

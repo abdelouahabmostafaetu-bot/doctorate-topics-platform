@@ -5,7 +5,7 @@ import { WORLD_COMPETITIONS } from "@/data/world-competitions";
 
 export const revalidate = 3600;
 
-const BASE = "https://www.docmathdz.dev";
+const BASE = "https://docmathdz.dev";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
@@ -33,6 +33,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     { url: `${BASE}/universities`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE}/dz-news`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/opportunities`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${BASE}/library`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${BASE}/theses`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${BASE}/guide/success-stories`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE}/contributors`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${BASE}/latex-guide`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${BASE}/about`, changeFrequency: "monthly", priority: 0.4 },

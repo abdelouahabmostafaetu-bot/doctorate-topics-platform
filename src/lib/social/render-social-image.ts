@@ -323,7 +323,7 @@ function buildHtml(input: SocialImageInput) {
     </section>
 
     <footer class="footer">
-      <span class="site">www.docmathdz.dev</span>
+      <span class="site">docmathdz.dev</span>
       <span class="date">${escapeHtml(date)}</span>
     </footer>
   </main>

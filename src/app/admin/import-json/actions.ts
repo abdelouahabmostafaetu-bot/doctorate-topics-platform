@@ -28,7 +28,7 @@ import {
  * - يُرفض: \[ ... \] و \( ... \)
  */
 
-const SITE = "https://www.docmathdz.dev";
+const SITE = "https://docmathdz.dev";
 const MAX_EXAMS_PER_FILE = 30;
 
 export type ImportExamResult = {

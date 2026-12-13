@@ -59,5 +59,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const university = await prisma.university.findUnique({ where: { slug } });
   if (!university) return { title: "جامعة غير موجودة" };
-  return { title: `${university.nameAr} — مواضيع دكتوراه الرياضيات` };
+  const canonical = `https://docmathdz.dev/universities/${university.slug}`;
+  return {
+    title: `${university.nameAr} — مواضيع مسابقات دكتوراه الرياضيات`,
+    description: `كل مواضيع مسابقات الالتحاق بالدكتوراه في الرياضيات بـ${university.nameAr}، مصنفة حسب السنة والتخصص، مع نص التمارين كاملًا على DocMath DZ.`,
+    alternates: { canonical },
+    openGraph: {
+      title: `${university.nameAr} — مواضيع مسابقات دكتوراه الرياضيات`,
+      url: canonical,
+      type: "website",
+    },
+  };
 }

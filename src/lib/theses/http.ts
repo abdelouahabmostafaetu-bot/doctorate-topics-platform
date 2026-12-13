@@ -21,7 +21,7 @@ import * as http from "node:http";
 import * as https from "node:https";
 import * as crypto from "node:crypto";
 
-export const UA = "docmathdz-harvester/1.0 (+https://www.docmathdz.dev)";
+export const UA = "docmathdz-harvester/1.0 (+https://docmathdz.dev)";
 
 /** Minimum delay between two requests to the same host. */
 const MIN_GAP_MS = 800;

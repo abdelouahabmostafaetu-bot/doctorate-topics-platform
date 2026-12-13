@@ -18,7 +18,7 @@ import type { RepoDef, SetDef } from "./repos";
 import type { ThesisDoc } from "./db";
 import { getJson } from "./http";
 
-export const UA = "docmathdz-harvester/1.0 (+https://www.docmathdz.dev)";
+export const UA = "docmathdz-harvester/1.0 (+https://docmathdz.dev)";
 const PAGE = 100;
 
 export type Json = Record<string, unknown>;

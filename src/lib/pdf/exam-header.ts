@@ -21,7 +21,7 @@ import { escapeHtml } from "./render-content";
 // النطاق المطلق للموقع — متصفح الطباعة يحمّل الشعارات عبر HTTP
 const SITE_ORIGIN =
 	(process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "") ||
-	"https://www.docmathdz.dev";
+	"https://docmathdz.dev";
 
 // الصيغ المسموح بها للشعار — ما عداها يُرفض ويُستعمل البديل المحيّد
 const ALLOWED_LOGO_EXT = /\.(?:png|jpe?g|webp|svg)(?:[?#].*)?$/i;

@@ -7,7 +7,7 @@ export default function ShareButton() {
   const [copied, setCopied] = useState(false)
 
   async function share() {
-    const url = "https://www.docmathdz.dev/coffee"
+    const url = "https://docmathdz.dev/coffee"
     const text = "☕ قهوة الدكتوراه — مسألةٌ وفكرةٌ ومقولة، كلَّ صباح على DocMath DZ"
     try {
       if (navigator.share) {

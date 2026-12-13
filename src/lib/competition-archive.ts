@@ -42,7 +42,7 @@ async function fetchArchiveHtml(rawUrl: string) {
         signal: controller.signal,
         next: { revalidate: 86_400 },
         headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ/1.0; +https://www.docmathdz.dev)",
+          "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ/1.0; +https://docmathdz.dev)",
           Accept: "text/html,application/xhtml+xml",
         },
       })
@@ -186,7 +186,7 @@ async function probePdfUrl(rawUrl: URL) {
         signal: controller.signal,
         next: { revalidate: 86_400 },
         headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ/1.0; +https://www.docmathdz.dev)",
+          "User-Agent": "Mozilla/5.0 (compatible; DocMathDZ/1.0; +https://docmathdz.dev)",
           Accept: "application/pdf,application/octet-stream;q=0.9,*/*;q=0.1",
           Range: "bytes=0-7",
         },

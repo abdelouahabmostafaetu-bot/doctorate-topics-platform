@@ -130,9 +130,9 @@ export default async function TopicPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LearningResource",
-    name: `مسابقة دكتوراه ${topic.year} — ${topic.university.nameAr}`,
-    description: `موضوع مسابقة الالتحاق بالدكتوراه في الرياضيات — ${topic.university.nameAr} — دورة ${topic.year}.`,
-    url: "https://www.docmathdz.dev/topics/" + topic.slug,
+    name: `مسابقة دكتوراه ${topic.year} — ${topic.university.nameAr} — ${topic.specialty.nameAr}`,
+    description: `موضوع ${examTypeLabel[topic.examType] ?? topic.examType} في مسابقة الالتحاق بالدكتوراه في الرياضيات، تخصص ${topic.specialty.nameAr} — ${topic.university.nameAr} — دورة ${topic.year}، مع نص التمارين كاملًا.`,
+    url: "https://docmathdz.dev/topics/" + topic.slug,
     ...(sourceUrl ? { isBasedOn: sourceUrl } : {}),
     inLanguage: "fr",
     isAccessibleForFree: true,
@@ -143,7 +143,7 @@ export default async function TopicPage({
     provider: {
       "@type": "Organization",
       name: "DocMath DZ",
-      url: "https://www.docmathdz.dev",
+      url: "https://docmathdz.dev",
     },
   };
 
@@ -283,9 +283,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const topic = await getTopicBySlug(slug);
   if (!topic) return { title: "موضوع غير موجود" };
-  const pageTitle = `مسابقة دكتوراه ${topic.year} — ${topic.university.nameAr}`;
-  const pageDescription = `موضوع مسابقة الالتحاق بالدكتوراه في الرياضيات — ${topic.university.nameAr} — دورة ${topic.year}، نص التمارين كاملًا بعرض رياضي واضح على DocMath DZ.`;
-  const canonical = "https://www.docmathdz.dev/topics/" + topic.slug;
+  const examLabel = examTypeLabel[topic.examType] ?? topic.examType;
+  const pageTitle = `مسابقة دكتوراه ${topic.year} ${topic.university.nameAr} — ${examLabel} ${topic.specialty.nameAr}`;
+  const pageDescription = `موضوع ${examLabel} في مسابقة الالتحاق بالدكتوراه في الرياضيات، تخصص ${topic.specialty.nameAr} — ${topic.university.nameAr} — دورة ${topic.year}. نص التمارين كاملًا بعرض رياضي واضح على DocMath DZ.`;
+  const canonical = "https://docmathdz.dev/topics/" + topic.slug;
   return {
     title: pageTitle,
     description: pageDescription,

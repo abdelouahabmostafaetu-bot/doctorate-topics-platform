@@ -4,6 +4,10 @@ import { DzNewsTicker } from "@/components/dz-news-ticker";
 
 export const revalidate = 3600; // ISR — تتجدد الصفحة كل ساعة (قرار AD-03)
 
+export const metadata = {
+  alternates: { canonical: "https://docmathdz.dev" },
+};
+
 export default async function HomePage() {
   const [latestTopics, topContributors, acceptedCount, latestSuccessStories] =
     await Promise.all([
@@ -49,7 +53,7 @@ export default async function HomePage() {
     "@type": "WebSite",
     name: "DocMath DZ",
     alternateName: "منصة مواضيع دكتوراه الرياضيات في الجزائر",
-    url: "https://www.docmathdz.dev",
+    url: "https://docmathdz.dev",
     inLanguage: "ar",
   };
 
