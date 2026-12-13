@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { STATIC_LECTURE_UNIVERSITIES } from "@/lib/static-lectures";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,24 @@ export default async function LecturesPage() {
     })
     .filter((u) => u.specialties.length > 0);
 
+  const staticUnis = STATIC_LECTURE_UNIVERSITIES.filter(
+    (su) => !withContent.some((u) => u.slug === su.slug),
+  ).map((su) => ({
+    id: `static-${su.slug}`,
+    slug: su.slug,
+    nameAr: su.nameAr,
+    city: su.city,
+    logoUrl: su.logoUrl,
+    specialties: su.specialties,
+    files: su.specialties.reduce(
+      (sum, s) => sum + s.modules.reduce((a, m) => a + m.files.length, 0),
+      0,
+    ),
+  }));
+  const all = [...withContent, ...staticUnis].sort((a, b) =>
+    a.nameAr.localeCompare(b.nameAr, "ar"),
+  );
+
   return (
     <main className="mx-auto max-w-3xl px-5 py-10">
       <header className="flex flex-col items-center text-center">
@@ -54,9 +73,9 @@ export default async function LecturesPage() {
         <span className="mt-5 h-px w-16 bg-gradient-to-l from-transparent via-primary/40 to-transparent" />
       </header>
 
-      {withContent.length > 0 ? (
+      {all.length > 0 ? (
         <ul className="mt-10 grid gap-3 sm:grid-cols-2">
-          {withContent.map((u) => (
+          {all.map((u) => (
             <li key={u.id}>
               <Link
                 href={`/lectures/${u.slug}`}

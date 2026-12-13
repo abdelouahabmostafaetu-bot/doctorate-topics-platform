@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { STATIC_LECTURE_UNIVERSITIES } from "@/lib/static-lectures";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,34 @@ export default async function UniversityLecturesPage({
       },
     },
   });
-  if (!university) notFound();
+  if (!university) {
+    const su = STATIC_LECTURE_UNIVERSITIES.find((x) => x.slug === slug);
+    if (!su) notFound();
+    return (
+      <main className="mx-auto max-w-3xl px-5 py-10">
+        <Link href="/lectures" className="text-[11px] text-muted-foreground transition-colors hover:text-primary">
+          ← كل الجامعات
+        </Link>
+        <header className="mt-6">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{su.nameAr}</h1>
+          <p className="mt-1 text-[11px] text-muted-foreground">تخصصات الماستر · {su.city}</p>
+        </header>
+        <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+          {su.specialties.map((s) => (
+            <li key={s.slug}>
+              <Link href={`/lectures/${slug}/${s.slug}`} className="block rounded-xl border border-border/50 px-4 py-3.5 transition-colors hover:border-primary/50">
+                <span className="block text-[13px] font-medium text-foreground">{s.name}</span>
+                <span className="mt-1 block text-[10px] text-muted-foreground/80">
+                  {s.level === "M1" ? "ماستر 1" : "ماستر 2"} · {s.modules.length} مقياس ·{" "}
+                  {s.modules.reduce((a, m) => a + m.files.length, 0)} ملف
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </main>
+    );
+  }
 
   const specialties = university.lectureSpecialties
     .map((s) => ({

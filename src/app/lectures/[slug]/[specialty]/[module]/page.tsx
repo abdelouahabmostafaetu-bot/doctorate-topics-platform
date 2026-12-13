@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { STATIC_LECTURE_UNIVERSITIES } from "@/lib/static-lectures";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,27 @@ const TYPE_LABEL: Record<string, string> = {
 
 async function getModule(slug: string, specialtySlug: string, moduleSlug: string) {
   const university = await prisma.university.findUnique({ where: { slug } });
-  if (!university) return null;
+  if (!university) {
+    const su = STATIC_LECTURE_UNIVERSITIES.find((x) => x.slug === slug);
+    const ss = su?.specialties.find((x) => x.slug === specialtySlug);
+    const sm = ss?.modules.find((x) => x.slug === moduleSlug);
+    if (!su || !ss || !sm) return null;
+    return {
+      university: { nameAr: su.nameAr },
+      specialty: { name: ss.name, level: ss.level },
+      module: {
+        name: sm.name,
+        semester: sm.semester,
+        resources: sm.files.map((f, i) => ({
+          id: String(i),
+          title: f.title,
+          type: f.type,
+          folderPath: "",
+          fileUrl: f.url,
+        })),
+      },
+    };
+  }
   const specialty = await prisma.lectureSpecialty.findFirst({
     where: {
       universityId: university.id,
