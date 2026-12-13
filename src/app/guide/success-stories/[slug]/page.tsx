@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { StoryFeedback } from "@/components/success-stories/story-feedback";
 import { ArticleContent } from "@/components/article-content";
+import { findStaticSuccessStory } from "@/lib/static-success-stories";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +13,13 @@ export default async function SuccessStoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const story = await prisma.successStory.findFirst({
+  const dbStory = await prisma.successStory.findFirst({
     where: { slug, published: true },
     include: { _count: { select: { likes: true } } },
   });
+  const story = dbStory ?? findStaticSuccessStory(slug);
   if (!story) notFound();
+  const isStatic = !dbStory;
   return (
     <main
       className="min-h-screen bg-[#f8fafc] px-5 py-8 dark:bg-background sm:px-8 sm:py-14"
@@ -57,11 +60,13 @@ export default async function SuccessStoryPage({
             {story.advice}
           </p>
         </section>
-        <StoryFeedback
-          slug={story.slug}
-          initialLikes={story._count.likes}
-          initialViews={story.viewCount}
-        />
+        {!isStatic && (
+          <StoryFeedback
+            slug={story.slug}
+            initialLikes={story._count.likes}
+            initialViews={story.viewCount}
+          />
+        )}
         <div className="mt-8 text-center">
           <Link
             href="/guide/success-stories/submit"

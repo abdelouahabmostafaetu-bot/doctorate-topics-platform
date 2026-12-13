@@ -1,15 +1,21 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { staticSuccessStories } from "@/lib/static-success-stories";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "قصص من الطريق إلى الدكتوراه | زاد الباحث" };
 
 export default async function SuccessStoriesPublicPage() {
-  const stories = await prisma.successStory.findMany({
+  const dbStories = await prisma.successStory.findMany({
     where: { published: true },
     orderBy: [{ position: "asc" }, { createdAt: "desc" }],
     include: { _count: { select: { likes: true } } },
   });
+  const dbSlugs = new Set(dbStories.map((story) => story.slug));
+  const stories = [
+    ...dbStories,
+    ...staticSuccessStories.filter((story) => !dbSlugs.has(story.slug)),
+  ].sort((a, b) => a.position - b.position);
 
   return (
     <main className="min-h-screen px-5 py-7 sm:px-8 sm:py-10" dir="rtl">
