@@ -17,9 +17,32 @@ export default async function SuccessStoryPage({
     where: { slug, published: true },
     include: { _count: { select: { likes: true } } },
   });
-  const story = dbStory ?? findStaticSuccessStory(slug);
+  let story = dbStory;
+  if (!story) {
+    const staticStory = findStaticSuccessStory(slug);
+    if (staticStory) {
+      // إدخال التجربة الثابتة إلى قاعدة البيانات عند أول فتح، ليعمل عداد القراءة والإعجاب
+      story = await prisma.successStory.upsert({
+        where: { slug },
+        update: {},
+        create: {
+          slug: staticStory.slug,
+          name: staticStory.name,
+          university: staticStory.university,
+          year: staticStory.year,
+          title: staticStory.title,
+          excerpt: staticStory.excerpt,
+          story: staticStory.story,
+          advice: staticStory.advice,
+          position: staticStory.position,
+          published: true,
+        },
+        include: { _count: { select: { likes: true } } },
+      });
+    }
+  }
   if (!story) notFound();
-  const isStatic = !dbStory;
+  const isStatic = false;
   return (
     <main
       className="min-h-screen bg-[#f8fafc] px-5 py-8 dark:bg-background sm:px-8 sm:py-14"
