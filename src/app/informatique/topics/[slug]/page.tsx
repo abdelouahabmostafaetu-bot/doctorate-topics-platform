@@ -87,7 +87,7 @@ export default async function InformatiqueTopicPage({
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <a
-            href={topic.pdfUrl}
+            href={topic.sourceUrl ?? topic.pdfUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
             className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition hover:border-primary hover:text-primary"
@@ -108,14 +108,18 @@ export default async function InformatiqueTopicPage({
         </div>
       </header>
 
-      <div className="mt-5 overflow-hidden rounded-xl border bg-card">
-        <iframe
-          src={topic.pdfUrl}
-          title={topic.title}
-          className="h-[78vh] w-full bg-white"
-          loading="lazy"
-        />
-      </div>
+      {topic.imageUrls && topic.imageUrls.length > 0 ? (
+        <div className="mt-5 space-y-4">
+          {topic.imageUrls.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt={`${topic.title} — صفحة ${i + 1}`} loading="lazy" className="w-full rounded-xl border bg-white" />
+          ))}
+        </div>
+      ) : topic.pdfUrl ? (
+        <div className="mt-5 overflow-hidden rounded-xl border bg-card">
+          <iframe src={topic.pdfUrl} title={topic.title} className="h-[78vh] w-full bg-white" loading="lazy" />
+        </div>
+      ) : null}
 
       {topic.solutionUrl && (
         <details className="group mt-5">
