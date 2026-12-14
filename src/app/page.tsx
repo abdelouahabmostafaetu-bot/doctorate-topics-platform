@@ -86,10 +86,23 @@ export default async function HomePage() {
         <div className="mt-6 grid grid-cols-6 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
           <Link
             href="/search"
-            className="hero-nav-btn hero-nav-primary col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-primary px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/25"
+            className="hero-nav-btn hero-nav-primary col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-blue-400/50 bg-transparent px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-lg hover:shadow-blue-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 dark:bg-transparent dark:text-blue-400"
           >
-            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-white/15 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
-              🔍
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-blue-500/10 text-blue-700 dark:text-blue-400 transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
             </span>
             <span className="relative z-10">تصفّح المواضيع</span>
           </Link>

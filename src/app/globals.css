@@ -794,13 +794,7 @@ html {
   animation: hero-nav-directional-fill 16s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.hero-nav-primary {
-  --nav-fill: 0 0% 100%;
-  --nav-fill-alpha: 0.16;
-}
-.dark .hero-nav-primary {
-  --nav-fill-alpha: 0.2;
-}
+.hero-nav-primary { --nav-fill: 217 91% 60%; }
 .hero-nav-sky { --nav-fill: 199 89% 48%; }
 .hero-nav-cyan { --nav-fill: 189 94% 43%; }
 .hero-nav-violet { --nav-fill: 258 90% 66%; }
