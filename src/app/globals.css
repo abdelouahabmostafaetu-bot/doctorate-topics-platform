@@ -770,3 +770,155 @@ html {
 @media (max-width: 900px) {
   .ws-back { display: inline-flex !important; }
 }
+
+/* ===== Homepage navigation buttons: sequential 4-direction accent fill ===== */
+.hero-nav-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+  --nav-fill-alpha: 0.14;
+}
+.dark .hero-nav-btn {
+  --nav-fill-alpha: 0.18;
+}
+.hero-nav-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background-color: hsl(var(--nav-fill, var(--primary)) / var(--nav-fill-alpha));
+  will-change: transform, opacity;
+  animation: hero-nav-directional-fill 16s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.hero-nav-primary {
+  --nav-fill: 0 0% 100%;
+  --nav-fill-alpha: 0.16;
+}
+.dark .hero-nav-primary {
+  --nav-fill-alpha: 0.2;
+}
+.hero-nav-sky { --nav-fill: 199 89% 48%; }
+.hero-nav-cyan { --nav-fill: 189 94% 43%; }
+.hero-nav-violet { --nav-fill: 258 90% 66%; }
+.hero-nav-emerald { --nav-fill: 160 84% 39%; }
+.hero-nav-blue { --nav-fill: 217 91% 60%; }
+.hero-nav-rose { --nav-fill: 350 89% 60%; }
+.hero-nav-amber { --nav-fill: 38 92% 50%; }
+
+@keyframes hero-nav-directional-fill {
+  /* 1. Left -> Right */
+  0% {
+    transform: translate3d(-101%, 0, 0);
+    opacity: 0;
+  }
+  2.5% {
+    transform: translate3d(-92%, 0, 0);
+    opacity: 1;
+  }
+  14% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 1;
+  }
+  19.5% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 1;
+  }
+  24% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 0;
+  }
+  24.99% {
+    transform: translate3d(0%, -101%, 0);
+    opacity: 0;
+  }
+
+  /* 2. Top -> Bottom */
+  25% {
+    transform: translate3d(0%, -101%, 0);
+    opacity: 0;
+  }
+  27.5% {
+    transform: translate3d(0%, -92%, 0);
+    opacity: 1;
+  }
+  39% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 1;
+  }
+  44.5% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 1;
+  }
+  49% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 0;
+  }
+  49.99% {
+    transform: translate3d(101%, 0%, 0);
+    opacity: 0;
+  }
+
+  /* 3. Right -> Left */
+  50% {
+    transform: translate3d(101%, 0%, 0);
+    opacity: 0;
+  }
+  52.5% {
+    transform: translate3d(92%, 0%, 0);
+    opacity: 1;
+  }
+  64% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 1;
+  }
+  69.5% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 1;
+  }
+  74% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 0;
+  }
+  74.99% {
+    transform: translate3d(0%, 101%, 0);
+    opacity: 0;
+  }
+
+  /* 4. Bottom -> Top */
+  75% {
+    transform: translate3d(0%, 101%, 0);
+    opacity: 0;
+  }
+  77.5% {
+    transform: translate3d(0%, 92%, 0);
+    opacity: 1;
+  }
+  89% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 1;
+  }
+  94.5% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 1;
+  }
+  99% {
+    transform: translate3d(0%, 0%, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(-101%, 0%, 0);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-nav-btn::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+

@@ -86,21 +86,21 @@ export default async function HomePage() {
         <div className="mt-6 grid grid-cols-6 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
           <Link
             href="/search"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-primary px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/25"
+            className="hero-nav-btn hero-nav-primary col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-primary px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/25"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-white/15 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-white/15 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🔍
             </span>
-            تصفّح المواضيع
+            <span className="relative z-10">تصفّح المواضيع</span>
           </Link>
           <Link
             href="/theses"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-sky-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-sky-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-lg hover:shadow-sky-500/15 dark:bg-transparent dark:text-sky-400"
+            className="hero-nav-btn hero-nav-sky col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-sky-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-sky-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-lg hover:shadow-sky-500/15 dark:bg-transparent dark:text-sky-400"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-sky-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-sky-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🎓
             </span>
-            أطروحات ومذكّرات
+            <span className="relative z-10">أطروحات ومذكّرات</span>
           </Link>
           {/* مخفي مؤقتًا إلى حين جاهزية صفحة مذكرات تخرج حول العالم
           <Link href="/international-theses" className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 rounded-full border border-indigo-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-indigo-700 shadow-sm transition hover:border-indigo-500 dark:bg-transparent dark:text-indigo-300">
@@ -109,51 +109,55 @@ export default async function HomePage() {
           */}
           <Link
             href="/competitions"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-cyan-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-cyan-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/15 dark:bg-transparent dark:text-cyan-400"
+            className="hero-nav-btn hero-nav-cyan col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-cyan-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-cyan-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/15 dark:bg-transparent dark:text-cyan-400"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-cyan-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-cyan-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🌍
             </span>
-            مسابقات رياضيات حول العالم
+            <span className="relative z-10">مسابقات رياضيات حول العالم</span>
           </Link>
           <Link
             href="/library"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-violet-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-violet-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-lg hover:shadow-violet-500/15 dark:bg-transparent dark:text-violet-400"
+            className="hero-nav-btn hero-nav-violet col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-violet-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-violet-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-lg hover:shadow-violet-500/15 dark:bg-transparent dark:text-violet-400"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-violet-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-violet-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               📚
             </span>
-            مكتبة الباحث
+            <span className="relative z-10">مكتبة الباحث</span>
           </Link>
           <Link
             href="/world"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-emerald-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-emerald-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/15 dark:bg-transparent dark:text-emerald-400"
+            className="hero-nav-btn hero-nav-emerald col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-emerald-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-emerald-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/15 dark:bg-transparent dark:text-emerald-400"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-emerald-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-emerald-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🌍
             </span>
-            مواضيع دكتوراه أجنبية
+            <span className="relative z-10">مواضيع دكتوراه أجنبية</span>
           </Link>
-          <Link href="/opportunities" className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 transition hover:border-blue-500 dark:bg-transparent dark:text-blue-300">
-            <span aria-hidden="true">🎓</span> فرص الدكتوراه والمنح
+          <Link
+            href="/opportunities"
+            className="hero-nav-btn hero-nav-blue col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 transition hover:border-blue-500 dark:bg-transparent dark:text-blue-300"
+          >
+            <span className="relative z-10" aria-hidden="true">🎓</span>
+            <span className="relative z-10">فرص الدكتوراه والمنح</span>
           </Link>
           <Link
             href="/review"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-rose-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-rose-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-400 hover:shadow-lg hover:shadow-rose-500/15 dark:bg-transparent dark:text-rose-400"
+            className="hero-nav-btn hero-nav-rose col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-rose-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-rose-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-400 hover:shadow-lg hover:shadow-rose-500/15 dark:bg-transparent dark:text-rose-400"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-rose-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-rose-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🧬
             </span>
-            تحليل امتحانات الدكتوراه
+            <span className="relative z-10">تحليل امتحانات الدكتوراه</span>
           </Link>
           <Link
             href="/coffee"
-            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-amber-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-amber-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/15 dark:bg-transparent dark:text-amber-400"
+            className="hero-nav-btn hero-nav-amber col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-amber-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-amber-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/15 dark:bg-transparent dark:text-amber-400"
           >
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-amber-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-amber-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               ☕
             </span>
-            قهوة الدكتوراه
+            <span className="relative z-10">قهوة الدكتوراه</span>
           </Link>
         </div>
       </section>
