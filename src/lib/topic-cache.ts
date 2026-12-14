@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { COUNTRY_META } from "@/lib/country-meta";
 import { COUNTRIES, fallbackCountry, isInternationalSlug } from "@/lib/countries";
 import type { Country } from "@/lib/countries";
+import { ensureStaticWorldTopics } from "@/lib/ensure-static-world-topics";
 
 export const TOPICS_TAG = "topics";
 
@@ -111,6 +112,7 @@ const COUNTRY_NAME_PREFIX = /^([A-Z]{2}) - /;
  */
 export const getWorldCountries = unstable_cache(
   async (): Promise<Country[]> => {
+    await ensureStaticWorldTopics();
     const universities = await prisma.university.findMany({
       select: { id: true, name: true },
     });

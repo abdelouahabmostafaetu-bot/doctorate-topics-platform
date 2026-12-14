@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getWorldCountries } from "@/lib/topic-cache";
 import { getTopicScope } from "@/lib/topic-scope";
 import { COUNTRIES, getCountryBySlug } from "@/lib/countries";
+import { ensureStaticWorldTopics } from "@/lib/ensure-static-world-topics";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 30;
@@ -50,6 +51,7 @@ export default async function CountrySearchPage({
   const country = getCountryBySlug(slug);
   if (!country) return notFound();
 
+  await ensureStaticWorldTopics();
   const [scope, worldCountries] = await Promise.all([
     getTopicScope(country.iso),
     getWorldCountries(),

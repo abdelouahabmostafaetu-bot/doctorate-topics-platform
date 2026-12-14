@@ -18,6 +18,7 @@ import { GuestTopicLimit } from "@/components/topics/guest-topic-limit";
 import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
+import { ensureStaticWorldTopics, isStaticWorldTopicSlug } from "@/lib/ensure-static-world-topics";
 import { canProxyTopicDocument, getOfficialTransferDocument, getProxyDocumentCandidates, getTopicDocument } from "@/lib/topic-document";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +67,14 @@ export default async function TopicPage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const topic = await getTopicBySlug(slug);
+  let topic = await getTopicBySlug(slug);
+  if (!topic && isStaticWorldTopicSlug(slug)) {
+    await ensureStaticWorldTopics();
+    topic = await prisma.topic.findUnique({
+      where: { slug },
+      include: { university: true, specialty: true },
+    });
+  }
   if (!topic || topic.status !== "published") notFound();
 
   const session = await auth();
