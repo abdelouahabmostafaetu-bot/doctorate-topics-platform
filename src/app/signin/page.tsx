@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
 import { AuthHeroLogo } from "@/components/auth/auth-hero-logo";
 import { LoginForm } from "@/components/auth/login-form";
+import { SocialButtons } from "@/components/auth/social-buttons";
 import { safeInternalPath } from "@/lib/safe-redirect";
 
 export const metadata = {
@@ -31,6 +32,16 @@ export default async function SignInPage({
         {sp.reason === "topic-limit" ? (
           <p className="mt-4 text-sm font-medium text-primary">
             سجّل الدخول لمتابعة تصفح المواضيع دون حدود
+          </p>
+        ) : null}
+        {sp.reason === "social-no-email" ? (
+          <p className="mt-4 text-sm font-medium text-destructive">
+            حسابك الاجتماعي لا يشارك إيميلًا، أنشئ حسابًا بالإيميل بدلًا من ذلك
+          </p>
+        ) : null}
+        {sp.reason === "social-failed" || sp.reason === "social-unavailable" ? (
+          <p className="mt-4 text-sm font-medium text-destructive">
+            تعذّر الدخول بهذا الحساب الآن، جرّب طريقة أخرى
           </p>
         ) : null}
         {sp.reason === "auth-required" ? (
@@ -73,6 +84,9 @@ export default async function SignInPage({
           المتابعة بحساب Google
         </button>
       </form>
+
+      {/* أزرار اجتماعية صغيرة عبر Appwrite — تحت زر Google الكبير */}
+      <SocialButtons callbackUrl={callbackUrl} />
 
       {/* فاصل خفيف */}
       <div className="my-7 flex items-center gap-3">

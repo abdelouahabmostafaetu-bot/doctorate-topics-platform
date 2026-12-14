@@ -8,6 +8,7 @@ import { authConfig } from "./auth.config";
 import { usernameToEmail, USERNAME_REGEX } from "@/lib/username";
 import { verifyPrivateFactors } from "@/lib/private-access/verify";
 import { extractRequestMetaFromHeaders, getRequestMeta } from "@/lib/request-meta";
+import { hashToken, verifyToken } from "@/lib/appwrite-auth";
 
 const OBJECT_ID_REGEX = /^[a-f\d]{24}$/i;
 
@@ -292,9 +293,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             role: true,
             image: true,
             blocked: true,
+            verificationRequired: true,
+            emailVerified: true,
+            phoneVerified: true,
           },
         });
         if (!user?.passwordHash || user.blocked) return null;
+        if (
+          user.verificationRequired &&
+          !user.emailVerified &&
+          !user.phoneVerified
+        ) {
+          return null;
+        }
 
         const valid = await bcrypt.compare(password, user.passwordHash);
         if (!valid) return null;
@@ -306,6 +317,37 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           role: user.role,
           image: user.image ?? undefined,
           blocked: user.blocked,
+        };
+      },
+    }),
+    Credentials({
+      id: "appwrite-bridge",
+      name: "جسر Appwrite",
+      credentials: { token: { type: "text" } },
+      async authorize(credentials) {
+        const token = String(credentials?.token ?? "");
+        const payload = verifyToken<{ uid: string; purpose: string }>(token);
+        if (!payload || payload.purpose !== "bridge") return null;
+        const user = await prisma.user.findUnique({
+          where: { id: payload.uid },
+          select: {
+            id: true, name: true, email: true, role: true, image: true,
+            blocked: true, bridgeTokenHash: true, bridgeTokenExpiresAt: true,
+          },
+        });
+        if (
+          !user || user.blocked ||
+          user.bridgeTokenHash !== hashToken(token) ||
+          !user.bridgeTokenExpiresAt ||
+          user.bridgeTokenExpiresAt < new Date()
+        ) return null;
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { bridgeTokenHash: null, bridgeTokenExpiresAt: null },
+        });
+        return {
+          id: user.id, name: user.name, email: user.email,
+          role: user.role, image: user.image ?? undefined, blocked: user.blocked,
         };
       },
     }),

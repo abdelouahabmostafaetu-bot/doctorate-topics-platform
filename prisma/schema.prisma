@@ -200,6 +200,13 @@ model User {
   userType       String?
   image          String?
   emailVerified  DateTime?
+  realEmail      String? // إيميل حقيقي للتحقق (حسابات اسم المستخدم إيميلها داخلي)
+  phone          String? // رقم جزائري +213 للتحقق
+  phoneVerified  DateTime?
+  appwriteUserId String? // مستخدم الظل في Appwrite Auth
+  verificationRequired Boolean @default(false) // حسابات جديدة فقط عند تفعيل التحقق
+  bridgeTokenHash String? // رمز جسر دخول اجتماعي أحادي الاستعمال (مجزأ)
+  bridgeTokenExpiresAt DateTime?
   points         Int            @default(0)
   signupIp       String?
   lastIp         String?

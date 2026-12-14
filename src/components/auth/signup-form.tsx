@@ -10,6 +10,8 @@ const initialState: SignupFormState = {};
 const TURNSTILE_ENABLED = Boolean(
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 );
+const VERIFY_ENABLED =
+  process.env.NEXT_PUBLIC_APPWRITE_AUTH_ENABLED === "true";
 
 export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const [state, formAction, pending] = useActionState(
@@ -29,6 +31,7 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   }, [state.error]);
 
   const waitingForToken = TURNSTILE_ENABLED && !humanToken;
+  const [verifyMethod, setVerifyMethod] = useState<"email" | "phone">("email");
 
   return (
     <form action={formAction} className="w-full space-y-6 text-right">
@@ -81,6 +84,37 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
           className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
         />
       </label>
+
+      {VERIFY_ENABLED && (
+        <fieldset>
+          <legend className="text-xs font-semibold text-muted-foreground">
+            التحقق من الحساب
+          </legend>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full border px-3 py-2 text-sm transition has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold">
+              <input type="radio" name="verifyMethod" value="email" checked={verifyMethod === "email"} onChange={() => setVerifyMethod("email")} className="accent-[hsl(var(--primary))]" />
+              بالإيميل
+            </label>
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full border px-3 py-2 text-sm transition has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold">
+              <input type="radio" name="verifyMethod" value="phone" checked={verifyMethod === "phone"} onChange={() => setVerifyMethod("phone")} className="accent-[hsl(var(--primary))]" />
+              برقم هاتف جزائري
+            </label>
+          </div>
+          {verifyMethod === "email" ? (
+            <label className="mt-4 block text-xs font-semibold text-muted-foreground">
+              إيميلك
+              <input name="contactEmail" type="email" dir="ltr" required autoComplete="email" placeholder="you@example.com" className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">سنرسل إليه رمز تحقق من 6 أرقام</span>
+            </label>
+          ) : (
+            <label className="mt-4 block text-xs font-semibold text-muted-foreground">
+              رقم هاتفك الجزائري
+              <input name="contactPhone" type="tel" dir="ltr" required autoComplete="tel" placeholder="05xxxxxxxx" className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">أرقام جزائرية فقط — سنرسل إليه رمز تحقق</span>
+            </label>
+          )}
+        </fieldset>
+      )}
 
       <fieldset>
         <legend className="text-xs font-semibold text-muted-foreground">

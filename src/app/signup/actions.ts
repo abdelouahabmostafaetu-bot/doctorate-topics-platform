@@ -9,6 +9,17 @@ import { safeInternalPath } from "@/lib/safe-redirect";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { isRateLimited, recordHit } from "@/lib/rate-limit";
 import { getRequestMeta } from "@/lib/request-meta";
+import { redirect } from "next/navigation";
+import {
+  appwriteAuthEnabled,
+  createShadowUser,
+  isValidEmail,
+  newAppwriteUserId,
+  normalizeAlgerianPhone,
+  sendEmailCode,
+  sendPhoneCode,
+  signToken,
+} from "@/lib/appwrite-auth";
 
 export type SignupFormState = { error?: string };
 
@@ -58,6 +69,30 @@ export async function registerAction(
     return { error: "يجب الموافقة على شروط الاستخدام لإنشاء الحساب" };
   }
 
+  // التحقق عند إنشاء الحساب: إيميل أو رقم هاتف جزائري فقط (عند التفعيل)
+  const verifyEnabled = appwriteAuthEnabled();
+  const verifyMethod = formData.get("verifyMethod");
+  const contactEmail = ((formData.get("contactEmail") as string) || "").trim().toLowerCase();
+  const contactPhoneRaw = ((formData.get("contactPhone") as string) || "").trim();
+  let realEmail: string | null = null;
+  let phone: string | null = null;
+  if (verifyEnabled) {
+    if (verifyMethod === "phone") {
+      phone = normalizeAlgerianPhone(contactPhoneRaw);
+      if (!phone) return { error: "أدخل رقم هاتف جزائريًا صحيحًا يبدأ بـ 05 أو 06 أو 07" };
+    } else {
+      if (!isValidEmail(contactEmail)) return { error: "أدخل إيميلًا صحيحًا للتحقق من حسابك" };
+      realEmail = contactEmail;
+    }
+    const taken = await prisma.user.findFirst({
+      where: realEmail
+        ? { OR: [{ email: realEmail }, { realEmail }] }
+        : { phone: phone as string },
+      select: { id: true },
+    });
+    if (taken) return { error: "هذا الإيميل أو الرقم مربوط بحساب آخر" };
+  }
+
   const meta = await getRequestMeta();
   const ip = meta.ip ?? "unknown";
 
@@ -88,7 +123,7 @@ export async function registerAction(
 
   const now = new Date();
   const passwordHash = await bcrypt.hash(password, 10);
-  await prisma.user.create({
+  const createdUser = await prisma.user.create({
     data: {
       email,
       name: username,
@@ -100,9 +135,39 @@ export async function registerAction(
       lastCountry: meta.country,
       lastCity: meta.city,
       lastSeenAt: now,
+      ...(verifyEnabled
+        ? { realEmail, phone, verificationRequired: true }
+        : {}),
     },
   });
   recordHit(rateKey, SIGNUP_WINDOW_MS);
+
+  if (verifyEnabled) {
+    const appwriteUserId = newAppwriteUserId();
+    await prisma.user.update({
+      where: { id: createdUser.id },
+      data: { appwriteUserId },
+    });
+    const pending = signToken(
+      { uid: createdUser.id, purpose: "verify", callbackUrl },
+      60 * 60,
+    );
+    try {
+      await createShadowUser({
+        userId: appwriteUserId,
+        email: realEmail || undefined,
+        phone: phone || undefined,
+        name: username,
+        password,
+      });
+      if (phone) await sendPhoneCode(appwriteUserId, phone);
+      else if (realEmail) await sendEmailCode(appwriteUserId, realEmail);
+    } catch {
+      // فشل الإرسال: تحويل مباشر إلى التحقق بالإيميل دون إعادة إرسال
+      redirect(`/verify?token=${encodeURIComponent(pending)}&step=email&error=code`);
+    }
+    redirect(`/verify?token=${encodeURIComponent(pending)}&step=code`);
+  }
 
   try {
     await signIn("credentials", {
