@@ -14,6 +14,7 @@ const PROXY_HOSTS = new Set([
   "www.ime.unicamp.br", "www.math.arizona.edu", "www.math.mcgill.ca",
   "www.math.uwo.ca", "www.mcgill.ca", "www.mun.ca",
   "agreg.org", // هيئة تحكيم الأغريغاسيون الفرنسية — مواضيع رسمية PDF
+  "finfo.usthb.dz", "staff.univ-batna2.dz", // جامعات جزائرية — مواضيع دكتوراه إعلام آلي رسمية PDF
   ...WORLD_PDF_HOSTS,
 ]);
 

@@ -26,6 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.7,
         })),
     ]),
+    { url: `${BASE}/informatique`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/informatique/topics`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/informatique/universities`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/world`, changeFrequency: "daily", priority: 0.8 },
     ...COUNTRIES.map((country) => ({
       url: `${BASE}/world/${country.slug}`,

@@ -134,6 +134,15 @@ export default async function HomePage() {
             </span>
             مواضيع دكتوراه أجنبية
           </Link>
+          <Link
+            href="/informatique"
+            className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-teal-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-teal-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/15 dark:bg-transparent dark:text-teal-400"
+          >
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-teal-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+              💻
+            </span>
+            قسم الإعلام الآلي
+          </Link>
           <Link href="/opportunities" className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 transition hover:border-blue-500 dark:bg-transparent dark:text-blue-300">
             <span aria-hidden="true">🎓</span> فرص الدكتوراه والمنح
           </Link>
