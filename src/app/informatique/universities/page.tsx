@@ -7,6 +7,7 @@ import {
 } from "@/lib/static-informatique-topics";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "جامعات الإعلام الآلي — مواضيع الدكتوراه | DocMath DZ",
   description:
     "جامعات جزائرية تتوفر مواضيع مسابقات دكتوراه الإعلام الآلي الخاصة بها في DocMath DZ، مصنفة حسب الجامعة والسنة والتخصص.",

@@ -8,6 +8,7 @@ import {
 } from "@/lib/static-informatique-topics";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "تصفح مواضيع دكتوراه الإعلام الآلي | DocMath DZ",
   description:
     "تصفح مواضيع مسابقات دكتوراه الإعلام الآلي في الجزائر مع البحث والتصفية حسب الجامعة والسنة والتخصص والحلول، بقارئ PDF رسمي.",

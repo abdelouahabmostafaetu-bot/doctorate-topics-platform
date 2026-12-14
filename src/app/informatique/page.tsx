@@ -8,6 +8,7 @@ import {
 } from "@/lib/static-informatique-topics";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "الإعلام الآلي — مواضيع مسابقات الدكتوراه في الجزائر | DocMath DZ",
   description:
     "قسم الإعلام الآلي داخل DocMath DZ: مواضيع مسابقات دكتوراه الإعلام الآلي في الجزائر بقارئ PDF رسمي، مصنفة حسب الجامعة والسنة والتخصص، مع الحلول حيث توفرت.",

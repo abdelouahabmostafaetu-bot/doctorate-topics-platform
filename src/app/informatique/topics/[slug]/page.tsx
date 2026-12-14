@@ -17,6 +17,7 @@ export async function generateMetadata({
   const topic = INFORMATIQUE_TOPICS.find((t) => t.slug === slug);
   if (!topic) return {};
   return {
+    robots: { index: false, follow: false },
     title: `${topic.title} | الإعلام الآلي — DocMath DZ`,
     description: `موضوع مسابقة دكتوراه الإعلام الآلي ${topic.year} في ${topic.universityAr} — ${topic.specialtyAr}، ملف PDF رسمي بقارئ مباشر${topic.hasSolution ? " مع الحل النموذجي" : ""}.`,
     alternates: { canonical: `https://docmathdz.dev/informatique/topics/${topic.slug}` },

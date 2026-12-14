@@ -93,13 +93,6 @@ export async function Header() {
           </span>{" "}
           <span className="text-xs font-semibold">الرئيسية</span>
         </Link>
-        <Link
-          href="/informatique"
-          title="قسم الإعلام الآلي"
-          className="rounded-full border px-3 py-1 text-xs font-semibold transition hover:border-primary hover:text-primary"
-        >
-          الإعلام الآلي
-        </Link>
 
         {/* يسار: الوضع الداكن + إدارة + النقاط + الصورة */}
         <div className="flex items-center gap-1">
