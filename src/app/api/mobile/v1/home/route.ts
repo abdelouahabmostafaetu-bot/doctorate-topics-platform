@@ -11,10 +11,10 @@ export function OPTIONS() {
 // بيانات الشاشة الرئيسية: إحصاءات وأحدث المواضيع وأقرب الإعلانات
 export async function GET() {
   try {
-    const [topicsCount, universitiesCount, specialtiesCount, latestTopics] = await Promise.all([
+    const [topicsCount, universityGroups, specialtyGroups, latestTopics] = await Promise.all([
       prisma.topic.count({ where: { status: "published" } }),
-      prisma.university.count(),
-      prisma.specialty.count(),
+      prisma.topic.groupBy({ by: ["universityId"], where: { status: "published" } }),
+      prisma.topic.groupBy({ by: ["specialtyId"], where: { status: "published" } }),
       prisma.topic.findMany({
         where: { status: "published" },
         select: topicSummarySelect,
@@ -55,7 +55,12 @@ export async function GET() {
 
     return mobileJson({
       data: {
-        stats: { topicsCount, universitiesCount, specialtiesCount, problemsCount },
+        stats: {
+          topicsCount,
+          universitiesCount: universityGroups.length,
+          specialtiesCount: specialtyGroups.length,
+          problemsCount,
+        },
         latestTopics: latestTopics.map(topicSummary),
         announcements,
       },
