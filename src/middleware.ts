@@ -67,6 +67,7 @@ function isPublicStaticBypass(pathname: string): boolean {
 
 function isScraperExemptPath(pathname: string): boolean {
   return (
+    pathname.startsWith("/api/mobile/") ||
     pathname.startsWith("/api/auth") ||
     pathname === "/api/presence" ||
     pathname.startsWith("/api/presence/") ||
@@ -144,7 +145,8 @@ export default function middleware(req: NextRequest) {
   const ip = extractClientIp(req.headers);
 
   // Rule 3 — حظر الطلبات الخالية من User-Agent على جميع مسارات التطبيق والـ API
-  if (!ua) {
+  // (واجهة الموبايل العامة مستثناة: عملاء التطبيق قد لا يرسلون User-Agent)
+  if (!ua && !pathname.startsWith("/api/mobile/")) {
     return new NextResponse("Forbidden", { status: 403 });
   }
 

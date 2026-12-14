@@ -27,6 +27,8 @@ export function isPublicReadRequest(pathname: string, method: string): boolean {
     pathname === "/coffee" ||
     pathname === "/dz-news" ||
     /^\/dz-news\/[^/]+\/?$/.test(pathname) ||
-    /^\/topics\/[^/]+\/?$/.test(pathname)
+    /^\/topics\/[^/]+\/?$/.test(pathname) ||
+    // واجهة بيانات الموبايل العامة للقراءة فقط (تطبيق أندرويد)
+    /^\/api\/mobile\/v1(\/.*)?$/.test(pathname)
   );
 }
