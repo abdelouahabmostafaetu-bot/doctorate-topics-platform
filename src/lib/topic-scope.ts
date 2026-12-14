@@ -85,9 +85,13 @@ export const getTopicScope = unstable_cache(
       : [];
 
     return {
-      universities: candidateUniversities.filter((university) =>
-        usedUniversityIds.has(university.id),
-      ),
+      // الدول الأجنبية: كل الجامعات المضافة تظهر حتى دون مواضيع بعد
+      universities:
+        scope === "local"
+          ? candidateUniversities.filter((university) =>
+              usedUniversityIds.has(university.id),
+            )
+          : candidateUniversities,
       specialties,
       years: [...new Set(topics.map((topic) => topic.year))].sort((a, b) => b - a),
     };

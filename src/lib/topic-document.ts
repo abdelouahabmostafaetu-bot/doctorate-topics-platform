@@ -1,5 +1,6 @@
 import { isIP } from "node:net";
 import { correctedOfficialSource } from "@/lib/official-source-corrections";
+import { WORLD_PDF_HOSTS } from "@/lib/static-world-pdf-topics";
 
 /** Direct PDF sources used by the foreign-topic imports. Never accept a URL from a request. */
 const PROXY_HOSTS = new Set([
@@ -13,6 +14,7 @@ const PROXY_HOSTS = new Set([
   "www.ime.unicamp.br", "www.math.arizona.edu", "www.math.mcgill.ca",
   "www.math.uwo.ca", "www.mcgill.ca", "www.mun.ca",
   "agreg.org", // هيئة تحكيم الأغريغاسيون الفرنسية — مواضيع رسمية PDF
+  ...WORLD_PDF_HOSTS,
 ]);
 
 type DocumentTopic = {

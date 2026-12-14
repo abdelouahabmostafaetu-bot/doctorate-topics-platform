@@ -150,7 +150,7 @@ export const getWorldCountries = unstable_cache(
 
     const metaOrder = Object.keys(COUNTRY_META);
     const codes = [...idsByCode.entries()]
-      .filter(([, ids]) => ids.some((id) => withPublished.has(id)))
+      .filter(([code, ids]) => ids.some((id) => withPublished.has(id)) || code in COUNTRY_META)
       .map(([code]) => code)
       .sort((a, b) => {
         const indexA = metaOrder.indexOf(a);

@@ -156,6 +156,18 @@ export default async function CountrySearchPage({
         {hasAnyFilter && <Link href={`/world/${countrySlug}`} className="text-[11px] text-muted-foreground transition hover:text-destructive">✕ مسح</Link>}
       </form>
 
+      {scope.universities.length > 0 && (
+        <details className="mt-4">
+          <summary className="cursor-pointer text-xs font-semibold">🏛️ جامعات {country.nameAr} ({scope.universities.length})</summary>
+          <ul className="mt-2 grid gap-x-4 gap-y-1 text-[11px] text-muted-foreground sm:grid-cols-2">
+            {scope.universities.map((item) => (
+              <li key={item.slug} className="truncate">
+                <Link href={`/world/${countrySlug}?university=${item.slug}`} className="transition hover:text-primary">{item.nameAr}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <div className="mt-4 h-px bg-gradient-to-l from-primary/40 via-border to-transparent" />
       {topics.length === 0 ? (
         <p className="py-16 text-center text-sm text-muted-foreground">{hasAnyFilter ? "لا توجد مواضيع مطابقة — أزل بعض الفلاتر" : `لا توجد مواضيع منشورة لـ${country.nameAr} بعد`}</p>
