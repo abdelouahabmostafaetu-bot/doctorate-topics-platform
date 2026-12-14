@@ -7,7 +7,7 @@ import { safeInternalPath } from "@/lib/safe-redirect";
 import { isRateLimited, recordHit } from "@/lib/rate-limit";
 import {
   hashToken,
-  isValidEmail,
+  isGmailEmail,
   sendEmailCode,
   signToken,
   updateShadowEmail,
@@ -73,7 +73,7 @@ export async function submitEmailAction(formData: FormData) {
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const payload = pendingUser(token);
   if (!payload) redirect("/signup");
-  if (!isValidEmail(email)) {
+  if (!isGmailEmail(email)) {
     redirect(`/verify?token=${encodeURIComponent(token)}&step=email&error=email`);
   }
   const user = await prisma.user.findUnique({ where: { id: payload.uid } });

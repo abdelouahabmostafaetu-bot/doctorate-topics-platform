@@ -44,6 +44,14 @@ export function isValidEmail(raw: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw.trim());
 }
 
+/** إيميلات التحقق: Gmail فقط، لمنع الإيميلات الوهمية والمؤقتة */
+export function isGmailEmail(raw: string): boolean {
+  const email = raw.trim().toLowerCase();
+  if (!isValidEmail(email)) return false;
+  const at = email.lastIndexOf("@");
+  return email.slice(at + 1) === "gmail.com" && at > 0;
+}
+
 async function appwriteFetch(
   path: string,
   init: { method?: string; body?: unknown; session?: string; admin?: boolean },

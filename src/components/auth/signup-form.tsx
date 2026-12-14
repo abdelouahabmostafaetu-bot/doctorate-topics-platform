@@ -32,18 +32,63 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
 
   const waitingForToken = TURNSTILE_ENABLED && !humanToken;
   const [verifyMethod, setVerifyMethod] = useState<"email" | "phone">("email");
+  // قيم محفوظة في العميل حتى لا يضيع النموذج عند أي خطأ — كلمة المرور وحدها تُمسح
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [userType, setUserType] = useState<"student" | "teacher">("student");
+  const [agree, setAgree] = useState(false);
+  const [clientError, setClientError] = useState<string | null>(null);
+
+  // استرجاع القيم التي أعادها الخادم مع الخطأ
+  useEffect(() => {
+    if (!state.values) return;
+    setUsername(state.values.username);
+    setUserType(state.values.userType === "teacher" ? "teacher" : "student");
+    setVerifyMethod(state.values.verifyMethod === "phone" ? "phone" : "email");
+    setContactEmail(state.values.contactEmail);
+    setContactPhone(state.values.contactPhone);
+    setAgree(state.values.agree);
+    setPassword("");
+    setConfirmPassword("");
+  }, [state.values]);
+
+  // تحقق فوري قبل الإرسال: كلمة المرور وGmail — دون فقدان أي حقل
+  function validateBeforeSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const fail = (msg: string) => {
+      e.preventDefault();
+      setClientError(msg);
+      setPassword("");
+      setConfirmPassword("");
+    };
+    if (password.length < 6)
+      return fail("كلمة المرور يجب أن تكون 6 أحرف على الأقل — أعد كتابة كلمة المرور فقط");
+    if (password !== confirmPassword)
+      return fail("كلمتا المرور غير متطابقتين — أعد كتابة كلمة المرور فقط");
+    if (VERIFY_ENABLED && verifyMethod === "email") {
+      const email = contactEmail.trim().toLowerCase();
+      const at = email.lastIndexOf("@");
+      if (at <= 0 || email.slice(at + 1) !== "gmail.com")
+        return fail("نقبل إيميلات Gmail فقط — أدخل إيميلًا ينتهي بـ @gmail.com");
+    }
+    setClientError(null);
+  }
 
   return (
-    <form action={formAction} className="w-full space-y-6 text-right">
+    <form action={formAction} onSubmit={validateBeforeSubmit} className="w-full space-y-6 text-right">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
-      {state.error && (
-        <p className="text-center text-xs text-destructive">{state.error}</p>
+      {(clientError || state.error) && (
+        <p className="text-center text-xs text-destructive">{clientError || state.error}</p>
       )}
 
       <label className="block text-xs font-semibold text-muted-foreground">
         اسم المستخدم
         <input
           name="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
           dir="ltr"
           required
           minLength={3}
@@ -61,6 +106,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
         كلمة المرور
         <input
           name="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           type="password"
           dir="ltr"
           required
@@ -75,6 +122,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
         تأكيد كلمة المرور
         <input
           name="confirmPassword"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
           type="password"
           dir="ltr"
           required
@@ -103,13 +152,13 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
           {verifyMethod === "email" ? (
             <label className="mt-4 block text-xs font-semibold text-muted-foreground">
               إيميلك
-              <input name="contactEmail" type="email" dir="ltr" required autoComplete="email" placeholder="you@example.com" className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />
-              <span className="mt-1 block text-xs font-normal text-muted-foreground">سنرسل إليه رمز تحقق من 6 أرقام</span>
+              <input name="contactEmail" type="email" dir="ltr" required autoComplete="email" placeholder="you@gmail.com" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">نقبل Gmail فقط — سنرسل إليه رمز تحقق من 6 أرقام</span>
             </label>
           ) : (
             <label className="mt-4 block text-xs font-semibold text-muted-foreground">
               رقم هاتفك الجزائري
-              <input name="contactPhone" type="tel" dir="ltr" required autoComplete="tel" placeholder="05xxxxxxxx" className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />
+              <input name="contactPhone" type="tel" dir="ltr" required autoComplete="tel" placeholder="05xxxxxxxx" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />
               <span className="mt-1 block text-xs font-normal text-muted-foreground">أرقام جزائرية فقط — سنرسل إليه رمز تحقق</span>
             </label>
           )}
@@ -126,7 +175,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
               type="radio"
               name="userType"
               value="student"
-              defaultChecked
+              checked={userType === "student"}
+              onChange={() => setUserType("student")}
               className="accent-[hsl(var(--primary))]"
             />
             طالب
@@ -136,6 +186,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
               type="radio"
               name="userType"
               value="teacher"
+              checked={userType === "teacher"}
+              onChange={() => setUserType("teacher")}
               className="accent-[hsl(var(--primary))]"
             />
             أستاذ
@@ -147,6 +199,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
         <input
           type="checkbox"
           name="agree"
+          checked={agree}
+          onChange={(e) => setAgree(e.target.checked)}
           required
           className="accent-[hsl(var(--primary))]"
         />

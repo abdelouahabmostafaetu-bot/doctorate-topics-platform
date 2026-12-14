@@ -4,7 +4,7 @@ export const metadata = { title: "التحقق من الحساب — DocMath DZ"
 
 const ERRORS: Record<string, string> = {
   code: "الرمز غير صحيح أو منتهٍ. سنتحقق الآن عبر إيميلك: أدخل إيميلك وسنرسل إليه رمزًا.",
-  email: "أدخل إيميلًا صحيحًا.",
+  email: "نقبل إيميلات Gmail فقط — أدخل إيميلًا ينتهي بـ @gmail.com.",
   taken: "هذا الإيميل مربوط بحساب آخر، أدخل إيميلًا آخر.",
   send: "تعذّر إرسال الرمز إلى هذا الإيميل، تحقق منه وحاول بإيميل آخر.",
   rate: "محاولات كثيرة. سنتحقق الآن عبر إيميلك: أدخل إيميلك وسنرسل إليه رمزًا.",
@@ -38,7 +38,7 @@ export default async function VerifyPage({
               dir="ltr"
               required
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="you@gmail.com"
               className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary"
             />
           </label>

@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import {
   appwriteAuthEnabled,
   createShadowUser,
-  isValidEmail,
+  isGmailEmail,
   newAppwriteUserId,
   normalizeAlgerianPhone,
   sendEmailCode,
@@ -21,7 +21,17 @@ import {
   signToken,
 } from "@/lib/appwrite-auth";
 
-export type SignupFormState = { error?: string };
+export type SignupFormState = {
+  error?: string;
+  values?: {
+    username: string;
+    userType: string;
+    verifyMethod: string;
+    contactEmail: string;
+    contactPhone: string;
+    agree: boolean;
+  };
+};
 
 const SIGNUP_LIMIT = 3;
 const SIGNUP_WINDOW_MS = 60 * 60_000;
@@ -49,39 +59,48 @@ export async function registerAction(
   const userType = formData.get("userType");
   const agree = formData.get("agree");
   const callbackUrl = safeInternalPath(formData.get("callbackUrl"));
+  const verifyMethod = formData.get("verifyMethod");
+  const contactEmail = ((formData.get("contactEmail") as string) || "").trim().toLowerCase();
+  const contactPhoneRaw = ((formData.get("contactPhone") as string) || "").trim();
+  // عند أي خطأ نعيد القيم الآمنة فقط حتى لا يعيد المستخدم كتابة كل شيء
+  const fail = (error: string): SignupFormState => ({
+    error,
+    values: {
+      username,
+      userType: typeof userType === "string" ? userType : "student",
+      verifyMethod: verifyMethod === "phone" ? "phone" : "email",
+      contactEmail,
+      contactPhone: contactPhoneRaw,
+      agree: Boolean(agree),
+    },
+  });
 
   if (!USERNAME_REGEX.test(username)) {
-    return {
-      error:
-        "اسم المستخدم يجب أن يكون بين 3 و20 حرفًا لاتينيًا أو أرقامًا أو الرموز _ . - فقط (بدون مسافات)",
-    };
+    return fail("اسم المستخدم يجب أن يكون بين 3 و20 حرفًا لاتينيًا أو أرقامًا أو الرموز _ . - فقط (بدون مسافات)");
   }
   if (password.length < 6) {
-    return { error: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" };
+    return fail("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
   }
   if (password !== confirmPassword) {
-    return { error: "كلمتا المرور غير متطابقتين" };
+    return fail("كلمتا المرور غير متطابقتين — أعد كتابة كلمة المرور فقط");
   }
   if (userType !== "teacher" && userType !== "student") {
-    return { error: "اختر صفتك: طالب أو أستاذ" };
+    return fail("اختر صفتك: طالب أو أستاذ");
   }
   if (!agree) {
-    return { error: "يجب الموافقة على شروط الاستخدام لإنشاء الحساب" };
+    return fail("يجب الموافقة على شروط الاستخدام لإنشاء الحساب");
   }
 
   // التحقق عند إنشاء الحساب: إيميل أو رقم هاتف جزائري فقط (عند التفعيل)
   const verifyEnabled = appwriteAuthEnabled();
-  const verifyMethod = formData.get("verifyMethod");
-  const contactEmail = ((formData.get("contactEmail") as string) || "").trim().toLowerCase();
-  const contactPhoneRaw = ((formData.get("contactPhone") as string) || "").trim();
   let realEmail: string | null = null;
   let phone: string | null = null;
   if (verifyEnabled) {
     if (verifyMethod === "phone") {
       phone = normalizeAlgerianPhone(contactPhoneRaw);
-      if (!phone) return { error: "أدخل رقم هاتف جزائريًا صحيحًا يبدأ بـ 05 أو 06 أو 07" };
+      if (!phone) return fail("أدخل رقم هاتف جزائريًا صحيحًا يبدأ بـ 05 أو 06 أو 07");
     } else {
-      if (!isValidEmail(contactEmail)) return { error: "أدخل إيميلًا صحيحًا للتحقق من حسابك" };
+      if (!isGmailEmail(contactEmail)) return fail("نقبل إيميلات Gmail فقط — أدخل إيميلًا ينتهي بـ @gmail.com");
       realEmail = contactEmail;
     }
     const taken = await prisma.user.findFirst({
@@ -90,7 +109,7 @@ export async function registerAction(
         : { phone: phone as string },
       select: { id: true },
     });
-    if (taken) return { error: "هذا الإيميل أو الرقم مربوط بحساب آخر" };
+    if (taken) return fail("هذا الإيميل أو الرقم مربوط بحساب آخر");
   }
 
   const meta = await getRequestMeta();
@@ -98,18 +117,14 @@ export async function registerAction(
 
   const human = await verifyTurnstile(readTurnstileToken(formData), ip);
   if (!human.ok) {
-    return {
-      error: "تعذّر التحقق من أنك إنسان — أعد تحميل الصفحة وحاول مجددًا",
-    };
+    return fail("تعذّر التحقق من أنك إنسان — أعد تحميل الصفحة وحاول مجددًا");
   }
 
   const rateKey = `signup:${ip}`;
   const gate = isRateLimited(rateKey, SIGNUP_LIMIT);
   if (gate.limited) {
     const minutes = Math.ceil(gate.retryAfterSec / 60);
-    return {
-      error: `تم إنشاء حسابات كثيرة من هذا الجهاز مؤخرًا — أعد المحاولة بعد ${minutes} دقيقة`,
-    };
+    return fail(`تم إنشاء حسابات كثيرة من هذا الجهاز مؤخرًا — أعد المحاولة بعد ${minutes} دقيقة`);
   }
 
   const email = usernameToEmail(username);
@@ -118,7 +133,7 @@ export async function registerAction(
     select: { id: true },
   });
   if (existing) {
-    return { error: "اسم المستخدم محجوز — اختر اسمًا آخر" };
+    return fail("اسم المستخدم محجوز — اختر اسمًا آخر");
   }
 
   const now = new Date();
@@ -177,7 +192,7 @@ export async function registerAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: "تم إنشاء الحساب — سجّل الدخول الآن من صفحة الدخول" };
+      return fail("تم إنشاء الحساب — سجّل الدخول الآن من صفحة الدخول");
     }
     throw error;
   }
