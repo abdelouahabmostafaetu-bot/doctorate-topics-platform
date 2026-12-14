@@ -8,6 +8,7 @@ let seeding: Promise<void> | null = null;
 
 async function seed(): Promise<void> {
   for (const topic of STATIC_WORLD_TOPICS) {
+   try {
     const existing = await prisma.topic.findUnique({
       where: { slug: topic.slug },
       select: { id: true },
@@ -50,6 +51,9 @@ async function seed(): Promise<void> {
         status: "published",
       },
     });
+   } catch (error) {
+     console.error("static world topic seed failed", topic.slug, error);
+   }
   }
 }
 
