@@ -170,7 +170,7 @@ export default async function CountrySearchPage({
                   <span className="block truncate text-sm font-medium transition group-hover:text-primary">{topic.university.nameAr}</span>
                   <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                     {topic.specialty.nameAr} · {examTypeLabel[topic.examType] ?? topic.examType}
-                    {topic.examNumber != null && ` — موضوع ${String(topic.examNumber).padStart(2, "0")}`} · {topic.problems.length} تمارين
+                    {topic.examNumber != null && ` — موضوع ${String(topic.examNumber).padStart(2, "0")}`} · {topic.problems.length > 0 ? `${topic.problems.length} تمارين` : "ملف PDF رسمي"}
                   </span>
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>

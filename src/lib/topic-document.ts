@@ -12,6 +12,7 @@ const PROXY_HOSTS = new Set([
   "posmat.ufabc.edu.br", "www.bc.edu", "www.concordia.ca",
   "www.ime.unicamp.br", "www.math.arizona.edu", "www.math.mcgill.ca",
   "www.math.uwo.ca", "www.mcgill.ca", "www.mun.ca",
+  "agreg.org", // هيئة تحكيم الأغريغاسيون الفرنسية — مواضيع رسمية PDF
 ]);
 
 type DocumentTopic = {
