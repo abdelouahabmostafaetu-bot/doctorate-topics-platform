@@ -50,6 +50,8 @@ async function seed(): Promise<void> {
     select: { slug: true, source: true },
   });
   const existingBySlug = new Map(existingTopics.map((t) => [t.slug, t.source]));
+  const toCreate: Array<Record<string, unknown>> = [];
+  const toUpdate: Array<{ slug: string; data: Record<string, unknown> }> = [];
   for (const topic of all) {
     const universityId = uniByName.get(topic.university.name);
     if (!universityId) continue;
@@ -60,13 +62,16 @@ async function seed(): Promise<void> {
       examNumber: topic.examNumber, coefficient: topic.coefficient,
       durationMinutes: topic.durationMinutes, problems: [], status: "published" as const,
     };
-    try {
-      if (!existingBySlug.has(topic.slug)) {
-        await prisma.topic.create({ data: { slug: topic.slug, legacyId: topic.legacyId, files: [], ...data } });
-      } else if (existingBySlug.get(topic.slug) !== source) {
-        await prisma.topic.update({ where: { slug: topic.slug }, data });
-      }
-    } catch (e) { console.error("world pdf topic seed failed", topic.slug, e); }
+    if (!existingBySlug.has(topic.slug)) toCreate.push({ slug: topic.slug, legacyId: topic.legacyId, files: [], ...data });
+    else if (existingBySlug.get(topic.slug) !== source) toUpdate.push({ slug: topic.slug, data });
+  }
+  for (let i = 0; i < toCreate.length; i += 100) {
+    try { await prisma.topic.createMany({ data: toCreate.slice(i, i + 100) as never }); }
+    catch (e) { console.error("world pdf topics createMany failed", e); }
+  }
+  for (let i = 0; i < toUpdate.length; i += 20) {
+    await Promise.all(toUpdate.slice(i, i + 20).map(({ slug, data }) =>
+      prisma.topic.update({ where: { slug }, data: data as never }).catch((e) => console.error("world pdf topic update failed", slug, e))));
   }
 }
 
