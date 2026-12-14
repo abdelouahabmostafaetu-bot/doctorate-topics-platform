@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
-import { DzNewsTicker } from "@/components/dz-news-ticker";
-import { staticSuccessStories } from "@/lib/static-success-stories";
+import { CsNewsTicker } from "@/components/informatique/cs-news-ticker";
 import { INFORMATIQUE_TOPICS } from "@/lib/static-informatique-topics";
+import {
+  INFORMATIQUE_CONTRIBUTORS,
+  INFORMATIQUE_STORIES,
+} from "@/lib/informatique-content";
 
 export const revalidate = 3600;
 
@@ -15,56 +17,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://docmathdz.dev/informatique" },
 };
 
-export default async function InformatiqueHomePage() {
-  const [topContributors, acceptedCount, latestSuccessStories] =
-    await Promise.all([
-      prisma.user
-        .findMany({
-          where: { points: { gt: 0 } },
-          orderBy: { points: "desc" },
-          take: 5,
-          select: { id: true, name: true, image: true, points: true },
-        })
-        .catch(
-          () =>
-            [] as Array<{
-              id: string;
-              name: string;
-              image: string | null;
-              points: number;
-            }>,
-        ),
-      prisma.contribution
-        .count({ where: { status: "accepted" } })
-        .catch(() => 0),
-      prisma.successStory
-        .findMany({
-          where: { published: true },
-          orderBy: { createdAt: "desc" },
-          take: 3,
-          include: { _count: { select: { likes: true } } },
-        })
-        .catch(() => []),
-    ]);
-
+export default function InformatiqueHomePage() {
   const latestTopics = [...INFORMATIQUE_TOPICS]
     .sort((a, b) => b.year - a.year)
     .slice(0, 3);
 
-  const [first, ...rest] = topContributors;
-  const homepageStories = [
-    ...staticSuccessStories.filter(
-      (story) => !latestSuccessStories.some((db) => db.slug === story.slug),
-    ),
-    ...latestSuccessStories,
-  ].slice(0, 3);
-  const [featuredStory, ...otherStories] = homepageStories;
+  const [featuredStory, ...otherStories] = INFORMATIQUE_STORIES.slice(0, 3);
+  const [first, ...rest] = INFORMATIQUE_CONTRIBUTORS.slice(0, 5);
+  const totalCsContributions = INFORMATIQUE_CONTRIBUTORS.reduce(
+    (sum, c) => sum + c.contributionsCount,
+    0,
+  );
 
   return (
     <>
-      <DzNewsTicker />
+      <CsNewsTicker />
       <div className="mx-auto max-w-5xl px-4 py-10">
-        {/* العنوان الرئيسي لقسم الإعلام الآلي — مطابق لتصميم الصفحة الرئيسية للرياضيات */}
+        {/* العنوان الرئيسي لقسم الإعلام الآلي — منفصل كليًا عن محتوى الرياضيات */}
         <section className="text-center">
           <h1 className="text-3xl font-bold leading-relaxed md:text-4xl">
             <span className="text-foreground">أرشيف مواضيع</span>{" "}
@@ -104,16 +73,16 @@ export default async function InformatiqueHomePage() {
               مواضيع بالحل النموذجي
             </Link>
             <Link
-              href="/library"
+              href="/informatique/library"
               className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-violet-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-violet-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-400 hover:shadow-lg hover:shadow-violet-500/15 dark:bg-transparent dark:text-violet-400"
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-violet-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
                 📚
               </span>
-              مكتبة الباحث
+              مكتبة الإعلام الآلي
             </Link>
             <Link
-              href="/lectures"
+              href="/informatique/lectures"
               className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-cyan-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-cyan-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/15 dark:bg-transparent dark:text-cyan-400"
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-cyan-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
@@ -122,13 +91,13 @@ export default async function InformatiqueHomePage() {
               دروس ومحاضرات
             </Link>
             <Link
-              href="/opportunities"
+              href="/informatique/opportunities"
               className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 transition hover:border-blue-500 dark:bg-transparent dark:text-blue-300"
             >
               <span aria-hidden="true">🎓</span> فرص الدكتوراه والمنح
             </Link>
             <Link
-              href="/dz-news"
+              href="/informatique/news"
               className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-rose-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-rose-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-400 hover:shadow-lg hover:shadow-rose-500/15 dark:bg-transparent dark:text-rose-400"
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-rose-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
@@ -137,105 +106,113 @@ export default async function InformatiqueHomePage() {
               إعلانات المسابقات
             </Link>
             <Link
-              href="/coffee"
+              href="/informatique/stories"
               className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-amber-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-amber-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/15 dark:bg-transparent dark:text-amber-400"
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-amber-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
-                ☕
+                ✨
               </span>
-              قهوة الدكتوراه
+              تجارب الدكتوراه
             </Link>
           </div>
         </section>
 
-        {featuredStory && (
-          <section
-            className="mt-12 border-y border-slate-200 py-7 dark:border-border sm:mt-16 sm:py-10"
-            dir="rtl"
-          >
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="h-px w-6 bg-current/60" />
-                  <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">
-                    من الطريق إلى الدكتوراه
-                  </p>
-                </div>
-                <h2 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
-                  تجارب تستحق أن تُروى
-                </h2>
+        {/* تجارب دكتوراه الإعلام الآلي فقط */}
+        <section
+          className="mt-12 border-y border-slate-200 py-7 dark:border-border sm:mt-16 sm:py-10"
+          dir="rtl"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="h-px w-6 bg-current/60" />
+                <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">
+                  من الطريق إلى دكتوراه الإعلام الآلي
+                </p>
               </div>
-              <Link
-                href="/guide/success-stories"
-                className="text-[11px] font-semibold text-primary transition hover:underline"
-              >
-                أرشيف التجارب ←
-              </Link>
+              <h2 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
+                تجارب تستحق أن تُروى
+              </h2>
             </div>
+            <Link
+              href="/informatique/stories"
+              className="text-[11px] font-semibold text-primary transition hover:underline"
+            >
+              أرشيف تجارب الإعلام الآلي ←
+            </Link>
+          </div>
 
-            <article className="mt-6 border-r-2 border-primary/70 pr-4 sm:mt-8 sm:pr-6">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
-                <span className="font-semibold text-foreground/80">
-                  تجربة مختارة
-                </span>
-                <span>·</span>
-                <span>{featuredStory.name || "باحث/ة ناجح/ة"}</span>
-                {featuredStory.university && (
-                  <span>· {featuredStory.university}</span>
-                )}
-                {featuredStory.year && <span>· {featuredStory.year}</span>}
-              </div>
-              <h3 className="mt-2 max-w-3xl text-base font-bold leading-7 sm:text-xl sm:leading-8">
-                {featuredStory.title}
-              </h3>
-              <p className="mt-2 max-w-3xl text-xs leading-6 text-muted-foreground sm:text-sm sm:leading-7">
-                {featuredStory.excerpt}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px]">
-                <Link
-                  href={`/guide/success-stories/${featuredStory.slug}`}
-                  className="font-semibold text-primary transition hover:underline"
-                >
-                  اقرأ التجربة كاملة ←
-                </Link>
-                <span className="text-muted-foreground">
-                  {featuredStory.viewCount} قراءة
-                </span>
-                <span className="text-muted-foreground">
-                  {featuredStory._count.likes} إعجاب
-                </span>
-              </div>
-            </article>
-
-            {otherStories.length > 0 && (
-              <div className="mt-6 border-t border-slate-200 dark:border-border sm:mt-8">
-                {otherStories.map((story) => (
+          {featuredStory ? (
+            <>
+              <article className="mt-6 border-r-2 border-primary/70 pr-4 sm:mt-8 sm:pr-6">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
+                  <span className="font-semibold text-foreground/80">
+                    تجربة مختارة
+                  </span>
+                  <span>·</span>
+                  <span>{featuredStory.name || "باحث/ة في الإعلام الآلي"}</span>
+                  {featuredStory.university && (
+                    <span>· {featuredStory.university}</span>
+                  )}
+                  {featuredStory.year && <span>· {featuredStory.year}</span>}
+                </div>
+                <h3 className="mt-2 max-w-3xl text-base font-bold leading-7 sm:text-xl sm:leading-8">
+                  {featuredStory.title}
+                </h3>
+                <p className="mt-2 max-w-3xl text-xs leading-6 text-muted-foreground sm:text-sm sm:leading-7">
+                  {featuredStory.excerpt}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px]">
                   <Link
-                    key={story.id}
-                    href={`/guide/success-stories/${story.slug}`}
-                    className="group flex items-center gap-3 border-b border-slate-200 py-3.5 transition hover:bg-muted/30 dark:border-border sm:gap-4 sm:py-4"
+                    href="/informatique/stories"
+                    className="font-semibold text-primary transition hover:underline"
                   >
-                    <span className="shrink-0 text-lg font-serif text-primary/60">
-                      ✦
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-xs font-bold leading-6 transition group-hover:text-primary sm:text-sm">
-                        {story.title}
-                      </h3>
-                      <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-                        {story.name || "باحث/ة ناجح/ة"}
-                        {story.university ? ` · ${story.university}` : ""}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-[11px] font-semibold text-primary">
-                      اقرأ ←
-                    </span>
+                    اقرأ التجربة كاملة ←
                   </Link>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+                  <span className="text-muted-foreground">
+                    {featuredStory.viewCount} قراءة
+                  </span>
+                  <span className="text-muted-foreground">
+                    {featuredStory.likesCount} إعجاب
+                  </span>
+                </div>
+              </article>
+
+              {otherStories.length > 0 && (
+                <div className="mt-6 border-t border-slate-200 dark:border-border sm:mt-8">
+                  {otherStories.map((story) => (
+                    <Link
+                      key={story.id}
+                      href="/informatique/stories"
+                      className="group flex items-center gap-3 border-b border-slate-200 py-3.5 transition hover:bg-muted/30 dark:border-border sm:gap-4 sm:py-4"
+                    >
+                      <span className="shrink-0 text-lg font-serif text-primary/60">
+                        ✦
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-xs font-bold leading-6 transition group-hover:text-primary sm:text-sm">
+                          {story.title}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                          {story.name || "باحث/ة في الإعلام الآلي"}
+                          {story.university ? ` · ${story.university}` : ""}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[11px] font-semibold text-primary">
+                        اقرأ ←
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="mt-5 text-sm leading-7 text-muted-foreground">
+              هذا القسم مخصّص لتجارب طلبة وباحثي دكتوراه الإعلام الآلي فقط.
+              ستظهر هنا قصص التحضير والنجاح في تخصصات الإعلام الآلي فور إضافتها.
+            </p>
+          )}
+        </section>
 
         <section className="mt-12">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -247,7 +224,7 @@ export default async function InformatiqueHomePage() {
               عرض كل المواضيع ←
             </Link>
           </div>
-          {/* ثلاثة مواضيع فقط — بدون صناديق، مع خط فاصل متدرج بين كل موضوعين */}
+          {/* ثلاثة مواضيع إعلام آلي فقط — بدون صناديق، مع خط فاصل متدرج */}
           <div className="mt-2">
             {latestTopics.map((topic, i) => (
               <div key={topic.slug}>
@@ -283,17 +260,19 @@ export default async function InformatiqueHomePage() {
 
         <section className="mt-12">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-semibold">🏆 أفضل المساهمين</h2>
+            <h2 className="text-xl font-semibold">
+              🏆 أفضل المساهمين في الإعلام الآلي
+            </h2>
             <Link
-              href="/contributors"
+              href="/informatique/contributors"
               className="text-sm text-primary underline-offset-2 hover:underline"
             >
               عرض اللوحة كاملة ←
             </Link>
           </div>
           <p className="mt-2 text-sm leading-7 text-muted-foreground">
-            هذا الموقع يكبر بفضل مساهماتكم. حتى الآن تم قبول{" "}
-            <strong>{acceptedCount}</strong> مساهمة.
+            قسم الإعلام الآلي يكبر بمساهمات طلبته وباحثيه. عدد المساهمات
+            المقبولة حتى الآن: <strong>{totalCsContributions}</strong>.
           </p>
           {first ? (
             <div className="mt-5 flex flex-col items-center gap-5">
@@ -350,7 +329,7 @@ export default async function InformatiqueHomePage() {
             </div>
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">
-              لا يوجد مساهمون بعد.
+              لا يوجد مساهمون في قسم الإعلام الآلي بعد.
             </p>
           )}
         </section>

@@ -44,7 +44,7 @@ export default function InformatiqueUniversitiesPage() {
       </div>
       <p className="mt-8 text-center text-sm text-muted-foreground">
         جامعتك غير موجودة بعد؟{" "}
-        <Link href="/dz-news" className="text-primary hover:underline">تابع إعلانات المسابقات</Link>
+        <Link href="/informatique/news" className="text-primary hover:underline">تابع إعلانات مسابقات الإعلام الآلي</Link>
         {" "}أو عد إلى{" "}
         <Link href="/" className="text-primary hover:underline">قسم الرياضيات</Link>.
       </p>
