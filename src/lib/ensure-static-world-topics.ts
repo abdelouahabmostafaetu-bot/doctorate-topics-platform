@@ -37,6 +37,7 @@ async function seed(): Promise<void> {
     await prisma.topic.create({
       data: {
         slug: topic.slug,
+        legacyId: topic.legacyId,
         title: topic.title,
         examType: topic.examType,
         year: topic.year,

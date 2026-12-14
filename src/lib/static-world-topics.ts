@@ -4,6 +4,7 @@
 // دكتوراه كتابية في الدولة، استُعمل أقرب معادل حقيقي موسوم صراحة في العنوان.
 export type StaticWorldTopic = {
   slug: string;
+  legacyId: number;
   title: string;
   examType: "general" | "specialty";
   year: number;
@@ -28,6 +29,7 @@ export type StaticWorldTopic = {
 export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  {
   "slug": "be-ku-leuven-2026-general-01",
+  "legacyId": -900001,
   "title": "KU Leuven Exam Algebraic Topology, 16 January 2026 (Questions 2–3; part of the paper)",
   "examType": "general",
   "year": 2026,
@@ -78,6 +80,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "be-ku-leuven-2023-general-01",
+  "legacyId": -900002,
   "title": "KU Leuven Functional Analysis, Final exam 3 February 2023 (Problems 1, 2 and 4; part of the paper)",
   "examType": "general",
   "year": 2023,
@@ -142,6 +145,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ch-epfl-2025-general-01",
+  "legacyId": -900003,
   "title": "EPFL Differential Geometry II – Smooth Manifolds, Exam 16/01/2025 (Exercises 1, 2 and 6 of 6; part of the paper)",
   "examType": "general",
   "year": 2025,
@@ -206,6 +210,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ch-eth-zurich-2025-general-01",
+  "legacyId": -900004,
   "title": "ETH Zurich Probability Theory (401-3601-00L), Exam 6 February 2025 (Exercises 1–3; part of the paper)",
   "examType": "general",
   "year": 2025,
@@ -270,6 +275,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "cn-ucas-2025-general-01",
+  "legacyId": -900005,
   "title": "Master's/graduate entrance equivalent (研究生考试, NOT PhD entrance) — Higher Algebra 高等代数, University of Chinese Academy of Sciences 2025",
   "examType": "general",
   "year": 2025,
@@ -370,6 +376,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "cz-ctu-fjfi-example-general-01",
+  "legacyId": -900006,
   "title": "CTU FNSPE — Entrance examination in mathematics, example: Mathematical Engineering (master-entrance equivalent, partial)",
   "examType": "general",
   "year": 2026,
@@ -468,6 +475,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "cz-ctu-fjfi-example-general-02",
+  "legacyId": -900007,
   "title": "CTU FNSPE — Entrance examination in mathematics, example: Applied Algebra and Analysis (master-entrance equivalent, partial)",
   "examType": "general",
   "year": 2026,
@@ -527,6 +535,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "es-granada-2016-general-01",
+  "legacyId": -900008,
   "title": "Universidad de Granada — Análisis Funcional, Grado en Matemáticas, examen final 09/02/2016 (equivalente: examen de grado, no de doctorado)",
   "examType": "general",
   "year": 2016,
@@ -602,6 +611,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "es-granada-2022-general-01",
+  "legacyId": -900009,
   "title": "Universidad de Granada — Variable Compleja I, Grado en Matemáticas, examen extraordinario 14/02/2022 (equivalente: examen de grado, no de doctorado)",
   "examType": "general",
   "year": 2022,
@@ -676,6 +686,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "fr-agregation-docteurs-2024-general-01",
+  "legacyId": -900010,
   "title": "Agrégation externe spéciale docteurs 2024 — Composition de mathématiques (exercices préliminaires I, IV et V; partie du sujet)",
   "examType": "general",
   "year": 2024,
@@ -740,6 +751,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "fr-agregation-docteurs-2023-general-01",
+  "legacyId": -900011,
   "title": "Agrégation externe spéciale docteurs 2023 — Composition de mathématiques (exercices préliminaires 3, 4 et 5; partie du sujet)",
   "examType": "general",
   "year": 2023,
@@ -804,6 +816,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "gb-cambridge-2023-general-01",
+  "legacyId": -900012,
   "title": "Cambridge Part III 2023 — Paper 106 Functional Analysis (Questions 1–3 of 5; part of the paper)",
   "examType": "general",
   "year": 2023,
@@ -868,6 +881,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "gb-cambridge-2023-general-02",
+  "legacyId": -900013,
   "title": "Cambridge Part III 2023 — Paper 201 Advanced Probability (Questions 1–3 of 6; part of the paper)",
   "examType": "general",
   "year": 2023,
@@ -932,6 +946,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "hu-elte-2018-general-01",
+  "legacyId": -900014,
   "title": "ELTE Budapest PhD in mathematics, May 2018 — Entrance Examination: 1. (ALG) Algebra (partial: this section only)",
   "examType": "general",
   "year": 2018,
@@ -1007,6 +1022,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "hu-elte-2018-general-02",
+  "legacyId": -900015,
   "title": "ELTE Budapest PhD in mathematics, May 2018 — Entrance Examination: 4. (ANA) Analysis (real and complex) (partial: this section only)",
   "examType": "general",
   "year": 2018,
@@ -1083,6 +1099,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "hu-elte-2018-general-03",
+  "legacyId": -900016,
   "title": "ELTE Budapest PhD in mathematics, May 2018 — Entrance Examination: 3. (COM) Combinatorics (partial: this section only)",
   "examType": "general",
   "year": 2018,
@@ -1156,6 +1173,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ir-sanjesh-2025-general-01",
+  "legacyId": -900017,
   "title": "ایران — آزمون دکتری ریاضی ۱۴۰۴ (سنجش) — مبانی علوم ریاضی (جزئی)",
   "examType": "general",
   "year": 2025,
@@ -1206,6 +1224,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ma-agregation-cpa-2017-general-01",
+  "legacyId": -900018,
   "title": "Maroc — Agrégation (accès au CPA, équivalent) 2017 — Algèbre et géométrie, Problème 1 (partiel)",
   "examType": "general",
   "year": 2017,
@@ -1297,6 +1316,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ma-agregation-cpa-2017-general-02",
+  "legacyId": -900019,
   "title": "Maroc — Agrégation (accès au CPA, équivalent) 2017 — Analyse et probabilités, Exercice 1",
   "examType": "general",
   "year": 2017,
@@ -1360,6 +1380,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "my-usm-2008-general-01",
+  "legacyId": -900020,
   "title": "MSc/postgraduate course examination equivalent (NOT PhD qualifying) — MAT 517 Computational Linear Algebra and Function Approximation, Universiti Sains Malaysia, November 2008",
   "examType": "general",
   "year": 2008,
@@ -1408,6 +1429,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "my-usm-2014-general-01",
+  "legacyId": -900021,
   "title": "MSc/postgraduate course examination equivalent (NOT PhD qualifying) — MAT 517 Computational Linear Algebra, Universiti Sains Malaysia, December 2014/January 2015",
   "examType": "general",
   "year": 2014,
@@ -1482,6 +1504,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "nl-mastermath-leiden-2016-general-01",
+  "legacyId": -900022,
   "title": "Mastermath Algebraic Geometry – Final Exam 31 May 2016 (Questions 1, 2, 3 and 6 of 6; part of the paper)",
   "examType": "general",
   "year": 2016,
@@ -1560,6 +1583,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "nl-mastermath-leiden-2016-general-02",
+  "legacyId": -900023,
   "title": "Mastermath Functional Analysis 2015–2016, Exam 12 January 2016 (Questions 2–5 of 6; part of the paper)",
   "examType": "general",
   "year": 2016,
@@ -1638,6 +1662,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "nz-auckland-2006-general-01",
+  "legacyId": -900024,
   "title": "Advanced undergraduate equivalent (300-level, NOT honours) — MATHS 362 Advanced Methods in Applied Mathematics 2, University of Auckland, Second Semester 2006",
   "examType": "general",
   "year": 2006,
@@ -1710,6 +1735,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "nz-auckland-2006-general-02",
+  "legacyId": -900025,
   "title": "Advanced undergraduate equivalent (300-level, NOT honours) — MATHS 315 Mathematical Logic, University of Auckland, Second Semester 2006",
   "examType": "general",
   "year": 2006,
@@ -1781,6 +1807,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pk-gcu-lahore-2025-general-01",
+  "legacyId": -900026,
   "title": "Pakistan — GC University Lahore GAT 2025, PhD Mathematics (official sample, Part D subjective, partial)",
   "examType": "general",
   "year": 2025,
@@ -1868,6 +1895,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pk-sukkur-iba-2026-general-01",
+  "legacyId": -900027,
   "title": "Pakistan — Sukkur IBA Sample Paper PhD Mathematics Spring-2026 (partial)",
   "examType": "general",
   "year": 2026,
@@ -1916,6 +1944,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pl-warsaw-2025-general-01",
+  "legacyId": -900028,
   "title": "Warszawska Szkoła Doktorska Matematyki i Informatyki — Egzamin kwalifikacyjny, 18 czerwca 2025 (partial: Zadania 4, 5, 7 of 16)",
   "examType": "general",
   "year": 2025,
@@ -1980,6 +2009,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pl-warsaw-2021-general-01",
+  "legacyId": -900029,
   "title": "Warszawska Szkoła Doktorska Matematyki i Informatyki — Egzamin wstępny, 12 lipca 2021 (partial: Zadania 3, 5, 6 of 16)",
   "examType": "general",
   "year": 2021,
@@ -2044,6 +2074,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pl-jagiellonian-2010-general-01",
+  "legacyId": -900030,
   "title": "Egzamin wstępny na Studia Doktoranckie z Matematyki na UJ, 6 września 2010 (partial: Zadania 1, 4, 6, 8, 12)",
   "examType": "general",
   "year": 2010,
@@ -2133,6 +2164,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pt-ist-lisboa-2012-general-01",
+  "legacyId": -900031,
   "title": "Instituto Superior Técnico — Test 1 of Functional Analysis, 16 April 2012, degrees LMAC/MMA (Problems 1, 3 and 4 of 4; part of the paper)",
   "examType": "general",
   "year": 2012,
@@ -2195,6 +2227,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "pt-ist-lisboa-2003-general-01",
+  "legacyId": -900032,
   "title": "Instituto Superior Técnico — Análise Matemática I, 2º Exame 29 de Janeiro de 2003 (Problemas 2, 5, 6 e 7; parte do exame; nível de licenciatura)",
   "examType": "general",
   "year": 2003,
@@ -2269,6 +2302,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ro-ubb-cluj-general-01",
+  "legacyId": -900033,
   "title": "Admitere la Doctorat, Domeniul Matematică — Tematica de Algebră (tematica oficială, partial)",
   "examType": "general",
   "year": 2026,
@@ -2363,6 +2397,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ro-ubb-cluj-general-02",
+  "legacyId": -900034,
   "title": "Admitere la Doctorat, Domeniul Matematică — Tematica de Analiză Complexă (tematica oficială, partial)",
   "examType": "general",
   "year": 2026,
@@ -2457,6 +2492,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ro-ubb-cluj-general-03",
+  "legacyId": -900035,
   "title": "Admitere la Doctorat, Domeniul Matematică — Tematica Probabilităţi şi modele stochastice (tematica oficială, partial)",
   "examType": "general",
   "year": 2026,
@@ -2551,6 +2587,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ru-nosu-2022-general-01",
+  "legacyId": -900036,
   "title": "Entrance examination to аспирантура (oral theoretical questions) — specialty 1.1.5, North Ossetian State University 2022",
   "examType": "general",
   "year": 2022,
@@ -2625,6 +2662,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ru-mgpu-2025-general-01",
+  "legacyId": -900037,
   "title": "Candidate examination кандидатский экзамен (oral theoretical questions) — specialty 1.1.5, Moscow City Pedagogical University 2025",
   "examType": "general",
   "year": 2025,
@@ -2721,6 +2759,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ua-lugansk-general-01",
+  "legacyId": -900038,
   "title": "Питання вступного іспиту до аспірантури, спеціальність 111 Математика, спеціалізація 01.01.06 — алгебра та теорія чисел (partial)",
   "examType": "general",
   "year": 2026,
@@ -2815,6 +2854,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "ua-tntu-2024-general-01",
+  "legacyId": -900039,
   "title": "Вступний іспит до аспірантури, спеціальність 113 Прикладна математика — теорія ймовірностей та математична статистика (теми, partial)",
   "examType": "general",
   "year": 2024,
@@ -2912,6 +2952,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "vn-cantho-2006-general-01",
+  "legacyId": -900040,
   "title": "Master's entrance equivalent (tuyển sinh thạc sĩ, NOT doctoral) — Analysis, sample paper 01 (close to the 2006 paper), Can Tho University",
   "examType": "general",
   "year": 2006,
@@ -2970,6 +3011,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "vn-cantho-2001-general-01",
+  "legacyId": -900041,
   "title": "Master's entrance equivalent (tuyển sinh thạc sĩ, NOT doctoral) — Analysis 2001, Can Tho University",
   "examType": "general",
   "year": 2001,
@@ -3029,6 +3071,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "za-rhodes-2011-general-01",
+  "legacyId": -900042,
   "title": "Mathematics Honours examination — Geometry (Lie Theory), Rhodes University, June 2011",
   "examType": "general",
   "year": 2011,
@@ -3101,6 +3144,7 @@ export const STATIC_WORLD_TOPICS: StaticWorldTopic[] = [
  },
  {
   "slug": "za-rhodes-2013-general-01",
+  "legacyId": -900043,
   "title": "Mathematics Honours examination — Geometry (Lie Theory), Rhodes University, June 2013",
   "examType": "general",
   "year": 2013,
