@@ -16,6 +16,14 @@ export function appwriteAuthEnabled(): boolean {
   );
 }
 
+
+// التحقق بالهاتف نائم افتراضيًا: لا مزود SMS مربوطًا بـ Appwrite بعد،
+// فلا تصل الرموز. يُفعَّل لاحقًا بـ APPWRITE_PHONE_ENABLED=true
+// مع NEXT_PUBLIC_APPWRITE_PHONE_ENABLED=true بعد ربط مزود SMS.
+export function phoneVerificationEnabled(): boolean {
+  return process.env.APPWRITE_PHONE_ENABLED === "true";
+}
+
 export type SocialProvider = "facebook" | "github" | "linkedin";
 export const SOCIAL_PROVIDERS: SocialProvider[] = [
   "facebook",

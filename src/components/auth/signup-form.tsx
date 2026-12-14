@@ -12,6 +12,10 @@ const TURNSTILE_ENABLED = Boolean(
 );
 const VERIFY_ENABLED =
   process.env.NEXT_PUBLIC_APPWRITE_AUTH_ENABLED === "true";
+// الهاتف مخفي مؤقتًا: لا مزود SMS بعد فلا تصل الرموز — يُعاد إظهاره
+// بـ NEXT_PUBLIC_APPWRITE_PHONE_ENABLED=true بعد ربط المزود
+const PHONE_ENABLED =
+  process.env.NEXT_PUBLIC_APPWRITE_PHONE_ENABLED === "true";
 
 export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const [state, formAction, pending] = useActionState(
@@ -47,7 +51,9 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
     if (!state.values) return;
     setUsername(state.values.username);
     setUserType(state.values.userType === "teacher" ? "teacher" : "student");
-    setVerifyMethod(state.values.verifyMethod === "phone" ? "phone" : "email");
+    setVerifyMethod(
+      PHONE_ENABLED && state.values.verifyMethod === "phone" ? "phone" : "email",
+    );
     setContactEmail(state.values.contactEmail);
     setContactPhone(state.values.contactPhone);
     setAgree(state.values.agree);
@@ -67,7 +73,7 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
       return fail("كلمة المرور يجب أن تكون 6 أحرف على الأقل — أعد كتابة كلمة المرور فقط");
     if (password !== confirmPassword)
       return fail("كلمتا المرور غير متطابقتين — أعد كتابة كلمة المرور فقط");
-    if (VERIFY_ENABLED && verifyMethod === "email") {
+    if (VERIFY_ENABLED && (!PHONE_ENABLED || verifyMethod === "email")) {
       const email = contactEmail.trim().toLowerCase();
       const at = email.lastIndexOf("@");
       if (at <= 0 || email.slice(at + 1) !== "gmail.com")
@@ -139,6 +145,10 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
           <legend className="text-xs font-semibold text-muted-foreground">
             التحقق من الحساب
           </legend>
+          {!PHONE_ENABLED && (
+            <input type="hidden" name="verifyMethod" value="email" />
+          )}
+          {PHONE_ENABLED && (
           <div className="mt-2 grid grid-cols-2 gap-3">
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full border px-3 py-2 text-sm transition has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:checked]:font-semibold">
               <input type="radio" name="verifyMethod" value="email" checked={verifyMethod === "email"} onChange={() => setVerifyMethod("email")} className="accent-[hsl(var(--primary))]" />
@@ -149,7 +159,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
               برقم هاتف جزائري
             </label>
           </div>
-          {verifyMethod === "email" ? (
+          )}
+          {!PHONE_ENABLED || verifyMethod === "email" ? (
             <label className="mt-4 block text-xs font-semibold text-muted-foreground">
               إيميلك
               <input name="contactEmail" type="email" dir="ltr" required autoComplete="email" placeholder="you@gmail.com" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="mt-1 w-full border-0 border-b bg-transparent px-0 py-2 text-sm font-normal text-foreground outline-none transition-colors focus:border-primary" />

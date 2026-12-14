@@ -16,6 +16,7 @@ import {
   isGmailEmail,
   newAppwriteUserId,
   normalizeAlgerianPhone,
+  phoneVerificationEnabled,
   sendEmailCode,
   sendPhoneCode,
   signToken,
@@ -68,7 +69,10 @@ export async function registerAction(
     values: {
       username,
       userType: typeof userType === "string" ? userType : "student",
-      verifyMethod: verifyMethod === "phone" ? "phone" : "email",
+      verifyMethod:
+        verifyMethod === "phone" && phoneVerificationEnabled()
+          ? "phone"
+          : "email",
       contactEmail,
       contactPhone: contactPhoneRaw,
       agree: Boolean(agree),
@@ -91,11 +95,15 @@ export async function registerAction(
     return fail("يجب الموافقة على شروط الاستخدام لإنشاء الحساب");
   }
 
-  // التحقق عند إنشاء الحساب: إيميل أو رقم هاتف جزائري فقط (عند التفعيل)
+  // التحقق عند إنشاء الحساب: إيميل Gmail فقط حاليًا — الهاتف نائم
+  // حتى يُربط مزود SMS ويُفعَّل APPWRITE_PHONE_ENABLED
   const verifyEnabled = appwriteAuthEnabled();
   let realEmail: string | null = null;
   let phone: string | null = null;
   if (verifyEnabled) {
+    if (verifyMethod === "phone" && !phoneVerificationEnabled()) {
+      return fail("التحقق برقم الهاتف غير متاح حاليًا — استعمل إيميل Gmail للتحقق");
+    }
     if (verifyMethod === "phone") {
       phone = normalizeAlgerianPhone(contactPhoneRaw);
       if (!phone) return fail("أدخل رقم هاتف جزائريًا صحيحًا يبدأ بـ 05 أو 06 أو 07");
