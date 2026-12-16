@@ -54,6 +54,7 @@ function isSuperAdminOnlyPath(pathname: string) {
 
 function isPublicPagePath(pathname: string) {
   return (
+    pathname === "/gate" ||
     pathname === "/signin" ||
     pathname.startsWith("/signin/") ||
     pathname === "/signup" ||
@@ -68,6 +69,7 @@ function isPublicPagePath(pathname: string) {
 // مسارات API تدير مصادقتها ذاتيًا (أو تعيد 204 للزوار مثل /api/presence)
 function isSelfHandledApiPath(pathname: string) {
   return (
+    pathname === "/api/gate" ||
     pathname === "/api/auth" ||
     pathname.startsWith("/api/auth/") ||
     pathname === "/api/site-analytics" ||
