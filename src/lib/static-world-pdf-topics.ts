@@ -10672,6 +10672,226 @@ export const STATIC_WORLD_PDF_TOPICS: StaticWorldTopic[] = [
  },
  "problems": []
 }
+ {
+  "slug": "gb-university-of-cambridge-2025-general-01",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 113 Algebraic Geometry",
+  "year": 2025,
+  "examNumber": 1,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_113.pdf",
+  "legacyId": -920485,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-02",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 114 Algebraic Topology",
+  "year": 2025,
+  "examNumber": 2,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_114.pdf",
+  "legacyId": -920486,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-03",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 115 Differential Geometry",
+  "year": 2025,
+  "examNumber": 3,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_115.pdf",
+  "legacyId": -920487,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-04",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 118 Complex Manifolds",
+  "year": 2025,
+  "examNumber": 4,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_118.pdf",
+  "legacyId": -920488,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-05",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 119 Category Theory",
+  "year": 2025,
+  "examNumber": 5,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_119.pdf",
+  "legacyId": -920489,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-06",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 125 Elliptic Curves",
+  "year": 2025,
+  "examNumber": 6,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_125.pdf",
+  "legacyId": -920490,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-07",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 129 Introduction to Additive Combinatorics",
+  "year": 2025,
+  "examNumber": 7,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_129.pdf",
+  "legacyId": -920491,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-08",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 133 Geometric Group Theory",
+  "year": 2025,
+  "examNumber": 8,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_133.pdf",
+  "legacyId": -920492,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-09",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 150 Analytic Number Theory",
+  "year": 2025,
+  "examNumber": 9,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_150.pdf",
+  "legacyId": -920493,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
+ {
+  "slug": "gb-university-of-cambridge-2025-general-10",
+  "title": "Cambridge Mathematical Tripos Part III (MMath/MASt, master-equivalent — ماجستير متقدم; UK has no PhD entrance exam) 2025 — Paper 208 Concentration Inequalities",
+  "year": 2025,
+  "examNumber": 10,
+  "university": {
+   "name": "GB - University of Cambridge",
+   "nameAr": "جامعة كامبريدج",
+   "slug": "gb-university-of-cambridge"
+  },
+  "source": "https://www.maths.cam.ac.uk/postgrad/part-iii/files/pastpapers/2025/III_Paper_208.pdf",
+  "legacyId": -920494,
+  "examType": "general",
+  "durationMinutes": 180,
+  "coefficient": 1,
+  "specialty": {
+   "name": "Mathematics",
+   "nameAr": "الرياضيات",
+   "slug": "mathematics"
+  },
+  "problems": []
+ },
 ];
 
 export const WORLD_PDF_HOSTS: string[] = [
