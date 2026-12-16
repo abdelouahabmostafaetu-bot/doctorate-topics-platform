@@ -5061,7 +5061,1261 @@ export const STATIC_WORLD_PDF_TOPICS: StaticWorldTopic[] = [
    "slug": "mathematics"
   },
   "problems": []
- }
+ },
+{
+ "slug": "ca-toronto-2011-september-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, September 2011",
+ "year": 2011,
+ "examNumber": 11,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2011Sept.pdf",
+ "legacyId": -920230,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-september-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, September 2009",
+ "year": 2009,
+ "examNumber": 12,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2009Sept.pdf",
+ "legacyId": -920231,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-april-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, April 2009",
+ "year": 2009,
+ "examNumber": 13,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2009Apr.pdf",
+ "legacyId": -920232,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-september-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, September 2008",
+ "year": 2008,
+ "examNumber": 14,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2008Sept.pdf",
+ "legacyId": -920233,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-may-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, May 2008",
+ "year": 2008,
+ "examNumber": 15,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2008May.pdf",
+ "legacyId": -920234,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-september-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, September 2007",
+ "year": 2007,
+ "examNumber": 16,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2007Sept.pdf",
+ "legacyId": -920235,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-may-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, May 2007",
+ "year": 2007,
+ "examNumber": 17,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/algebra/Alg-2007May.pdf",
+ "legacyId": -920236,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2011-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2011",
+ "year": 2011,
+ "examNumber": 18,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2011Sept.pdf",
+ "legacyId": -920237,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2009",
+ "year": 2009,
+ "examNumber": 19,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2009Sept.pdf",
+ "legacyId": -920238,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2008",
+ "year": 2008,
+ "examNumber": 20,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2008Sept.pdf",
+ "legacyId": -920239,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2007",
+ "year": 2007,
+ "examNumber": 21,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2007Sept.pdf",
+ "legacyId": -920240,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2006",
+ "year": 2006,
+ "examNumber": 22,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2006Sept.pdf",
+ "legacyId": -920241,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2005-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2005",
+ "year": 2005,
+ "examNumber": 23,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2005Sept.pdf",
+ "legacyId": -920242,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2005-may-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, May 2005",
+ "year": 2005,
+ "examNumber": 24,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2005May.pdf",
+ "legacyId": -920243,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2004-september-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, September 2004",
+ "year": 2004,
+ "examNumber": 25,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2004Sept.pdf",
+ "legacyId": -920244,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2004-may-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, May 2004",
+ "year": 2004,
+ "examNumber": 26,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/analysis/Anal-2004May.pdf",
+ "legacyId": -920245,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2011-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2011",
+ "year": 2011,
+ "examNumber": 27,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2011Sept.pdf",
+ "legacyId": -920246,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2009",
+ "year": 2009,
+ "examNumber": 28,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2009Sept.pdf",
+ "legacyId": -920247,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-april-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, April 2009",
+ "year": 2009,
+ "examNumber": 29,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2009Apr.pdf",
+ "legacyId": -920248,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2008",
+ "year": 2008,
+ "examNumber": 30,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2008Sept.pdf",
+ "legacyId": -920249,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2008",
+ "year": 2008,
+ "examNumber": 31,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2008May.pdf",
+ "legacyId": -920250,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2007",
+ "year": 2007,
+ "examNumber": 32,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2007Sept.pdf",
+ "legacyId": -920251,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2007",
+ "year": 2007,
+ "examNumber": 33,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2007May.pdf",
+ "legacyId": -920252,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2006",
+ "year": 2006,
+ "examNumber": 34,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2006Sept.pdf",
+ "legacyId": -920253,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2006",
+ "year": 2006,
+ "examNumber": 35,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/MAT1001S-2006May.pdf",
+ "legacyId": -920254,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2005-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2005",
+ "year": 2005,
+ "examNumber": 36,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2005Sept.pdf",
+ "legacyId": -920255,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2005-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2005",
+ "year": 2005,
+ "examNumber": 37,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2005May.pdf",
+ "legacyId": -920256,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2004-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2004",
+ "year": 2004,
+ "examNumber": 38,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2004Sept.pdf",
+ "legacyId": -920257,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2004-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2004",
+ "year": 2004,
+ "examNumber": 39,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2004May.pdf",
+ "legacyId": -920258,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2003-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2003",
+ "year": 2003,
+ "examNumber": 40,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2003Sept.pdf",
+ "legacyId": -920259,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2002-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2002",
+ "year": 2002,
+ "examNumber": 41,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2002May.pdf",
+ "legacyId": -920260,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2000-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 2000",
+ "year": 2000,
+ "examNumber": 42,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2000Sept.pdf",
+ "legacyId": -920261,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2000-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 2000",
+ "year": 2000,
+ "examNumber": 43,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-2000May.pdf",
+ "legacyId": -920262,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-1999-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 1999",
+ "year": 1999,
+ "examNumber": 44,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-1999Sept.pdf",
+ "legacyId": -920263,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-1999-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 1999",
+ "year": 1999,
+ "examNumber": 45,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-1999May.pdf",
+ "legacyId": -920264,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-1998-september-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, September 1998",
+ "year": 1998,
+ "examNumber": 46,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-1998Sept.pdf",
+ "legacyId": -920265,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-1998-may-complex-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Complex Analysis, May 1998",
+ "year": 1998,
+ "examNumber": 47,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/canalysis/CAnal-1998May.pdf",
+ "legacyId": -920266,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2012-september-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, September 2012",
+ "year": 2012,
+ "examNumber": 48,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/real-analysis-sept-2012.pdf",
+ "legacyId": -920267,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2011-september-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, September 2011",
+ "year": 2011,
+ "examNumber": 49,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2011Sept.pdf",
+ "legacyId": -920268,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2010-april-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, April 2010",
+ "year": 2010,
+ "examNumber": 50,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2010Apr.pdf",
+ "legacyId": -920269,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-september-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, September 2009",
+ "year": 2009,
+ "examNumber": 51,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2009Sept.pdf",
+ "legacyId": -920270,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-december-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, December 2009",
+ "year": 2009,
+ "examNumber": 52,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2009Dec.pdf",
+ "legacyId": -920271,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-april-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, April 2009",
+ "year": 2009,
+ "examNumber": 53,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2009Apr.pdf",
+ "legacyId": -920272,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-september-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, September 2008",
+ "year": 2008,
+ "examNumber": 54,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2008Sept.pdf",
+ "legacyId": -920273,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-may-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, May 2008",
+ "year": 2008,
+ "examNumber": 55,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2008May.pdf",
+ "legacyId": -920274,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-september-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, September 2007",
+ "year": 2007,
+ "examNumber": 56,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2007Sept.pdf",
+ "legacyId": -920275,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-may-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, May 2007",
+ "year": 2007,
+ "examNumber": 57,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2007May.pdf",
+ "legacyId": -920276,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-september-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, September 2006",
+ "year": 2006,
+ "examNumber": 58,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/RAnal-2006Sept.pdf",
+ "legacyId": -920277,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-may-real-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Real Analysis, May 2006",
+ "year": 2006,
+ "examNumber": 59,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/ranalysis/MAT1000Y-2006May.pdf",
+ "legacyId": -920278,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-september-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, September 2009",
+ "year": 2009,
+ "examNumber": 60,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2009Sept.pdf",
+ "legacyId": -920279,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2009-may-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, May 2009",
+ "year": 2009,
+ "examNumber": 61,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2009May.pdf",
+ "legacyId": -920280,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-september-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, September 2008",
+ "year": 2008,
+ "examNumber": 62,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2008Sept.pdf",
+ "legacyId": -920281,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2008-may-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, May 2008",
+ "year": 2008,
+ "examNumber": 63,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2008May.pdf",
+ "legacyId": -920282,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-september-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, September 2007",
+ "year": 2007,
+ "examNumber": 64,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2007Sept.pdf",
+ "legacyId": -920283,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2007-may-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, May 2007",
+ "year": 2007,
+ "examNumber": 65,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2007May.pdf",
+ "legacyId": -920284,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-september-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, September 2006",
+ "year": 2006,
+ "examNumber": 66,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/Top-2006Sept.pdf",
+ "legacyId": -920285,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-toronto-2006-may-topology-comprehensive",
+ "title": "PhD Comprehensive Examination: Topology, May 2006",
+ "year": 2006,
+ "examNumber": 67,
+ "university": {
+  "name": "CA - University of Toronto",
+  "nameAr": "جامعة تورونتو",
+  "slug": "ca-university-of-toronto"
+ },
+ "source": "https://www.math.utoronto.ca/graduate/pce/topology/MAT1300Y-2006May.pdf",
+ "legacyId": -920286,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+}
 ];
 
 export const WORLD_PDF_HOSTS: string[] = [
