@@ -7855,6 +7855,1942 @@ export const STATIC_WORLD_PDF_TOPICS: StaticWorldTopic[] = [
   "slug": "mathematics"
  },
  "problems": []
+},
+{
+ "slug": "ca-western-university-2026-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2026",
+ "year": 2026,
+ "examNumber": 138,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2026-Spring-Algebra.pdf",
+ "legacyId": -920357,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2026-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2026",
+ "year": 2026,
+ "examNumber": 139,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2026-Spring-Analysis.pdf",
+ "legacyId": -920358,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2025-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2025",
+ "year": 2025,
+ "examNumber": 140,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2025-Part-1.pdf",
+ "legacyId": -920359,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2025-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2025",
+ "year": 2025,
+ "examNumber": 141,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2025-Part-2.pdf",
+ "legacyId": -920360,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2025-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2025",
+ "year": 2025,
+ "examNumber": 142,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2025-Spring-Algebra.pdf",
+ "legacyId": -920361,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2025-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2025",
+ "year": 2025,
+ "examNumber": 143,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2025-Spring-Analysis.pdf",
+ "legacyId": -920362,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2025-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2025",
+ "year": 2025,
+ "examNumber": 144,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/docs/2025-Fall-Algebra.pdf",
+ "legacyId": -920363,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2025-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2025",
+ "year": 2025,
+ "examNumber": 145,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/docs/2025-Fall-Analysis.pdf",
+ "legacyId": -920364,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2024-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2024",
+ "year": 2024,
+ "examNumber": 146,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2024-Part-1.pdf",
+ "legacyId": -920365,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2024-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2024",
+ "year": 2024,
+ "examNumber": 147,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2024-Part-2.pdf",
+ "legacyId": -920366,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2024-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2024",
+ "year": 2024,
+ "examNumber": 148,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2024-Spring-Algebra.pdf",
+ "legacyId": -920367,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2024-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2024",
+ "year": 2024,
+ "examNumber": 149,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2024-Spring-Analysis.pdf",
+ "legacyId": -920368,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2024-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2024",
+ "year": 2024,
+ "examNumber": 150,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2024-Fall-Algebra.pdf",
+ "legacyId": -920369,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2024-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2024",
+ "year": 2024,
+ "examNumber": 151,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2024-Fall-Analysis.pdf",
+ "legacyId": -920370,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2023-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2023",
+ "year": 2023,
+ "examNumber": 152,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2023-Part-1.pdf",
+ "legacyId": -920371,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2023-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2023",
+ "year": 2023,
+ "examNumber": 153,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2023-Part-2.pdf",
+ "legacyId": -920372,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2023-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2023",
+ "year": 2023,
+ "examNumber": 154,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2023-Spring-Algebra.pdf",
+ "legacyId": -920373,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2023-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2023",
+ "year": 2023,
+ "examNumber": 155,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2023-Spring-Analysis.pdf",
+ "legacyId": -920374,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2023-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2023",
+ "year": 2023,
+ "examNumber": 156,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2023-Fall-Algebra.pdf",
+ "legacyId": -920375,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2023-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2023",
+ "year": 2023,
+ "examNumber": 157,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2023-Fall-Analysis.pdf",
+ "legacyId": -920376,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2022-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2022",
+ "year": 2022,
+ "examNumber": 158,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2022-Part-1.pdf",
+ "legacyId": -920377,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2022-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2022",
+ "year": 2022,
+ "examNumber": 159,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2022-Part-2.pdf",
+ "legacyId": -920378,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2022-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2022",
+ "year": 2022,
+ "examNumber": 160,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2022-Spring-Algebra.pdf",
+ "legacyId": -920379,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2022-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2022",
+ "year": 2022,
+ "examNumber": 161,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2022-Spring-Analysis.pdf",
+ "legacyId": -920380,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2022-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2022",
+ "year": 2022,
+ "examNumber": 162,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2022-Fall-Algebra.pdf",
+ "legacyId": -920381,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2022-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2022",
+ "year": 2022,
+ "examNumber": 163,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2022-Fall-Analysis.pdf",
+ "legacyId": -920382,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2021-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2021",
+ "year": 2021,
+ "examNumber": 164,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2021-Part-1.pdf",
+ "legacyId": -920383,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2021-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2021",
+ "year": 2021,
+ "examNumber": 165,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2021-Part-2.pdf",
+ "legacyId": -920384,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2021-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2021",
+ "year": 2021,
+ "examNumber": 166,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2021-Spring-Algebra.pdf",
+ "legacyId": -920385,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2021-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2021",
+ "year": 2021,
+ "examNumber": 167,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2021-Spring-Analysis.pdf",
+ "legacyId": -920386,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2021-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2021",
+ "year": 2021,
+ "examNumber": 168,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2021-Fall-Algebra.pdf",
+ "legacyId": -920387,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2021-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2021",
+ "year": 2021,
+ "examNumber": 169,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2021-Fall-Analysis.pdf",
+ "legacyId": -920388,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2020-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2020",
+ "year": 2020,
+ "examNumber": 170,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2020-Part-1.pdf",
+ "legacyId": -920389,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2020-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2020",
+ "year": 2020,
+ "examNumber": 171,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2020-Part-2.pdf",
+ "legacyId": -920390,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2020-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2020",
+ "year": 2020,
+ "examNumber": 172,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2020-Spring-Algebra.pdf",
+ "legacyId": -920391,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2020-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2020",
+ "year": 2020,
+ "examNumber": 173,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2020-Spring-Analysis.pdf",
+ "legacyId": -920392,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2020-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2020",
+ "year": 2020,
+ "examNumber": 174,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2020-Fall-Algebra.pdf",
+ "legacyId": -920393,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2020-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2020",
+ "year": 2020,
+ "examNumber": 175,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2020-Fall-Analysis.pdf",
+ "legacyId": -920394,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2019-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2019",
+ "year": 2019,
+ "examNumber": 176,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2019-Part-1.pdf",
+ "legacyId": -920395,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2019-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2019",
+ "year": 2019,
+ "examNumber": 177,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2019-Part-2.pdf",
+ "legacyId": -920396,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2019-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2019",
+ "year": 2019,
+ "examNumber": 178,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2019-Spring-Algebra.pdf",
+ "legacyId": -920397,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2019-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2019",
+ "year": 2019,
+ "examNumber": 179,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2019-Spring-Analysis.pdf",
+ "legacyId": -920398,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2019-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2019",
+ "year": 2019,
+ "examNumber": 180,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2019-Fall-Algebra.pdf",
+ "legacyId": -920399,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2019-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2019",
+ "year": 2019,
+ "examNumber": 181,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2019-Fall-Analysis.pdf",
+ "legacyId": -920400,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2018-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2018",
+ "year": 2018,
+ "examNumber": 182,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2018-Part-1.pdf",
+ "legacyId": -920401,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2018-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2018",
+ "year": 2018,
+ "examNumber": 183,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2018-Part-2.pdf",
+ "legacyId": -920402,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2018-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2018",
+ "year": 2018,
+ "examNumber": 184,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2018-Spring-algebra.pdf",
+ "legacyId": -920403,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2018-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2018",
+ "year": 2018,
+ "examNumber": 185,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2018-Spring-analysis.pdf",
+ "legacyId": -920404,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2018-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2018",
+ "year": 2018,
+ "examNumber": 186,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2018-Fall-algebra.pdf",
+ "legacyId": -920405,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2018-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2018",
+ "year": 2018,
+ "examNumber": 187,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2018-Fall-analysis.pdf",
+ "legacyId": -920406,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2017-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2017",
+ "year": 2017,
+ "examNumber": 188,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2017-Part-1.pdf",
+ "legacyId": -920407,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2017-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2017",
+ "year": 2017,
+ "examNumber": 189,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2017-Part-2.pdf",
+ "legacyId": -920408,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2017-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2017",
+ "year": 2017,
+ "examNumber": 190,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2017-Spring-algebra.pdf",
+ "legacyId": -920409,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2017-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2017",
+ "year": 2017,
+ "examNumber": 191,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2017-Spring-analysis.pdf",
+ "legacyId": -920410,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2017-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2017",
+ "year": 2017,
+ "examNumber": 192,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2017-Fall-algebra.pdf",
+ "legacyId": -920411,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2017-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2017",
+ "year": 2017,
+ "examNumber": 193,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2017-Fall-analysis.pdf",
+ "legacyId": -920412,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2016-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2016",
+ "year": 2016,
+ "examNumber": 194,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2016-Part-1.pdf",
+ "legacyId": -920413,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2016-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2016",
+ "year": 2016,
+ "examNumber": 195,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2016-Part-2.pdf",
+ "legacyId": -920414,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2016-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2016",
+ "year": 2016,
+ "examNumber": 196,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2016-Spring-Algebra.pdf",
+ "legacyId": -920415,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2016-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2016",
+ "year": 2016,
+ "examNumber": 197,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2016-Spring-Analysis.pdf",
+ "legacyId": -920416,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2016-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2016",
+ "year": 2016,
+ "examNumber": 198,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2016-Fall-algebra.pdf",
+ "legacyId": -920417,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2016-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2016",
+ "year": 2016,
+ "examNumber": 199,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2016-Fall-Analysis.pdf",
+ "legacyId": -920418,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2015-applied-mathematics-part-1-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part I, Spring 2015",
+ "year": 2015,
+ "examNumber": 200,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2015-Part-1.pdf",
+ "legacyId": -920419,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2015-applied-mathematics-part-2-comprehensive",
+ "title": "PhD Comprehensive Examination: Applied Mathematics Part II, Spring 2015",
+ "year": 2015,
+ "examNumber": 201,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/AM-2015-Part-2.pdf",
+ "legacyId": -920420,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2015-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2015",
+ "year": 2015,
+ "examNumber": 202,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2015-Spring-Algebra.pdf",
+ "legacyId": -920421,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2015-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2015",
+ "year": 2015,
+ "examNumber": 203,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2015-Spring-Analysis.pdf",
+ "legacyId": -920422,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2015-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2015",
+ "year": 2015,
+ "examNumber": 204,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2015-Fall-Algebra.pdf",
+ "legacyId": -920423,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2015-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2015",
+ "year": 2015,
+ "examNumber": 205,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2015-Fall-Analysis.pdf",
+ "legacyId": -920424,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2014-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2014",
+ "year": 2014,
+ "examNumber": 206,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2014-May-Algebra.pdf",
+ "legacyId": -920425,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2014-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2014",
+ "year": 2014,
+ "examNumber": 207,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2014-May-Analysis.pdf",
+ "legacyId": -920426,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2014-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2014",
+ "year": 2014,
+ "examNumber": 208,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2014-Fall-Algebra.pdf",
+ "legacyId": -920427,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2014-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2014",
+ "year": 2014,
+ "examNumber": 209,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2014-Fall-Analysis.pdf",
+ "legacyId": -920428,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2013-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2013",
+ "year": 2013,
+ "examNumber": 210,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2013-Spring-Algebra.pdf",
+ "legacyId": -920429,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2013-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2013",
+ "year": 2013,
+ "examNumber": 211,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2013-Spring-Analysis.pdf",
+ "legacyId": -920430,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2013-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2013",
+ "year": 2013,
+ "examNumber": 212,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2013-Fall-Algebra.pdf",
+ "legacyId": -920431,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2013-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2013",
+ "year": 2013,
+ "examNumber": 213,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2013-Fall-Analysis.pdf",
+ "legacyId": -920432,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2012-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2012",
+ "year": 2012,
+ "examNumber": 214,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2012-Spring-Algebra.pdf",
+ "legacyId": -920433,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2012-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2012",
+ "year": 2012,
+ "examNumber": 215,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2012-Spring-Analysis.pdf",
+ "legacyId": -920434,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2012-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2012",
+ "year": 2012,
+ "examNumber": 216,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2012-Fall-Algebra.pdf",
+ "legacyId": -920435,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2012-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2012",
+ "year": 2012,
+ "examNumber": 217,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2012-Fall-Analysis.pdf",
+ "legacyId": -920436,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2011-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2011",
+ "year": 2011,
+ "examNumber": 218,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2011-Spring-Algebra.pdf",
+ "legacyId": -920437,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2011-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2011",
+ "year": 2011,
+ "examNumber": 219,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2011-Spring-Analysis.pdf",
+ "legacyId": -920438,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2011-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2011",
+ "year": 2011,
+ "examNumber": 220,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2011-Fall-Algebra.pdf",
+ "legacyId": -920439,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2011-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2011",
+ "year": 2011,
+ "examNumber": 221,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2011-Fall-Analysis.pdf",
+ "legacyId": -920440,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2010-spring-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Spring 2010",
+ "year": 2010,
+ "examNumber": 222,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2010-Spring-Algebra.pdf",
+ "legacyId": -920441,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2010-spring-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Spring 2010",
+ "year": 2010,
+ "examNumber": 223,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2010-Spring-Analysis.pdf",
+ "legacyId": -920442,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2010-fall-algebra-comprehensive",
+ "title": "PhD Comprehensive Examination: Algebra, Fall 2010",
+ "year": 2010,
+ "examNumber": 224,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2010-Fall-Algebra.pdf",
+ "legacyId": -920443,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-western-university-2010-fall-analysis-comprehensive",
+ "title": "PhD Comprehensive Examination: Analysis, Fall 2010",
+ "year": 2010,
+ "examNumber": 225,
+ "university": {
+  "name": "CA - Western University",
+  "nameAr": "جامعة ويسترن أونتاريو",
+  "slug": "ca-western-university"
+ },
+ "source": "https://www.math.uwo.ca/graduate/past_exams/2010-Fall-Analysis.pdf",
+ "legacyId": -920444,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
 }
 ];
 
