@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
-import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
 import { canProxyTopicDocument, getOfficialTransferDocument, getProxyDocumentCandidates } from "@/lib/topic-document";
 import { cachedTopicPdf } from "@/lib/topic-pdf-cache";
 
@@ -19,8 +18,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: "الملف غير متاح." }, { status: 404 });
   }
   const session = await auth();
-  if (!session?.user?.id && !(await checkGuestTopicAccess(slug, request.headers)).allowed) {
-    return NextResponse.json({ error: "سجّل الدخول لقراءة هذا الموضوع." }, { status: 403 });
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "سجّل الدخول لقراءة هذا الموضوع." }, { status: 401 });
   }
   const range = request.headers.get("range");
   if (range && !/^bytes=\d+-\d*$/.test(range)) {

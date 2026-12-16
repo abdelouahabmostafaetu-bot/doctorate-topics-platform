@@ -1,7 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import Google from "next-auth/providers/google";
-import { isPublicReadRequest } from "./lib/public-access";
 
 function sanitizeAuthEnvUrl(key: "AUTH_URL" | "NEXTAUTH_URL") {
   const raw = process.env[key];
@@ -60,7 +59,9 @@ function isPublicPagePath(pathname: string) {
     pathname === "/signup" ||
     pathname.startsWith("/signup/") ||
     pathname === "/verify" ||
-    pathname.startsWith("/verify/")
+    pathname.startsWith("/verify/") ||
+    pathname === "/privacy" ||
+    pathname === "/privacy-policy"
   );
 }
 
@@ -152,7 +153,7 @@ export const authConfig = {
       }
       return session;
     },
-    authorized({ auth, request: { nextUrl, method } }) {
+    authorized({ auth, request: { nextUrl } }) {
       const pathname = nextUrl.pathname;
       const isLoggedIn = Boolean(auth?.user?.id);
       const role = auth?.user?.role;
@@ -217,8 +218,8 @@ export const authConfig = {
         return NextResponse.redirect(blockedUrl);
       }
 
-      // محتوى القراءة العام متاح للزوار؛ العمليات والصفحات الخاصة تبقى محمية.
-      if (!isLoggedIn && !isPublicPagePath(pathname) && !isPublicReadRequest(pathname, method)) {
+      // تسجيل الدخول أو إنشاء حساب إجباري لتصفح جميع صفحات الموقع (عدا صفحات الدخول والتسجيل والتحقق والخصوصية).
+      if (!isLoggedIn && !isPublicPagePath(pathname)) {
         const callbackUrl = `${pathname}${nextUrl.search}`;
         const signInUrl = new URL("/signin", nextUrl);
         signInUrl.searchParams.set("callbackUrl", callbackUrl);

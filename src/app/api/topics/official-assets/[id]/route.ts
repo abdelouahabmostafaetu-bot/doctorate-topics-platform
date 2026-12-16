@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { attachmentDisposition } from "@/lib/content-disposition";
 
@@ -9,6 +10,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return new NextResponse(null, { status: 401 });
+  }
   const { id } = await params;
   if (!/^[a-fA-F0-9]{24}$/.test(id)) {
     return new NextResponse(null, { status: 404 });
