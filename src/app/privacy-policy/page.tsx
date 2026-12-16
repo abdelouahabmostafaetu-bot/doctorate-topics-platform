@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
           <p>قد نحدّث هذه السياسة عند تغيير الخدمات أو ممارسات البيانات. سننشر النسخة المعدّلة هنا ونحدّث التاريخ الظاهر أعلى الصفحة، لذا يُرجى مراجعتها دوريًا.</p>
         </Section>
         <Section title="١٢. تواصل معنا">
-          <p>لأسئلة الخصوصية أو طلبات البيانات، راسلنا على <a className={linkClass} href="mailto:edumoustapha60@gmail.com" dir="ltr">edumoustapha60@gmail.com</a>.</p>
+          <p>لأسئلة الخصوصية أو طلبات البيانات، راسلنا على <a className={linkClass} href="mailto:support@docmathdz.dev" dir="ltr">support@docmathdz.dev</a>.</p>
         </Section>
       </div>
     </article>

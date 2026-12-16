@@ -31,6 +31,28 @@ export function Footer() {
           </Link>
         </nav>
         <p>منصة أرشفة مواضيع مسابقات الدكتوراه في الرياضيات — الجزائر والعالم</p>
+        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <span>
+            الدعم ومشاكل الحساب:{" "}
+            <a
+              href="mailto:support@docmathdz.dev"
+              className="transition hover:text-primary"
+              dir="ltr"
+            >
+              support@docmathdz.dev
+            </a>
+          </span>
+          <span>
+            التواصل العام:{" "}
+            <a
+              href="mailto:contact@docmathdz.dev"
+              className="transition hover:text-primary"
+              dir="ltr"
+            >
+              contact@docmathdz.dev
+            </a>
+          </span>
+        </p>
       </div>
     </footer>
   );

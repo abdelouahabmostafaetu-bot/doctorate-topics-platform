@@ -11,7 +11,11 @@ export const metadata = {
     "دليل شامل للمنصة: نبذة عن الموقع، كيفية التصفح، تنظيم المواضيع، تنبيه الذكاء الاصطناعي، طرق المساهمة، والأسئلة الشائعة.",
 };
 
-const CONTACT_EMAIL = "edumoustapha60@gmail.com";
+const CONTACT_EMAILS: Array<[string, string]> = [
+  ["للدعم ومشاكل الحساب", "support@docmathdz.dev"],
+  ["للتواصل العام والشراكات والمساهمة بالمواضيع", "contact@docmathdz.dev"],
+  ["للاستفسارات العامة", "info@docmathdz.dev"],
+];
 
 const SPECIALTY_ROWS: Array<[string, string]> = [
   ["Analyse Mathématique et Applications", "تحليل دالي"],
@@ -412,16 +416,21 @@ export default async function AboutPage() {
               صيغة كانت، فما عليك إلا إرساله وسنتولى مراجعته وإعادة تنسيقه وإضافته إلى
               الموقع بعد التحقق من محتواه.
             </p>
-            <p>
-              للاستفسار عن المساهمة، يمكنك مراسلتنا عبر البريد الإلكتروني:{" "}
-              <a
-                href={"mailto:" + CONTACT_EMAIL}
-                className="font-medium text-primary underline"
-                dir="ltr"
-              >
-                {CONTACT_EMAIL}
-              </a>
-            </p>
+            <p>يمكنك مراسلتنا عبر البريد الإلكتروني:</p>
+            <ul className="list-disc space-y-1 pr-5">
+              {CONTACT_EMAILS.map(([label, email]) => (
+                <li key={email}>
+                  {label}:{" "}
+                  <a
+                    href={"mailto:" + email}
+                    className="font-medium text-primary underline"
+                    dir="ltr"
+                  >
+                    {email}
+                  </a>
+                </li>
+              ))}
+            </ul>
             <p>
               كل مساهمة، مهما كانت بسيطة، تساعد في بناء أكبر أرشيف رقمي لمواضيع
               الدكتوراه في الرياضيات بالجامعات الجزائرية. نشكر كل من ساهم أو سيساهم
