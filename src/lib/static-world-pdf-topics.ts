@@ -9791,10 +9791,891 @@ export const STATIC_WORLD_PDF_TOPICS: StaticWorldTopic[] = [
   "slug": "mathematics"
  },
  "problems": []
+},
+{
+ "slug": "ca-university-of-calgary-2018-analysis-qualifying",
+ "title": "University of Calgary — PhD Preliminary Examination in Analysis (Math 603), Fall 2018",
+ "year": 2018,
+ "examNumber": 226,
+ "university": {
+  "name": "CA - University of Calgary",
+  "nameAr": "جامعة كالغاري",
+  "slug": "ca-university-of-calgary"
+ },
+ "source": "https://science.ucalgary.ca/sites/default/files/teams/7/MATH603-Sample-F18-Final-by-Brenken.pdf",
+ "legacyId": -920445,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-algebra-may-qualifying",
+ "title": "Université de Montréal 2015 Algebra Comprehensive Examination (May 2015)",
+ "year": 2015,
+ "examNumber": 227,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_15mai_corrige.pdf",
+ "legacyId": -920446,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-algebra-october-qualifying",
+ "title": "Université de Montréal 2015 Algebra Comprehensive Examination (October 2015)",
+ "year": 2015,
+ "examNumber": 228,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/15octobre.pdf",
+ "legacyId": -920447,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-analysis-differential-equations-may-qualifying",
+ "title": "Université de Montréal 2015 Analysis - Differential Equations Comprehensive Examination (May 2015)",
+ "year": 2015,
+ "examNumber": 229,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/equation_differentielles_15mai_corrige.pdf",
+ "legacyId": -920448,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-analysis-differential-equations-october-qualifying",
+ "title": "Université de Montréal 2015 Analysis - Differential Equations Comprehensive Examination (October 2015)",
+ "year": 2015,
+ "examNumber": 230,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/equation_differentielles_15oct_corrige.pdf",
+ "legacyId": -920449,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-analysis-may-qualifying",
+ "title": "Université de Montréal 2015 Analysis Comprehensive Examination (May 2015)",
+ "year": 2015,
+ "examNumber": 231,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/analyse_15mai.pdf",
+ "legacyId": -920450,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-applied-mathematics-may-qualifying",
+ "title": "Université de Montréal 2015 Applied Mathematics (Numerical Analysis and Optimization) Comprehensive Examination (May 2015)",
+ "year": 2015,
+ "examNumber": 232,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/analyse_num_op_15mai_corrige.pdf",
+ "legacyId": -920451,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-applied-mathematics-october-part-1-qualifying",
+ "title": "Université de Montréal 2015 Applied Mathematics (Numerical Analysis and Optimization) Part 1 Comprehensive Examination (October 2015)",
+ "year": 2015,
+ "examNumber": 233,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/analyse_num_op_15octobre_p1_corrige.pdf",
+ "legacyId": -920452,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-geometry-topology-may-qualifying",
+ "title": "Université de Montréal 2015 Geometry and Topology Comprehensive Examination (May 2015)",
+ "year": 2015,
+ "examNumber": 234,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/geo_topo_15mai.pdf",
+ "legacyId": -920453,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-geometry-topology-october-qualifying",
+ "title": "Université de Montréal 2015 Geometry and Topology Comprehensive Examination (October 2015)",
+ "year": 2015,
+ "examNumber": 235,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/geo_topo_15oct.pdf",
+ "legacyId": -920454,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2015-probability-may-qualifying",
+ "title": "Université de Montréal 2015 Probability Comprehensive Examination (May 2015)",
+ "year": 2015,
+ "examNumber": 236,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_15mai_corrige.pdf",
+ "legacyId": -920455,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2014-applied-mathematics-may-qualifying",
+ "title": "Université de Montréal 2014 Applied Mathematics (Numerical Analysis and Optimization) Comprehensive Examination (May 2014)",
+ "year": 2014,
+ "examNumber": 237,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/examen_de_synthese_ANO_mai2014.pdf",
+ "legacyId": -920456,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2014-probability-may-qualifying",
+ "title": "Université de Montréal 2014 Probability Comprehensive Examination (May 2014)",
+ "year": 2014,
+ "examNumber": 238,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_14mai.pdf",
+ "legacyId": -920457,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2013-probability-may-qualifying",
+ "title": "Université de Montréal 2013 Probability Comprehensive Examination (May 2013)",
+ "year": 2013,
+ "examNumber": 239,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_13mai.pdf",
+ "legacyId": -920458,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2013-probability-october-qualifying",
+ "title": "Université de Montréal 2013 Probability Comprehensive Examination (October 2013)",
+ "year": 2013,
+ "examNumber": 240,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_13oct.pdf",
+ "legacyId": -920459,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2012-applied-mathematics-november-qualifying",
+ "title": "Université de Montréal 2012 Applied Mathematics (Numerical Analysis and Optimization) Comprehensive Examination (November 2012)",
+ "year": 2012,
+ "examNumber": 241,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/examen_de_synthese_ANO12.pdf",
+ "legacyId": -920460,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2012-probability-may-qualifying",
+ "title": "Université de Montréal 2012 Probability Comprehensive Examination (May 2012)",
+ "year": 2012,
+ "examNumber": 242,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_12mai.pdf",
+ "legacyId": -920461,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2012-probability-november-qualifying",
+ "title": "Université de Montréal 2012 Probability Comprehensive Examination (November 2012)",
+ "year": 2012,
+ "examNumber": 243,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_12nov.pdf",
+ "legacyId": -920462,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2011-algebra-winter-qualifying",
+ "title": "Université de Montréal 2011 Algebra Comprehensive Examination (Winter 2011)",
+ "year": 2011,
+ "examNumber": 244,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre-hiver11.pdf",
+ "legacyId": -920463,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2011-analysis-differential-equations-may-qualifying",
+ "title": "Université de Montréal 2011 Analysis - Differential Equations Comprehensive Examination (May 2011)",
+ "year": 2011,
+ "examNumber": 245,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/equation_differentielles_11mai.pdf",
+ "legacyId": -920464,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2011-geometry-topology-may-qualifying",
+ "title": "Université de Montréal 2011 Geometry and Topology Comprehensive Examination (May 2011)",
+ "year": 2011,
+ "examNumber": 246,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/geo_topo_11mai.pdf",
+ "legacyId": -920465,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2011-probability-may-qualifying",
+ "title": "Université de Montréal 2011 Probability Comprehensive Examination (May 2011)",
+ "year": 2011,
+ "examNumber": 247,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_11mai.pdf",
+ "legacyId": -920466,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2011-probability-october-qualifying",
+ "title": "Université de Montréal 2011 Probability Comprehensive Examination (October 2011)",
+ "year": 2011,
+ "examNumber": 248,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_11oct.pdf",
+ "legacyId": -920467,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2010-algebra-may-qualifying",
+ "title": "Université de Montréal 2010 Algebra Comprehensive Examination (May 2010)",
+ "year": 2010,
+ "examNumber": 249,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_10mai.pdf",
+ "legacyId": -920468,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2010-algebra-november-qualifying",
+ "title": "Université de Montréal 2010 Algebra Comprehensive Examination (November 2010)",
+ "year": 2010,
+ "examNumber": 250,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_10novembre.pdf",
+ "legacyId": -920469,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2010-probability-may-qualifying",
+ "title": "Université de Montréal 2010 Probability Comprehensive Examination (May 2010)",
+ "year": 2010,
+ "examNumber": 251,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_10mai.pdf",
+ "legacyId": -920470,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2010-probability-october-qualifying",
+ "title": "Université de Montréal 2010 Probability Comprehensive Examination (October 2010)",
+ "year": 2010,
+ "examNumber": 252,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/proba_10oct.pdf",
+ "legacyId": -920471,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2009-algebra-may-qualifying",
+ "title": "Université de Montréal 2009 Algebra Comprehensive Examination (May 2009)",
+ "year": 2009,
+ "examNumber": 253,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_09mai.pdf",
+ "legacyId": -920472,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2009-applied-mathematics-october-1-qualifying",
+ "title": "Université de Montréal 2009 Applied Mathematics (Numerical Analysis and Optimization) 1 Comprehensive Examination (October 2009)",
+ "year": 2009,
+ "examNumber": 254,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/analyse_num_op_09oct.pdf",
+ "legacyId": -920473,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2008-algebra-may-qualifying",
+ "title": "Université de Montréal 2008 Algebra Comprehensive Examination (May 2008)",
+ "year": 2008,
+ "examNumber": 255,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_08mai.pdf",
+ "legacyId": -920474,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2008-algebra-october-qualifying",
+ "title": "Université de Montréal 2008 Algebra Comprehensive Examination (October 2008)",
+ "year": 2008,
+ "examNumber": 256,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_08octobre22.pdf",
+ "legacyId": -920475,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2007-algebra-may-qualifying",
+ "title": "Université de Montréal 2007 Algebra Comprehensive Examination (May 2007)",
+ "year": 2007,
+ "examNumber": 257,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_07mai.pdf",
+ "legacyId": -920476,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2007-algebra-october-qualifying",
+ "title": "Université de Montréal 2007 Algebra Comprehensive Examination (October 2007)",
+ "year": 2007,
+ "examNumber": 258,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_07octobre.pdf",
+ "legacyId": -920477,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2006-algebra-may-qualifying",
+ "title": "Université de Montréal 2006 Algebra Comprehensive Examination (May 2006)",
+ "year": 2006,
+ "examNumber": 259,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_06mai.pdf",
+ "legacyId": -920478,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2006-algebra-october-qualifying",
+ "title": "Université de Montréal 2006 Algebra Comprehensive Examination (October 2006)",
+ "year": 2006,
+ "examNumber": 260,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_06octobre.pdf",
+ "legacyId": -920479,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2005-algebra-may-qualifying",
+ "title": "Université de Montréal 2005 Algebra Comprehensive Examination (May 2005)",
+ "year": 2005,
+ "examNumber": 261,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_05mai.pdf",
+ "legacyId": -920480,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2005-algebra-october-qualifying",
+ "title": "Université de Montréal 2005 Algebra Comprehensive Examination (October 2005)",
+ "year": 2005,
+ "examNumber": 262,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_05octobre.pdf",
+ "legacyId": -920481,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2004-algebra-may-qualifying",
+ "title": "Université de Montréal 2004 Algebra Comprehensive Examination (May 2004)",
+ "year": 2004,
+ "examNumber": 263,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_04mai.pdf",
+ "legacyId": -920482,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2004-algebra-october-qualifying",
+ "title": "Université de Montréal 2004 Algebra Comprehensive Examination (October 2004)",
+ "year": 2004,
+ "examNumber": 264,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_04octobre.pdf",
+ "legacyId": -920483,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
+},
+{
+ "slug": "ca-universite-de-montreal-2003-algebra-november-qualifying",
+ "title": "Université de Montréal 2003 Algebra Comprehensive Examination (November 2003)",
+ "year": 2003,
+ "examNumber": 265,
+ "university": {
+  "name": "CA - Université de Montréal",
+  "nameAr": "جامعة مونتريال",
+  "slug": "ca-universite-de-montreal"
+ },
+ "source": "https://dms.umontreal.ca/images/exams/algebre_03novembre.pdf",
+ "legacyId": -920484,
+ "examType": "general",
+ "durationMinutes": 180,
+ "coefficient": 1,
+ "specialty": {
+  "name": "Mathematics",
+  "nameAr": "الرياضيات",
+  "slug": "mathematics"
+ },
+ "problems": []
 }
 ];
 
 export const WORLD_PDF_HOSTS: string[] = [
+ "science.ucalgary.ca",
  "agostoni.web.elte.hu",
  "aspirantura.hse.ru",
  "cloud.uoradea.ro",
