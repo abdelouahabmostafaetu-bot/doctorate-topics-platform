@@ -55,6 +55,12 @@ async function seed(): Promise<void> {
   for (const topic of all) {
     const universityId = uniByName.get(topic.university.name);
     if (!universityId) continue;
+    // سجلات بلا سنة صحيحة لا يقبلها مخطط قاعدة البيانات؛ تخطّيها حتى لا
+    // تُفشل دفعة createMany كاملة وتمنع زرع بقية المواضيع الجديدة.
+    if (!Number.isInteger(topic.year)) {
+      console.error("world pdf topic skipped, invalid year", topic.slug, topic.year);
+      continue;
+    }
     const source = pdfUrl(topic.source);
     const data = {
       title: topic.title, examType: topic.examType, year: topic.year,
@@ -66,8 +72,16 @@ async function seed(): Promise<void> {
     else if (existingBySlug.get(topic.slug) !== source) toUpdate.push({ slug: topic.slug, data });
   }
   for (let i = 0; i < toCreate.length; i += 100) {
-    try { await prisma.topic.createMany({ data: toCreate.slice(i, i + 100) as never }); }
-    catch (e) { console.error("world pdf topics createMany failed", e); }
+    const chunk = toCreate.slice(i, i + 100);
+    try { await prisma.topic.createMany({ data: chunk as never }); }
+    catch (e) {
+      // سجل واحد فاسد لا يجوز أن يمنع زرع بقية الدفعة: أعد المحاولة فرديًا.
+      console.error("world pdf topics createMany failed, retrying individually", e);
+      for (const record of chunk) {
+        await prisma.topic.create({ data: record as never })
+          .catch((err) => console.error("world pdf topic create failed", record.slug, err));
+      }
+    }
   }
   for (let i = 0; i < toUpdate.length; i += 20) {
     await Promise.all(toUpdate.slice(i, i + 20).map(({ slug, data }) =>
