@@ -20,6 +20,7 @@ import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
 import { ensureStaticWorldTopics, isStaticWorldTopicSlug } from "@/lib/ensure-static-world-topics";
 import { canProxyTopicDocument, getOfficialTransferDocument, getProxyDocumentCandidates, getTopicDocument } from "@/lib/topic-document";
+import { AdsterraBannerAd } from "@/components/ads/adsterra-ad";
 
 export const dynamic = "force-dynamic";
 
@@ -275,6 +276,7 @@ export default async function TopicPage({
           );
         })}
       </div>
+      <AdsterraBannerAd className="mt-8 border-t border-border pt-6" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getTopicScope } from "@/lib/topic-scope";
+import { AdsterraNativeAd } from "@/components/ads/adsterra-ad";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 30;
@@ -126,8 +127,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <p className="text-[11px] text-muted-foreground">عرض {(page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + topics.length} من {total}</p>
           </div>
           <div className="mt-1 divide-y">
-            {topics.map((topic) => (
-              <Link key={topic.id} href={`/topics/${topic.slug}${topicQs}`} className="group flex items-center gap-3 py-3">
+            {topics.map((topic, index) => (
+              <div key={topic.id}>
+              <Link href={`/topics/${topic.slug}${topicQs}`} className="group flex items-center gap-3 py-3">
                 <span className="w-11 shrink-0 text-center text-xs font-bold text-primary">{topic.year}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium transition group-hover:text-primary">{topic.university.nameAr}</span>
@@ -138,6 +140,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground transition group-hover:-translate-x-0.5 group-hover:text-primary">←</span>
               </Link>
+              {(index === 9 || (topics.length < 10 && index === topics.length - 1)) && (
+                <AdsterraNativeAd className="py-4" />
+              )}
+              </div>
             ))}
           </div>
           <div className="mt-6 flex items-center justify-center gap-3 text-xs">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { DzNewsTicker } from "@/components/dz-news-ticker";
 import { staticSuccessStories } from "@/lib/static-success-stories";
+import { AdsterraNativeAd } from "@/components/ads/adsterra-ad";
 
 export const revalidate = 3600; // ISR — تتجدد الصفحة كل ساعة (قرار AD-03)
 
@@ -174,6 +175,8 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      <AdsterraNativeAd className="mt-12" />
 
       {featuredStory && (
         <section
