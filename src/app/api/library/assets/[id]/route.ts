@@ -13,6 +13,14 @@ export async function GET(request: Request, {params}: {params: Promise<{id:strin
   if (!validLibraryAssetId(id)) return new NextResponse(null, {status:404});
   const suffix = `/api/library/assets/${id}`;
   const cover = id.startsWith("libc-");
+  if (
+    !cover &&
+    !session.user.isPremium &&
+    session.user.role !== "ADMIN" &&
+    session.user.role !== "SUPER_ADMIN"
+  ) {
+    return NextResponse.redirect(new URL("/upgrade?from=library", request.url));
+  }
   const book = await prisma.libraryBook.findFirst({where: cover ? {coverUrl:suffix} : {downloadUrl:suffix}, select:{title:true}});
   if (!book) return new NextResponse(null, {status:404});
   const range = request.headers.get("range");

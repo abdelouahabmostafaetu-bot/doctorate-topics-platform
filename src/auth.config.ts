@@ -46,6 +46,28 @@ const SUPER_ADMIN_ONLY_PATHS = [
 
 const ADMIN_ONLY_PATHS = ["/university-exams", "/notes"] as const;
 
+// أقسام Premium فقط: الحساب المجاني يُحوَّل إلى /upgrade
+const PREMIUM_ONLY_PATHS = [
+  "/competitions",
+  "/world",
+  "/theses",
+  "/international-theses",
+  "/dz-news",
+  "/review",
+] as const;
+
+const PREMIUM_ONLY_API_PREFIXES = [
+  "/api/library/download/",
+  "/api/theses/pdf",
+  "/api/theses/search/",
+] as const;
+
+function isPremiumOnlyPath(pathname: string) {
+  return PREMIUM_ONLY_PATHS.some(
+    (base) => pathname === base || pathname.startsWith(`${base}/`),
+  );
+}
+
 function isSuperAdminOnlyPath(pathname: string) {
   return SUPER_ADMIN_ONLY_PATHS.some(
     (base) => pathname === base || pathname.startsWith(`${base}/`),
@@ -54,7 +76,6 @@ function isSuperAdminOnlyPath(pathname: string) {
 
 function isPublicPagePath(pathname: string) {
   return (
-    pathname === "/gate" ||
     pathname === "/signin" ||
     pathname.startsWith("/signin/") ||
     pathname === "/signup" ||
@@ -69,7 +90,6 @@ function isPublicPagePath(pathname: string) {
 // مسارات API تدير مصادقتها ذاتيًا (أو تعيد 204 للزوار مثل /api/presence)
 function isSelfHandledApiPath(pathname: string) {
   return (
-    pathname === "/api/gate" ||
     pathname === "/api/feed-announcements" ||
     pathname === "/api/auth" ||
     pathname.startsWith("/api/auth/") ||
@@ -140,6 +160,9 @@ export const authConfig = {
         token.id = user.id;
         token.role =
           (user as { role?: "USER" | "ADMIN" | "SUPER_ADMIN" }).role ?? "USER";
+        token.isPremium = Boolean(
+          (user as { isPremium?: boolean }).isPremium,
+        );
       }
       return token;
     },
@@ -149,6 +172,7 @@ export const authConfig = {
         session.user.role =
           (token.role as "USER" | "ADMIN" | "SUPER_ADMIN") ?? "USER";
         session.user.blocked = Boolean(token.blocked);
+        session.user.isPremium = Boolean(token.isPremium);
         session.user.privateAccessEpoch =
           typeof token.privateAccessEpoch === "string"
             ? token.privateAccessEpoch
@@ -211,6 +235,20 @@ export const authConfig = {
         ) {
           return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
+        if (
+          PREMIUM_ONLY_API_PREFIXES.some((p) => pathname.startsWith(p)) &&
+          !auth?.user?.isPremium &&
+          role !== "ADMIN" &&
+          role !== "SUPER_ADMIN"
+        ) {
+          if (pathname.startsWith("/api/library/download/")) {
+            return NextResponse.redirect(new URL("/upgrade?from=library", nextUrl));
+          }
+          return NextResponse.json(
+            { error: "Premium required", upgrade: "/upgrade" },
+            { status: 403 },
+          );
+        }
         return true;
       }
 
@@ -228,6 +266,17 @@ export const authConfig = {
         signInUrl.searchParams.set("callbackUrl", callbackUrl);
         signInUrl.searchParams.set("reason", "auth-required");
         return NextResponse.redirect(signInUrl);
+      }
+
+      if (
+        isPremiumOnlyPath(pathname) &&
+        !auth?.user?.isPremium &&
+        role !== "ADMIN" &&
+        role !== "SUPER_ADMIN"
+      ) {
+        const upgradeUrl = new URL("/upgrade", nextUrl);
+        upgradeUrl.searchParams.set("from", pathname);
+        return NextResponse.redirect(upgradeUrl);
       }
 
       if (pathname.startsWith("/admin")) {

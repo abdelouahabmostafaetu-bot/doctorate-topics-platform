@@ -174,6 +174,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role =
           (user as { role?: "USER" | "ADMIN" | "SUPER_ADMIN" }).role ?? "USER";
         token.blocked = (user as { blocked?: boolean }).blocked ?? false;
+        token.isPremium = Boolean((user as { isPremium?: boolean }).isPremium);
         token.blockedCheckedAt = Date.now();
         return token;
       }
@@ -200,11 +201,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         try {
           const dbUser = await prisma.user.findUnique({
             where: { id: userId },
-            select: { blocked: true, role: true },
+            select: { blocked: true, role: true, isPremium: true },
           });
           if (dbUser) {
             token.blocked = dbUser.blocked;
             token.role = dbUser.role;
+            token.isPremium = dbUser.isPremium;
           }
           token.blockedCheckedAt = Date.now();
         } catch {
@@ -256,6 +258,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               role: true,
               image: true,
               blocked: true,
+              isPremium: true,
             },
           });
           if (!user || user.blocked || user.role !== "SUPER_ADMIN") return null;
@@ -266,6 +269,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             role: user.role,
             image: user.image ?? undefined,
             blocked: user.blocked,
+            isPremium: user.isPremium,
           };
         } catch {
           return null;
@@ -293,6 +297,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             role: true,
             image: true,
             blocked: true,
+            isPremium: true,
             verificationRequired: true,
             emailVerified: true,
             phoneVerified: true,
@@ -317,6 +322,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           role: user.role,
           image: user.image ?? undefined,
           blocked: user.blocked,
+          isPremium: user.isPremium,
         };
       },
     }),
@@ -332,7 +338,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { id: payload.uid },
           select: {
             id: true, name: true, email: true, role: true, image: true,
-            blocked: true, bridgeTokenHash: true, bridgeTokenExpiresAt: true,
+            blocked: true, isPremium: true, bridgeTokenHash: true, bridgeTokenExpiresAt: true,
           },
         });
         if (
@@ -348,6 +354,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return {
           id: user.id, name: user.name, email: user.email,
           role: user.role, image: user.image ?? undefined, blocked: user.blocked,
+          isPremium: user.isPremium,
         };
       },
     }),

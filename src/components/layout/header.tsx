@@ -60,14 +60,16 @@ export async function Header() {
   // صورة المستخدم ونقاطه — بشكل آمن (لا يُفشل الترويسة إطلاقاً)
   let avatar: string | null = null;
   let points = 0;
+  let isPremium = isAdmin;
   if (user?.id) {
     try {
       const dbUser = await prisma.user.findUnique({
         where: { id: user.id },
-        select: { image: true, points: true },
+        select: { image: true, points: true, isPremium: true },
       });
       avatar = dbUser?.image ?? null;
       points = dbUser?.points ?? 0;
+      isPremium = isAdmin || Boolean(dbUser?.isPremium);
     } catch {
       avatar = null;
     }
@@ -109,6 +111,14 @@ export async function Header() {
           )}
           {user ? (
             <>
+              {isPremium && (
+                <span
+                  title="حساب Premium مفعّل مدى الحياة"
+                  className="mx-1 flex items-center gap-1 rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 shadow-[0_2px_14px_rgba(245,197,66,.35)]"
+                >
+                  👑 PREMIUM
+                </span>
+              )}
               {/* عدد النقاط — صغير جداً أمام الصورة */}
               <span
                 title="رصيدك من النقاط"

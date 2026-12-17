@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { authConfig } from "./auth.config";
 import { extractClientIp, slidingWindowLimit } from "@/lib/rate-limit";
 import { isPublicReadRequest } from "@/lib/public-access";
-import { GATE_COOKIE, isGateCookieValid } from "@/lib/site-gate";
 
 // إعداد آمن للـ Edge (صفر استعلامات قاعدة بيانات)
 const { auth } = NextAuth(authConfig);
@@ -125,29 +124,6 @@ export default async function middleware(req: NextRequest) {
   // 0) الملفات الثابتة وملف البيان (manifest.webmanifest) وعامل الخدمة والـ SEO تمرّ مباشرة دون مصادقة
   if (isPublicStaticBypass(pathname)) {
     return NextResponse.next();
-  }
-
-  // بوابة الموقع: لا دخول إلا بمفتاح سري واحد عند الأدمن (SITE_SECRET_KEY)
-  // المستثنى فقط: صفحة البوابة ومسار إرسالها ومهام cron المحمية بسرها الخاص
-  if (
-    pathname !== "/gate" &&
-    pathname !== "/api/gate" &&
-    pathname !== "/api/feed-announcements" &&
-    !pathname.startsWith("/api/cron/")
-  ) {
-    const gateOk = await isGateCookieValid(
-      req.cookies.get(GATE_COOKIE)?.value,
-    );
-    if (!gateOk) {
-      if (pathname.startsWith("/api/")) {
-        return NextResponse.json({ error: "الموقع مغلق" }, { status: 401 });
-      }
-      const url = req.nextUrl.clone();
-      url.pathname = "/gate";
-      url.search = "";
-      if (pathname !== "/") url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
-    }
   }
 
   // 1) مسارات الفحص الآلي ← 404 فوري

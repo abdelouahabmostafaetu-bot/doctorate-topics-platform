@@ -219,6 +219,8 @@ model User {
   lastPath       String? // آخر صفحة زارها المستخدم (للوحة الإدارة)
   lastPathTitle  String? // عنوان آخر صفحة زارها
   blocked        Boolean        @default(false)
+  isPremium      Boolean        @default(false) // اشتراك Premium مدى الحياة
+  premiumActivatedAt DateTime?
   createdAt      DateTime       @default(now())
   accounts       Account[]
   sessions       Session[]
@@ -230,6 +232,8 @@ model User {
   lectureContributions LectureContribution[]
   activities     UserActivity[]
   assistantConversations AssistantConversation[]
+  premiumRequests PremiumRequest[]
+  freeTopicAccess FreeTopicAccess[]
 
   @@index([lastSeenAt])
   @@map("users")
@@ -867,3 +871,38 @@ model TopicOfficialAsset {
   @@map("topic_official_assets")
 }
 
+
+// طلبات تفعيل Premium (وصل بريدي موب) — يراجعها الأدمن في /admin/premium
+model PremiumRequest {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String    @db.ObjectId
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email        String
+  name         String?
+  receiptName  String
+  receiptType  String
+  receiptData  String // base64 (حد أقصى 3MB للملف)
+  status       String    @default("pending") // pending | approved | rejected
+  reviewedById String?   @db.ObjectId
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([userId])
+  @@map("premium_requests")
+}
+
+// مواضيع الدكتوراه الجزائرية التي فتحها الحساب المجاني (حد 20 موضوعًا مختلفًا)
+model FreeTopicAccess {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicSlug String
+  slot      Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, topicSlug])
+  @@unique([userId, slot])
+  @@index([userId, createdAt])
+  @@map("free_topic_access")
+}

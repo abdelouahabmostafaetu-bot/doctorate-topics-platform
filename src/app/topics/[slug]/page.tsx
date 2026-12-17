@@ -1,8 +1,7 @@
 import { correctedOfficialSource } from "@/lib/official-source-corrections";
 import { cache } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { MathContent } from "@/components/math-content";
@@ -14,8 +13,7 @@ import { TopicAiPolish } from "@/components/topics/topic-ai-polish";
 import { ConfirmActionButton } from "@/components/admin/confirm-action-button";
 import { deleteTopicAction } from "@/app/admin/topics/actions";
 import SuggestSolution from "@/components/SuggestSolution";
-import { GuestTopicLimit } from "@/components/topics/guest-topic-limit";
-import { checkGuestTopicAccess } from "@/lib/guest-topic-limit";
+import { checkFreeTopicAccess } from "@/lib/free-topic-limit";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
 import { ensureStaticWorldTopics, isStaticWorldTopicSlug } from "@/lib/ensure-static-world-topics";
@@ -83,10 +81,16 @@ export default async function TopicPage({
   const role = session?.user?.role;
   const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
 
-  if (!userId) {
-    const guestAccess = await checkGuestTopicAccess(topic.slug, await headers());
-    if (!guestAccess.allowed) {
-      return <GuestTopicLimit currentPath={`/topics/${topic.slug}`} />;
+  // Premium: الأجنبي كله + الجزائري دون حد. المجاني: 20 موضوعًا جزائريًا مختلفًا فقط.
+  const isPremium =
+    isAdmin || Boolean(session?.user?.isPremium);
+  if (!isPremium) {
+    if (getUniversityCountryCode(topic.university)) {
+      redirect("/upgrade?from=world");
+    }
+    if (userId) {
+      const freeAccess = await checkFreeTopicAccess(userId, topic.slug);
+      if (!freeAccess.allowed) redirect("/upgrade?from=topics");
     }
   }
 
