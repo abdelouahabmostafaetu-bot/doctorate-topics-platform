@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LocaleToggle } from "@/components/layout/locale-toggle";
+import { getLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 // أيقونات SVG احترافية موحّدة الأسلوب (خطوط واضحة — بدون رموز تعبيرية)
 const iconProps = {
@@ -75,6 +77,8 @@ export async function Header() {
     }
   }
 
+  const locale = await getLocale();
+  const t = getDictionary(locale);
   const initial = (user?.name ?? user?.email ?? "؟").charAt(0).toUpperCase();
 
   return (
@@ -83,7 +87,7 @@ export async function Header() {
         {/* يمين (RTL): رمز صغير للعودة للرئيسية */}
         <Link
           href="/"
-          title="الرئيسية"
+          title={t.home}
           className="flex items-center gap-1.5 transition hover:opacity-80"
         >
           <span
@@ -93,17 +97,17 @@ export async function Header() {
           >
             ∂
           </span>{" "}
-          <span className="text-xs font-semibold">الرئيسية</span>
+          <span className="text-xs font-semibold">{t.home}</span>
         </Link>
 
-        {/* يسار: الوضع الداكن + إدارة + النقاط + الصورة */}
+        {/* يسار: اللغة + إدارة + النقاط + الصورة */}
         <div className="flex items-center gap-1">
-          <ThemeToggle />
+          <LocaleToggle locale={locale} />
 
           {isAdmin && (
             <Link
               href="/admin"
-              title="لوحة الإدارة"
+              title={t.adminPanel}
               className="rounded-full p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-foreground"
             >
               <SettingsIcon />
@@ -113,7 +117,7 @@ export async function Header() {
             <>
               {isPremium && (
                 <span
-                  title="حساب Premium مفعّل مدى الحياة"
+                  title={t.premiumActive}
                   className="mx-0.5 flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-1.5 py-px text-[8px] font-black leading-3 tracking-[0.08em] text-amber-950 shadow-[0_1px_6px_rgba(245,197,66,.3)]"
                 >
                   <span aria-hidden className="text-[8px] leading-none">
@@ -124,19 +128,19 @@ export async function Header() {
               )}
               {/* عدد النقاط — صغير جداً أمام الصورة */}
               <span
-                title="رصيدك من النقاط"
+                title={t.pointsBalance}
                 className="mx-1 flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary"
               >
                 <StarIcon />
                 {points}
               </span>
               {/* صورة الحساب — تفتح اللوحة الشخصية */}
-              <Link href="/account" title="لوحتي الشخصية" className="shrink-0">
+              <Link href="/account" title={t.myDashboard} className="shrink-0">
                 {avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={avatar}
-                    alt="الصورة الشخصية"
+                    alt={t.profilePhoto}
                     className="h-8 w-8 rounded-full border object-cover transition hover:ring-2 hover:ring-primary/50"
                   />
                 ) : (
@@ -153,8 +157,8 @@ export async function Header() {
               >
                 <button
                   type="submit"
-                  title="تسجيل الخروج"
-                  aria-label="تسجيل الخروج"
+                  title={t.signOut}
+                  aria-label={t.signOut}
                   className="rounded-full p-1.5 text-muted-foreground transition hover:bg-secondary hover:text-destructive"
                 >
                   <LogOutIcon />
@@ -166,7 +170,7 @@ export async function Header() {
               href="/signin"
               className="rounded-full border px-3 py-1 text-xs transition hover:border-primary hover:text-primary"
             >
-              دخول
+              {t.signIn}
             </Link>
           )}
         </div>

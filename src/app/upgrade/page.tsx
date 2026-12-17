@@ -2,19 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { UpgradeForm } from "@/components/premium/upgrade-form";
+import { getLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "الترقية إلى Premium" };
+export async function generateMetadata() {
+  const t = getDictionary(await getLocale());
+  return { title: t.upgradeTitle };
+}
 
-const FEATURES = [
-  "كل مواضيع مسابقات دكتوراه الرياضيات الجزائرية دون حدّ العشرين",
-  "تحميل الكتب من مكتبة الباحث",
-  "مسابقات الرياضيات ومواضيع الدكتوراه الأجنبية والأطروحات والمذكّرات",
-  "صفحة الإعلانات كاملة وتحليل امتحانات الدكتوراه والتنبّؤ بالاختبار القادم",
-  "شارة PREMIUM الذهبية أعلى حسابك، وكل ما يُضاف مستقبلًا",
-];
 
 export default async function UpgradePage() {
+  const t = getDictionary(await getLocale());
   const session = await auth();
   if (!session?.user?.id) redirect("/signin?callbackUrl=/upgrade");
   const isPremium =
@@ -28,19 +27,19 @@ export default async function UpgradePage() {
         {/* لوغو الموقع في الأعلى */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.png" alt="DocMath DZ" className="mx-auto h-20 w-20 rounded-3xl object-cover" />
-        <p className="mt-4 text-[11px] font-bold tracking-[.22em] text-red-500">الترقية إلى PREMIUM</p>
+        <p className="mt-4 text-[11px] font-bold tracking-[.22em] text-red-500">{t.upgradeKicker}</p>
         <h1 className="mt-1 text-2xl font-extrabold leading-relaxed sm:text-3xl">
-          الموقع أصبح <span className="text-red-500">مدفوعًا</span>… اشتراك واحد ومدى الحياة
+          {t.upgradeH1a} <span className="text-red-500">{t.upgradeH1b}</span>{t.upgradeH1c}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">كل خدمات DocMath DZ كاملة، دون حدود، وكل ما يُضاف مستقبلًا</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t.upgradeSubtitle}</p>
         <div className="mx-auto mt-4 h-px max-w-md bg-gradient-to-l from-transparent via-red-500/50 to-transparent" />
       </header>
 
-      <nav aria-label="أقسام يفتحها الاشتراك" className="mt-6 flex flex-wrap justify-center gap-2 text-sm font-semibold">
-        <span className="px-2 py-1.5 text-blue-500">🔎 كل مواضيع الدكتوراه</span>
-        <span className="px-2 py-1.5 text-violet-500">📚 تحميل الكتب</span>
-        <span className="px-2 py-1.5 text-rose-500">🧬 تحليل الامتحانات</span>
-        <span className="px-2 py-1.5 text-amber-500">📣 الإعلانات كاملة</span>
+      <nav aria-label={t.upgradeNavLabel} className="mt-6 flex flex-wrap justify-center gap-2 text-sm font-semibold">
+        <span className="px-2 py-1.5 text-blue-500">{t.upNavTopics}</span>
+        <span className="px-2 py-1.5 text-violet-500">{t.upNavBooks}</span>
+        <span className="px-2 py-1.5 text-rose-500">{t.upNavReview}</span>
+        <span className="px-2 py-1.5 text-amber-500">{t.upNavAnnouncements}</span>
       </nav>
 
       <section className="mt-7">
@@ -50,27 +49,27 @@ export default async function UpgradePage() {
             PREMIUM 👑
           </span>
           <p className="mt-4 text-3xl font-black">
-            500 <small className="text-base font-bold text-red-200">دج فقط · مدى الحياة</small>
+            {t.price} <small className="text-base font-bold text-red-200">{t.priceUnit}</small>
           </p>
-          <p className="mt-1 text-sm text-red-100">50 ألف سنتيم — مرة واحدة، اشتراك طيلة الحياة</p>
+          <p className="mt-1 text-sm text-red-100">{t.priceNote}</p>
         </div>
 
         <div className="px-1 py-6 sm:px-3">
           {isPremium ? (
             <div className="p-5 text-center leading-8">
-              👑 <b>حسابك Premium مفعّل مدى الحياة.</b>
+              👑 <b>{t.premiumActivated}</b>
               <br />
-              <Link href="/" className="font-bold text-red-500 hover:underline">عودة إلى الواجهة الرئيسية</Link>
+              <Link href="/" className="font-bold text-red-500 hover:underline">{t.backHome}</Link>
             </div>
           ) : (
             <>
               <p className="leading-8">
-                <strong>لماذا أصبح الموقع مدفوعًا؟</strong>
+                <strong>{t.whyPaidTitle}</strong>
                 <br />
-                كل الخدمات التي نقدّمها في هذا الموقع ليس من السهل توفيرها، وبسبب توقّف الموقع مرارًا وتكرارًا أصبح مدفوعًا ليستمر ويتطوّر. اشتراكك مرة واحدة يفتح لك كل شيء مدى الحياة.
+                {t.whyPaidBody}
               </p>
               <ul className="mt-4 grid gap-2 text-[15px] leading-7">
-                {FEATURES.map((f) => (
+                {t.features.map((f) => (
                   <li key={f} className="flex items-start gap-2">
                     <span className="font-black text-amber-500">✓</span>
                     <span>{f}</span>
@@ -78,11 +77,12 @@ export default async function UpgradePage() {
                 ))}
               </ul>
               <p className="mt-5 text-center text-sm leading-7">
-                ⚡ <b className="text-amber-500">حسابك سيُفعَّل بعد أقل من ساعة واحدة فقط</b> من إرسال الوصل، وعند التفعيل <b className="text-amber-500">سنرسل لك رسالة في بريدك الإلكتروني</b> تؤكّد أن حسابك أصبح Premium.
+                ⚡ <b className="text-amber-500">{t.activationPromiseA}</b> {t.activationPromiseB} <b className="text-amber-500">{t.activationPromiseC}</b> {t.activationPromiseD}
               </p>
               <UpgradeForm
                 defaultEmail={session.user.email ?? ""}
                 defaultName={session.user.name ?? ""}
+                strings={t.form}
               />
             </>
           )}
@@ -90,7 +90,7 @@ export default async function UpgradePage() {
       </section>
 
       <footer className="mt-8 text-center text-xs text-muted-foreground">
-        DocMath DZ — docmathdz.dev · اشتراك واحد مدى الحياة
+        {t.upgradeFooter}
       </footer>
     </div>
   );

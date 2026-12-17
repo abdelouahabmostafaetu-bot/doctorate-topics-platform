@@ -5,6 +5,8 @@ import { staticSuccessStories } from "@/lib/static-success-stories";
 import { AdsterraNativeAd } from "@/components/ads/adsterra-ad";
 import { listFeedAnnouncements } from "@/lib/dz-news/feed-store";
 import { HomeAnnouncementsCarousel } from "@/components/home-announcements-carousel";
+import { getLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export const revalidate = 900; // ISR — تتجدد كل 15 دقيقة لتواكب تحديث الإعلانات كل 20 دقيقة
 
@@ -13,6 +15,8 @@ export const metadata = {
 };
 
 export default async function HomePage() {
+  const locale = await getLocale();
+  const t = getDictionary(locale);
   const [latestTopics, topContributors, acceptedCount, latestSuccessStories, feedAnnouncements] =
     await Promise.all([
       prisma.topic.findMany({
@@ -81,12 +85,11 @@ export default async function HomePage() {
       {/* العنوان الرئيسي للمنصة */}
       <section className="text-center">
         <h1 className="text-3xl font-bold leading-relaxed md:text-4xl">
-          <span className="text-foreground">أرشيف مواضيع</span>{" "}
-          <span className="text-primary">مسابقات الدكتوراه</span>
+          <span className="text-foreground">{t.heroTitleA}</span>{" "}
+          <span className="text-primary">{t.heroTitleB}</span>
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-          أرشيف مواضيع مسابقات الالتحاق بالدكتوراه في الرياضيات — نصوص التمارين
-          كاملة بعرض رياضي واضح، مع بحث وتصفية حسب الجامعة والسنة والتخصص
+          {t.heroSubtitle}
         </p>
         <div className="mt-6 grid grid-cols-6 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-3">
           <Link
@@ -109,7 +112,7 @@ export default async function HomePage() {
                 <path d="m21 21-4.3-4.3" />
               </svg>
             </span>
-            <span className="relative z-10">تصفّح المواضيع</span>
+            <span className="relative z-10">{t.navTopics}</span>
           </Link>
           <Link
             href="/theses"
@@ -118,7 +121,7 @@ export default async function HomePage() {
             <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-sky-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🎓
             </span>
-            <span className="relative z-10">أطروحات ومذكّرات</span>
+            <span className="relative z-10">{t.navTheses}</span>
           </Link>
           {/* مخفي مؤقتًا إلى حين جاهزية صفحة مذكرات تخرج حول العالم
           <Link href="/international-theses" className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 rounded-full border border-indigo-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-indigo-700 shadow-sm transition hover:border-indigo-500 dark:bg-transparent dark:text-indigo-300">
@@ -132,7 +135,7 @@ export default async function HomePage() {
             <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-cyan-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🌍
             </span>
-            <span className="relative z-10">مسابقات رياضيات حول العالم</span>
+            <span className="relative z-10">{t.navCompetitions}</span>
           </Link>
           <Link
             href="/library"
@@ -141,7 +144,7 @@ export default async function HomePage() {
             <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-violet-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               📚
             </span>
-            <span className="relative z-10">مكتبة الباحث</span>
+            <span className="relative z-10">{t.navLibrary}</span>
           </Link>
           <Link
             href="/world"
@@ -150,14 +153,14 @@ export default async function HomePage() {
             <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-emerald-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🌍
             </span>
-            <span className="relative z-10">مواضيع دكتوراه أجنبية</span>
+            <span className="relative z-10">{t.navWorld}</span>
           </Link>
           <Link
             href="/dz-news"
             className="hero-nav-btn hero-nav-blue col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 transition hover:border-blue-500 dark:bg-transparent dark:text-blue-300"
           >
             <span className="relative z-10" aria-hidden="true">🎓</span>
-            <span className="relative z-10">إعلانات الرياضيات</span>
+            <span className="relative z-10">{t.navAnnouncements}</span>
           </Link>
           <Link
             href="/review"
@@ -166,7 +169,7 @@ export default async function HomePage() {
             <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-rose-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               🧬
             </span>
-            <span className="relative z-10">تحليل امتحانات الدكتوراه</span>
+            <span className="relative z-10">{t.navReview}</span>
           </Link>
           <Link
             href="/coffee"
@@ -175,7 +178,7 @@ export default async function HomePage() {
             <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-amber-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
               ☕
             </span>
-            <span className="relative z-10">قهوة الدكتوراه</span>
+            <span className="relative z-10">{t.navCoffee}</span>
           </Link>
         </div>
       </section>
@@ -198,35 +201,34 @@ export default async function HomePage() {
       {featuredStory && (
         <section
           className="mt-12 border-y border-slate-200 py-7 dark:border-border sm:mt-16 sm:py-10"
-          dir="rtl"
         >
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <span className="h-px w-6 bg-current/60" />
                 <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">
-                  من الطريق إلى الدكتوراه
+                  {t.storiesKicker}
                 </p>
               </div>
               <h2 className="mt-2 text-lg font-bold tracking-tight sm:text-xl">
-                تجارب تستحق أن تُروى
+                {t.storiesTitle}
               </h2>
             </div>
             <Link
               href="/guide/success-stories"
               className="text-[11px] font-semibold text-primary transition hover:underline"
             >
-              أرشيف التجارب ←
+              {t.storiesArchive}
             </Link>
           </div>
 
           <article className="mt-6 border-r-2 border-primary/70 pr-4 sm:mt-8 sm:pr-6">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
               <span className="font-semibold text-foreground/80">
-                تجربة مختارة
+                {t.featuredStory}
               </span>
               <span>·</span>
-              <span>{featuredStory.name || "باحث/ة ناجح/ة"}</span>
+              <span>{featuredStory.name || t.anonymousResearcher}</span>
               {featuredStory.university && (
                 <span>· {featuredStory.university}</span>
               )}
@@ -243,13 +245,13 @@ export default async function HomePage() {
                 href={`/guide/success-stories/${featuredStory.slug}`}
                 className="font-semibold text-primary transition hover:underline"
               >
-                اقرأ التجربة كاملة ←
+                {t.readFullStory}
               </Link>
               <span className="text-muted-foreground">
-                {featuredStory.viewCount} قراءة
+                {featuredStory.viewCount} {t.reads}
               </span>
               <span className="text-muted-foreground">
-                {featuredStory._count.likes} إعجاب
+                {featuredStory._count.likes} {t.likes}
               </span>
             </div>
           </article>
@@ -270,12 +272,12 @@ export default async function HomePage() {
                       {story.title}
                     </h3>
                     <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-                      {story.name || "باحث/ة ناجح/ة"}
+                      {story.name || t.anonymousResearcher}
                       {story.university ? ` · ${story.university}` : ""}
                     </p>
                   </div>
                   <span className="shrink-0 text-[11px] font-semibold text-primary">
-                    اقرأ ←
+                    {t.read}
                   </span>
                 </Link>
               ))}
@@ -285,7 +287,7 @@ export default async function HomePage() {
       )}
 
       <section className="mt-12">
-        <h2 className="text-xl font-semibold">أحدث المواضيع</h2>
+        <h2 className="text-xl font-semibold">{t.latestTopics}</h2>
         {/* ثلاثة مواضيع فقط — بدون صناديق، مع خط فاصل جميل بين كل موضوعين */}
         <div className="mt-2">
           {latestTopics.map((t, i) => (
@@ -312,17 +314,17 @@ export default async function HomePage() {
 
       <section className="mt-12">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">🏆 أفضل المساهمين</h2>
+          <h2 className="text-xl font-semibold">{t.topContributors}</h2>
           <Link
             href="/contributors"
             className="text-sm text-primary underline-offset-2 hover:underline"
           >
-            عرض اللوحة كاملة ←
+            {t.fullLeaderboard}
           </Link>
         </div>
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
-          هذا الموقع يكبر بفضل مساهماتكم. حتى الآن تم قبول{" "}
-          <strong>{acceptedCount}</strong> مساهمة.
+          {t.contributorsNoteA}{" "}
+          <strong>{acceptedCount}</strong> {t.contributorsNoteB}
         </p>
         {first ? (
           /* شكل هرمي: أكبر مساهم في القمة، ثم البقية في سطر ثانٍ */
@@ -380,7 +382,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <p className="mt-4 text-sm text-muted-foreground">
-            لا يوجد مساهمون بعد.
+            {t.noContributors}
           </p>
         )}
       </section>

@@ -27,6 +27,7 @@ import { AmplitudeAnalytics } from "@/components/analytics/amplitude-analytics";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { SiteNotices } from "@/components/site-notices";
 import { auth } from "@/auth";
+import { getLocale } from "@/lib/i18n/locale";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://docmathdz.dev"),
@@ -75,10 +76,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#191919" },
-  ],
+  themeColor: "#191919",
 };
 
 export default async function RootLayout({
@@ -99,19 +97,15 @@ export default async function RootLayout({
     !sessionUser?.blocked &&
     sessionUser?.privateAccessEpoch === process.env.PRIVATE_ACCESS_EPOCH;
   const showNavigation = !privateMode || privateOwner;
+  const locale = await getLocale();
 
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang={locale} dir={locale === "en" ? "ltr" : "rtl"} className="dark" suppressHydrationWarning>
       <head>
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4329420251499440"
           crossOrigin="anonymous"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`,
-          }}
         />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">

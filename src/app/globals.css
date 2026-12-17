@@ -4,30 +4,33 @@
 
 @layer base {
   :root {
-    /* يضبط شكل عناصر النظام الأصلية (القوائم المنسدلة select، شريط التمرير...) على الوضع الفاتح */
-    color-scheme: light;
-    /* لوحة الألوان — الوضع الفاتح (من وثيقة Design System) */
-    --background: 40 33% 98%;
-    --foreground: 222 47% 16%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 16%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 16%;
-    --primary: 217 71% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 30% 94%;
-    --secondary-foreground: 222 47% 20%;
-    --muted: 40 20% 94%;
-    --muted-foreground: 222 15% 45%;
-    --accent: 217 30% 94%;
-    --accent-foreground: 222 47% 20%;
-    --destructive: 0 72% 45%;
+    /* الوضع الليلي فقط — لا وضع نهاري */
+    /* يضبط شكل عناصر النظام الأصلية (القوائم المنسدلة select، شريط التمرير...) على الوضع الليلي — يحل مشكلة القوائم البيضاء غير المقروءة في الوضع الليلي */
+    color-scheme: dark;
+    /* لوحة الألوان — الوضع الليلي (رمادي محايد بأسلوب Notion، بلا ميل أزرق)
+       الأسطح: 10% خلفية / 13% بطاقة / 15% قائمة منبثقة / 20% حدود
+       يبقى الأزرق للروابط والأزرار الأساسية فقط لأنه إشارة لا خلفية */
+    --background: 0 0% 10%;
+    --foreground: 0 0% 87%;
+    --card: 0 0% 13%;
+    --card-foreground: 0 0% 87%;
+    --popover: 0 0% 15%;
+    --popover-foreground: 0 0% 87%;
+    --primary: 210 88% 62%;
+    --primary-foreground: 0 0% 8%;
+    --secondary: 0 0% 17%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 0% 17%;
+    --accent-foreground: 0 0% 90%;
+    --destructive: 0 62% 50%;
     --destructive-foreground: 0 0% 100%;
-    --success: 145 63% 32%;
-    --warning: 38 92% 44%;
-    --border: 220 15% 88%;
-    --input: 220 15% 88%;
-    --ring: 217 71% 40%;
+    --success: 145 50% 45%;
+    --warning: 38 85% 55%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 210 88% 62%;
     --radius: 0.5rem;
     --font-sans: "IBM Plex Sans Arabic";
     --font-math: "STIX Two Text Variable", "STIX Two Text";

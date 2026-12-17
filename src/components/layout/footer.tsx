@@ -1,39 +1,42 @@
 import Link from "next/link";
+import { getLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function Footer() {
+export async function Footer() {
+  const t = getDictionary(await getLocale());
   return (
     <footer className="mt-12 border-t">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 py-6 text-center text-sm text-muted-foreground">
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <Link href="/" className="transition hover:text-primary">
-            الرئيسية
+            {t.home}
           </Link>
           <Link href="/search" className="transition hover:text-primary">
-            المواضيع
+            {t.footerTopics}
           </Link>
           <Link href="/world" className="transition hover:text-primary">
-            🌍 مواضيع دكتوراه أجنبية
+            {t.footerWorld}
           </Link>
           <Link href="/latex-guide" className="transition hover:text-primary">
-            دليل LaTeX
+            {t.footerLatex}
           </Link>
           <Link href="/about" className="transition hover:text-primary">
-            حول الموقع
+            {t.footerAbout}
           </Link>
           <Link href="/privacy-policy" className="transition hover:text-primary">
-            سياسة الخصوصية
+            {t.footerPrivacy}
           </Link>
           <Link
             href="/coffee"
             className="text-amber-600 transition hover:text-amber-500 dark:text-amber-400 dark:hover:text-amber-300"
           >
-            ☕ قهوة الدكتوراه
+            {t.footerCoffee}
           </Link>
         </nav>
-        <p>منصة أرشفة مواضيع مسابقات الدكتوراه في الرياضيات — الجزائر والعالم</p>
+        <p>{t.footerTagline}</p>
         <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <span>
-            الدعم ومشاكل الحساب:{" "}
+            {t.footerSupport}{" "}
             <a
               href="mailto:support@docmathdz.dev"
               className="transition hover:text-primary"
@@ -43,7 +46,7 @@ export function Footer() {
             </a>
           </span>
           <span>
-            التواصل العام:{" "}
+            {t.footerContact}{" "}
             <a
               href="mailto:contact@docmathdz.dev"
               className="transition hover:text-primary"

@@ -1,31 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 const CCP = "00799999002781033371";
-const FREE_ACTIVATION_SUBJECT = "طلب تفعيل مجاني لحساب Premium — DocMath DZ";
-const FREE_ACTIVATION_BODY = [
-  "السلام عليكم،",
-  "",
-  "الاسم واللقب: ",
-  "الجامعة: ",
-  "لماذا تحتاج موقع DocMath DZ: ",
-  "",
-  "شكرًا لكم.",
-].join("\n");
-// mailto يفتح تطبيق البريد مباشرة (Gmail على الهاتف) كزر طلب secret key السابق
-const FREE_ACTIVATION_MAILTO =
-  "mailto:support@docmathdz.dev" +
-  `?subject=${encodeURIComponent(FREE_ACTIVATION_SUBJECT)}` +
-  `&body=${encodeURIComponent(FREE_ACTIVATION_BODY)}`;
 
 export function UpgradeForm({
   defaultEmail,
   defaultName,
+  strings: s,
 }: {
   defaultEmail: string;
   defaultName: string;
+  strings: Dictionary["form"];
 }) {
+  const freeActivationMailto =
+    "mailto:support@docmathdz.dev" +
+    `?subject=${encodeURIComponent(s.freeSubject)}` +
+    `&body=${encodeURIComponent(s.freeBody)}`;
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -53,7 +45,7 @@ export function UpgradeForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return setError("ارفع صورة وصل الدفع أولًا.");
+    if (!file) return setError(s.uploadFirst);
     setBusy(true);
     setError("");
     try {
@@ -63,10 +55,10 @@ export function UpgradeForm({
       fd.set("name", name);
       const res = await fetch("/api/premium/request", { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "تعذّر إرسال الوصل، حاول مجددًا.");
+      if (!res.ok) throw new Error(data.error || s.sendFailed);
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذّر إرسال الوصل.");
+      setError(err instanceof Error ? err.message : s.sendFailedShort);
     } finally {
       setBusy(false);
     }
@@ -76,24 +68,24 @@ export function UpgradeForm({
     <div>
       <h2 className="mt-8 flex items-center gap-2 text-lg font-extrabold">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-xs text-white">1</span>
-        ادفع عبر بريدي موب BaridiMob
+        {s.step1}
       </h2>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 py-2">
         <div>
-          <div className="text-xs text-muted-foreground">رقم حساب CCP — حوّل 500 دج</div>
+          <div className="text-xs text-muted-foreground">{s.ccpLabel}</div>
           <div dir="ltr" className="font-mono text-lg font-extrabold tracking-wide">{CCP}</div>
         </div>
         <button type="button" onClick={() => copy(CCP, "ccp")} className="rounded-full bg-red-600 px-5 py-2 text-sm font-bold text-white transition hover:bg-red-500">
-          {copied === "ccp" ? "تم النسخ ✓" : "نسخ الرقم"}
+          {copied === "ccp" ? s.copied : s.copyNumber}
         </button>
       </div>
       <p className="mt-3 text-sm leading-7 text-muted-foreground">
-        افتح تطبيق <b className="text-foreground">بريدي موب</b>، اختر التحويل إلى حساب CCP، الصق الرقم أعلاه وحوّل <b className="text-foreground">500 دج</b>. احتفظ بصورة وصل التحويل، ثم أرسلها هنا.
+        {s.payInstructionsA} <b className="text-foreground">{s.payInstructionsB}</b>{s.payInstructionsC} <b className="text-foreground">{s.payInstructionsD}</b>{s.payInstructionsE}
       </p>
 
       <h2 className="mt-8 flex items-center gap-2 text-lg font-extrabold">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-xs text-white">2</span>
-        أرسل وصل الدفع
+        {s.step2}
       </h2>
       <form onSubmit={submit} className="mt-3">
         <div
@@ -107,32 +99,32 @@ export function UpgradeForm({
         >
           <div className="text-3xl">🧾</div>
           <p className="mt-1 text-sm text-muted-foreground">
-            <b className="text-foreground">اضغط هنا لرفع صورة الوصل</b>
-            <br />أو اسحبها وأفلتها هنا (صورة أو PDF، حتى 3MB)
+            <b className="text-foreground">{s.uploadTitle}</b>
+            <br />{s.uploadHint}
           </p>
           {file && <p className="mt-2 break-all text-sm font-bold text-amber-500">📎 {file.name}</p>}
           {preview && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="معاينة الوصل" className="mx-auto mt-3 max-h-56 max-w-full rounded-2xl object-contain" />
+            <img src={preview} alt={s.receiptPreview} className="mx-auto mt-3 max-h-56 max-w-full rounded-2xl object-contain" />
           )}
         </div>
         <input ref={inputRef} type="file" accept="image/*,.pdf" hidden onChange={(e) => pick(e.target.files?.[0] ?? null)} />
         <label className="mt-4 block text-sm font-bold">
-          بريد حسابك الإلكتروني
+          {s.emailLabel}
           <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required dir="ltr" className="mt-1 w-full border-b border-border bg-transparent px-1 py-2 text-left outline-none focus:border-red-500" placeholder="you@example.com" />
         </label>
         <label className="mt-4 block text-sm font-bold">
-          الاسم الكامل (كما في الحساب)
-          <input value={name} onChange={(e) => setName(e.target.value)} type="text" className="mt-1 w-full border-b border-border bg-transparent px-1 py-2 outline-none focus:border-red-500" placeholder="مثال: محمد بن أحمد" />
+          {s.nameLabel}
+          <input value={name} onChange={(e) => setName(e.target.value)} type="text" className="mt-1 w-full border-b border-border bg-transparent px-1 py-2 outline-none focus:border-red-500" placeholder={s.namePlaceholder} />
         </label>
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
         <button disabled={busy || done} className="mt-5 w-full rounded-full bg-red-600 py-3 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-60">
-          {done ? "تم إرسال الوصل ✓" : busy ? "جارٍ الإرسال…" : "إرسال الوصل"}
+          {done ? s.sent : busy ? s.sending : s.sendReceipt}
         </button>
         {done && (
           <div className="mt-4 text-center text-sm leading-7">
-            ✅ <b className="text-green-500">تم استلام وصلك.</b>
-            <br />حسابك سيُفعَّل بعد أقل من ساعة واحدة فقط، وسنرسل لك رسالة في بريدك الإلكتروني عند التفعيل.
+            ✅ <b className="text-green-500">{s.receivedTitle}</b>
+            <br />{s.receivedBody}
           </div>
         )}
       </form>
@@ -140,18 +132,18 @@ export function UpgradeForm({
       <section className="mt-10 text-center">
         <div className="mx-auto mb-6 h-px max-w-md bg-gradient-to-l from-transparent via-red-500/40 to-transparent" />
         <p className="leading-8">
-          <b>إذا لا يمكنك الدفع</b> تواصل معنا وسنفعّل لك الحساب مجانًا.
+          <b>{s.cannotPayA}</b> {s.cannotPayB}
         </p>
         <p className="mt-1 text-sm leading-7 text-muted-foreground">
-          اضغط زر الإرسال، سيفتح تطبيق Gmail مباشرة برسالة جاهزة إلى{" "}
+          {s.freeHintA}{" "}
           <span dir="ltr" className="font-bold text-red-500">support@docmathdz.dev</span>
-          {" "}— املأ الاسم واللقب والجامعة ولماذا تحتاج موقع DocMath DZ، ثم أرسلها.
+          {" "}{s.freeHintB}
         </p>
         <a
-          href={FREE_ACTIVATION_MAILTO}
+          href={freeActivationMailto}
           className="mt-4 inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-base font-black text-white transition hover:-translate-y-0.5 hover:bg-red-500"
         >
-          إرسال طلب التفعيل المجاني عبر Gmail ✉️
+          {s.freeButton}
         </a>
       </section>
     </div>
