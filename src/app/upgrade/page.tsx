@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { AuthHeroLogo } from "@/components/auth/auth-hero-logo";
 import { UpgradeForm } from "@/components/premium/upgrade-form";
 
 export const dynamic = "force-dynamic";
@@ -50,11 +49,7 @@ export default async function UpgradePage() {
           <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-3 py-1 text-[11px] font-black tracking-widest text-amber-950 shadow-[0_2px_14px_rgba(245,197,66,.35)]">
             PREMIUM 👑
           </span>
-          {/* نفس أنيميشن شعار صفحة تسجيل الدخول */}
-          <div className="mt-2 [&_img]:brightness-110">
-            <AuthHeroLogo />
-          </div>
-          <p className="text-3xl font-black">
+          <p className="mt-4 text-3xl font-black">
             500 <small className="text-base font-bold text-red-200">دج فقط · مدى الحياة</small>
           </p>
           <p className="mt-1 text-sm text-red-100">50 ألف سنتيم — مرة واحدة، اشتراك طيلة الحياة</p>
