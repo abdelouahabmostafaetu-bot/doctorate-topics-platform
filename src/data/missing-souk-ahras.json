@@ -1,0 +1,70 @@
+[
+  {
+    "slug": "universite-mohamed-cherif-messaadia-de-souk-ahras-2021-specialty-02",
+    "title": "Concours Doctorat 2021 — Université Mohamed Chérif Messaadia - Souk Ahras — Épreuve d'Analyse fonctionnelle",
+    "examType": "specialty",
+    "year": 2021,
+    "examNumber": 2,
+    "coefficient": null,
+    "durationMinutes": 120,
+    "university": {
+      "name": "Université Mohamed Chérif Messaadia - Souk Ahras",
+      "nameAr": "جامعة محمد الشريف مساعدية - سوق أهراس",
+      "slug": "souk-ahras",
+      "city": "سوق أهراس"
+    },
+    "specialty": {
+      "name": "Functional Analysis",
+      "nameAr": "التحليل الدالي",
+      "slug": "functional-analysis"
+    },
+    "source": "Université Mohamed Cherif Messaâdia Souk Ahras, Faculté des sciences et technologie, Département de mathématiques et informatique — Concours de formation doctorale de 3ème cycle (Filière : Mathématiques) — Épreuve d'Analyse fonctionnelle, durée 2h00, sujet et corrigé (6 pages). Année non imprimée sur le sujet : fichier PDF créé le 06/03/2021, classé ici en 2021 ; copie retrouvée dans l'archive Drive « مواضيع دكتوراء » (dossier Souk ahrase / Doctorat, modifié le 15/02/2022) : https://drive.google.com/drive/folders/1adePCpN5kKeuqCzJMm2kMusdfya44y8Q",
+    "files": [
+      {
+        "fileName": "souk-ahras-analyse-fonctionnelle-s2-et-corrige.pdf",
+        "kind": "official_paper",
+        "sizeBytes": 95715,
+        "url": "https://drive.google.com/drive/folders/1adePCpN5kKeuqCzJMm2kMusdfya44y8Q"
+      }
+    ],
+    "problems": [
+      {
+        "problemNumber": 1,
+        "title": "Exercice 1 (10 points) — Inégalité de Sobolev-Gagliardo-Nirenberg et injection de W^{1,p} dans L^q",
+        "difficulty": "hard",
+        "tags": [
+          "sobolev-inequality",
+          "gagliardo-nirenberg-inequality",
+          "sobolev-embedding",
+          "compactly-supported-functions",
+          "holder-inequality",
+          "density",
+          "interpolation-inequality"
+        ],
+        "statement": "1) Soit $u\\in C_c^1(\\mathbb{R}^N)$.\n\na) On suppose que $N=1$. Montrer que\n$$\\|u\\|_\\infty \\le \\|u'\\|_1.$$\n\nb) Par récurrence sur $N$, montrer que\n$$\\|u\\|_{\\frac{N}{N-1}} \\le \\left\\|\\frac{\\partial u}{\\partial x_1}\\right\\|_1^{1/N}\\cdots\\left\\|\\frac{\\partial u}{\\partial x_N}\\right\\|_1^{1/N}.$$\n\nc) Montrer que\n$$\\|u\\|_{\\frac{N}{N-1}} \\le \\frac{1}{N}\\|\\nabla u\\|_1.$$\n\nd) Soit $1\\le p<N$. Montrer qu'il existe $C_{N,p}$ ne dépendant que de $N$ et $p$ tel que\n$$\\|u\\|_{p^*} \\le C_{N,p}\\,\\|\\nabla u\\|_p,$$\navec $p^*=\\dfrac{Np}{N-p}$.\n\n2) Soit $1\\le p<N$. Montrer que\n$$\\|u\\|_{p^*} \\le C_{N,p}\\,\\|\\nabla u\\|_p$$\npour tout $u\\in W^{1,p}(\\mathbb{R}^N)$ ($C_{N,p}$ et $p^*$ sont donnés à la question précédente). En déduire que l'injection de $W^{1,p}(\\mathbb{R}^N)$ dans $L^q(\\mathbb{R}^N)$ est continue pour tout $q\\in[p,p^*]$.",
+        "solution": "## 1) a)\nComme $u\\in C_c^1(\\mathbb{R})$, pour $x\\in\\mathbb{R}$, $u(x)=\\int_{-\\infty}^x u'(t)\\,dt$, donc\n$$|u(x)|\\le\\int_{-\\infty}^x |u'(t)|\\,dt\\le\\|u'\\|_1,$$\nd'où $\\|u\\|_\\infty\\le\\|u'\\|_1$.\n\n## 1) b)\nLa question a) initialise la récurrence. Soit $N\\ge1$ et supposons le résultat vrai au rang $N$. Soit $u\\in C_c^1(\\mathbb{R}^{N+1})$, $x=(x_1,y)$ avec $x_1\\in\\mathbb{R}$, $y\\in\\mathbb{R}^N$. Par Hölder,\n$$\\int_{\\mathbb{R}^N}|u(x_1,y)|^{\\frac{N+1}{N}}dy=\\int_{\\mathbb{R}^N}|u(x_1,y)|\\,|u(x_1,y)|^{1/N}dy\\le\\left(\\int_{\\mathbb{R}^N}|u(x_1,y)|^{\\frac{N}{N-1}}dy\\right)^{\\frac{N-1}{N}}\\left(\\int_{\\mathbb{R}^N}|u(x_1,y)|dy\\right)^{1/N}. \\tag{*}$$\nOn applique l'hypothèse de récurrence à $y\\mapsto u(x_1,y)\\in C_c^1(\\mathbb{R}^N)$ :\n$$\\|u(x_1,\\cdot)\\|_{L^{\\frac{N}{N-1}}(\\mathbb{R}^N)}\\le\\left\\|\\frac{\\partial u}{\\partial x_2}(x_1,\\cdot)\\right\\|_{L^1(\\mathbb{R}^N)}^{1/N}\\cdots\\left\\|\\frac{\\partial u}{\\partial x_{N+1}}(x_1,\\cdot)\\right\\|_{L^1(\\mathbb{R}^N)}^{1/N}.$$\nD'autre part, le cas $N=1$ appliqué à $z\\mapsto u(z,y)$ donne $|u(x_1,y)|\\le\\|\\frac{\\partial u}{\\partial x_1}(\\cdot,y)\\|_{L^1(\\mathbb{R})}$, puis en intégrant en $y$ :\n$$\\int_{\\mathbb{R}^N}|u(x_1,y)|dy\\le\\left\\|\\frac{\\partial u}{\\partial x_1}\\right\\|_{L^1(\\mathbb{R}^{N+1})}.$$\nEn reportant dans $(*)$ puis en intégrant en $x_1$ et en utilisant Hölder pour un produit de $N$ fonctions dans $L^N$, on obtient l'inégalité au rang $N+1$ :\n$$\\|u\\|_{\\frac{N+1}{N}}\\le\\left\\|\\frac{\\partial u}{\\partial x_1}\\right\\|_1^{\\frac{1}{N+1}}\\cdots\\left\\|\\frac{\\partial u}{\\partial x_{N+1}}\\right\\|_1^{\\frac{1}{N+1}}.$$\n\n## 1) c)\nLa moyenne géométrique de $N$ nombres positifs est inférieure à leur moyenne arithmétique, donc\n$$\\|u\\|_{\\frac{N}{N-1}}\\le\\prod_{i=1}^N\\left\\|\\frac{\\partial u}{\\partial x_i}\\right\\|_1^{1/N}\\le\\frac1N\\sum_{i=1}^N\\left\\|\\frac{\\partial u}{\\partial x_i}\\right\\|_1.$$\nComme $\\|\\frac{\\partial u}{\\partial x_i}\\|_1\\le\\|\\nabla u\\|_1$ pour tout $i$, on obtient $\\|u\\|_{\\frac{N}{N-1}}\\le\\frac1N\\|\\nabla u\\|_1$ (à la constante du corrigé près, absorbée dans $C_{N,p}$ ensuite).\n\n## 1) d)\nPour $p=1$, la question c) convient. Supposons $1<p<N$. On pose $\\gamma=\\dfrac{p(N-1)}{N-p}$ (de sorte que $\\gamma\\frac{N}{N-1}=p^*$) et $v=|u|^{\\gamma-1}u$. Comme $\\gamma>1$ et $u\\in C_c^1(\\mathbb{R}^N)$, $v\\in C_c^1(\\mathbb{R}^N)$ et on applique c) à $v$ :\n$$\\left(\\int_{\\mathbb{R}^N}|u|^{p^*}dx\\right)^{\\frac{N-1}{N}}\\le C\\,\\|\\nabla v\\|_1.$$\nComme $|\\nabla v|=\\gamma|u|^{\\gamma-1}|\\nabla u|$, Hölder (avec $p$ et $p'=\\frac{p}{p-1}$) donne\n$$\\|\\nabla v\\|_1=\\gamma\\big\\||u|^{\\gamma-1}|\\nabla u|\\big\\|_1\\le\\gamma\\big\\||u|^{\\gamma-1}\\big\\|_{p'}\\|\\nabla u\\|_p.$$\nComme $(\\gamma-1)p'=p^*$, il vient $\\|u\\|_{p^*}^{\\gamma}\\le C\\gamma\\|u\\|_{p^*}^{\\gamma-1}\\|\\nabla u\\|_p$ (car $p^*\\frac{N-1}{N}=\\gamma$), soit, après simplification par $\\|u\\|_{p^*}^{\\gamma-1}$, $\\|u\\|_{p^*}\\le C_{N,p}\\|\\nabla u\\|_p$ avec $C_{N,p}$ ne dépendant que de $N$ et $p$.\n\n## 2)\nSoit $u\\in W^{1,p}(\\mathbb{R}^N)$ : il existe $(u_n)$ dans $C_c^1(\\mathbb{R}^N)$ avec $u_n\\to u$ dans $W^{1,p}(\\mathbb{R}^N)$. Par 1)d), $(u_n)$ est de Cauchy dans $L^{p^*}$, et par unicité de la limite (par exemple dans $L^1_{loc}$) cette limite est $u$. En passant à la limite dans $\\|u_n\\|_{p^*}\\le C_{N,p}\\|\\nabla u_n\\|_p$, on obtient $\\|u\\|_{p^*}\\le C_{N,p}\\|\\nabla u\\|_p$ pour tout $u\\in W^{1,p}(\\mathbb{R}^N)$ : l'injection $W^{1,p}(\\mathbb{R}^N)\\hookrightarrow L^{p^*}(\\mathbb{R}^N)$ est continue. Celle dans $L^p$ est immédiate car $\\|u\\|_p\\le\\|u\\|_{W^{1,p}}$. Pour $q\\in(p,p^*)$, l'inégalité d'interpolation (Hölder) $\\|u\\|_q\\le\\|u\\|_p^{1-\\theta}\\|u\\|_{p^*}^{\\theta}$ avec $\\frac1q=\\frac{1-\\theta}{p}+\\frac{\\theta}{p^*}$, $\\theta\\in(0,1)$, donne la continuité de l'injection dans $L^q(\\mathbb{R}^N)$ pour tout $q\\in[p,p^*]$.",
+        "remark": "Année non imprimée sur le sujet ; classé en 2021 d'après la date de création du PDF (06/03/2021). Constantes de 1)c) et 1)d) telles qu'au corrigé.",
+        "hasSolution": true
+      },
+      {
+        "problemNumber": 2,
+        "title": "Exercice 2 (10 points) — Problème du quatrième ordre, formulation variationnelle, Lax-Milgram et minimisation",
+        "difficulty": "hard",
+        "tags": [
+          "fourth-order-elliptic-problem",
+          "variational-formulation",
+          "lax-milgram",
+          "coercivity",
+          "sobolev-space",
+          "weak-solution",
+          "energy-minimization",
+          "clamped-boundary-condition"
+        ],
+        "statement": "Soit\n$$H_0^2(]0,1[)=\\{v\\in H^2(]0,1[)\\; ;\\; v(0)=v(1)=v'(0)=v'(1)=0\\}$$\nl'espace de Hilbert pour la norme\n$$|v|_{H_0^2}=\\left(\\int_0^1 (v''(x))^2dx\\right)^{1/2},$$\nqui est équivalente à la norme habituelle sur $H^2(]0,1[)$.\n\nSoit $f\\in L^2(]0,1[)$ et $c\\in C([0,1])$. On considère le problème suivant :\n$$(P)\\;:\\;\\begin{cases} u''''(x)+c(x)u(x)=f(x), & 0<x<1,\\\\ u(0)=0,\\quad u(1)=0,\\\\ u'(0)=0,\\quad u'(1)=0.\\end{cases}$$\n\n1) En supposant que $u\\in H^4(]0,1[)$, donner la formulation variationnelle du problème $(P)$.\n\n2) Montrer que cette formulation admet une unique solution sous de bonnes hypothèses sur $c$ que l'on précisera.\n\n3) Montrer que cette solution est solution du problème $(P)$.\n\n4) Exprimer le problème $(P)$ comme un problème de minimisation.",
+        "solution": "## 1)\nSoit $u\\in H^4(]0,1[)$ et $v\\in H_0^2(]0,1[)$. En multipliant $(P)$ par $v$ et en intégrant entre $0$ et $1$ :\n$$\\int_0^1 u''''v\\,dx+\\int_0^1 cuv\\,dx=\\int_0^1 fv\\,dx.$$\nUne première intégration par parties, avec $v(0)=v(1)=0$, donne $-\\int_0^1 u'''v'dx+\\int_0^1 cuv\\,dx=\\int_0^1 fv\\,dx$. Une seconde, avec $v'(0)=v'(1)=0$, donne\n$$\\int_0^1 u''v''dx+\\int_0^1 cuv\\,dx=\\int_0^1 fv\\,dx.$$\nLa formulation variationnelle est donc : trouver $u\\in V$ tel que $a(u,v)=\\ell(v)$ pour tout $v\\in V$, avec $V=H_0^2(]0,1[)$,\n$$a(u,v)=\\int_0^1 u''v''dx+\\int_0^1 cuv\\,dx,\\qquad \\ell(v)=\\int_0^1 fv\\,dx.$$\n\n## 2)\nOn vérifie les hypothèses de Lax-Milgram. $V=H_0^2(]0,1[)$ est un espace de Hilbert pour $|v|_{H_0^2}=(\\int_0^1(v'')^2dx)^{1/2}$. Soit $C_P$ la constante de Poincaré. $\\ell$ est linéaire continue car\n$$|\\ell(v)|\\le\\int_0^1|fv|dx\\le\\|f\\|_{L^2}\\|v\\|_{L^2}\\le C_P\\|f\\|_{L^2}\\|v\\|_{H^2}.$$\n$a$ est bilinéaire continue car\n$$|a(u,v)|\\le\\int_0^1|u''||v''|dx+\\int_0^1|c||u||v|dx\\le\\|u''\\|_{L^2}\\|v''\\|_{L^2}+\\|c\\|_\\infty\\|u\\|_{L^2}\\|v\\|_{L^2}\\le(1+\\|c\\|_\\infty)\\|u\\|_{H^2}\\|v\\|_{H^2},$$\net $\\|\\cdot\\|_{H^2}$ est équivalente à $|\\cdot|_{H_0^2}$ sur $H_0^2(]0,1[)$. De plus, si l'on suppose $c\\ge0$, alors\n$$a(u,u)\\ge\\int_0^1(u'')^2dx=|u|_{H_0^2}^2,$$\nd'où la coercivité de $a$. Sous l'hypothèse $c\\ge0$, la formulation variationnelle admet donc une unique solution par Lax-Milgram.\n\n## 3)\nComme $\\mathcal{D}(]0,1[)\\subset H_0^2(]0,1[)$, pour tout $\\varphi\\in\\mathcal{D}(]0,1[)$,\n$$\\int_0^1 u''\\varphi''dx+\\int_0^1 cu\\varphi\\,dx=\\int_0^1 f\\varphi\\,dx,$$\nsoit, par intégrations par parties, $\\int_0^1 u''''\\varphi\\,dx+\\int_0^1 cu\\varphi\\,dx=\\int_0^1 f\\varphi\\,dx$ pour tout $\\varphi\\in\\mathcal{D}(]0,1[)$, c'est-à-dire $u''''+cu=f$ dans $\\mathcal{D}'(]0,1[)$. Comme $f\\in L^2(]0,1[)$, $c\\in C([0,1])$ et $u\\in H_0^2(]0,1[)$, on a $u''''\\in L^2(]0,1[)$, donc $u\\in H^4(]0,1[)$ et $u''''+cu=f$ p.p. dans $]0,1[$. Puisque $u\\in H_0^2(]0,1[)$, $u(0)=u(1)=u'(0)=u'(1)=0$. La solution variationnelle est donc solution du problème $(P)$.\n\n## 4)\nLa forme bilinéaire $a$ étant symétrique, le problème variationnel équivaut à minimiser sur $H_0^2(]0,1[)$ la fonctionnelle\n$$J(v)=\\frac12 a(v,v)-\\ell(v).$$",
+        "remark": null,
+        "hasSolution": true
+      }
+    ]
+  }
+]
