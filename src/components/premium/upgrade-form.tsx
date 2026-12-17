@@ -126,8 +126,8 @@ export function UpgradeForm({
           <input value={name} onChange={(e) => setName(e.target.value)} type="text" className="mt-1 w-full border-b border-border bg-transparent px-1 py-2 outline-none focus:border-red-500" placeholder="مثال: محمد بن أحمد" />
         </label>
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
-        <button disabled={busy || done} className="mt-5 w-full rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 py-3.5 text-base font-black text-amber-950 shadow-[0_6px_24px_rgba(245,197,66,.3)] transition hover:-translate-y-0.5 disabled:opacity-60">
-          {done ? "تم إرسال الوصل ✓" : busy ? "جارٍ الإرسال…" : "إرسال الوصل وتفعيل حسابي 👑"}
+        <button disabled={busy || done} className="mt-5 w-full rounded-full bg-red-600 py-3 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-60">
+          {done ? "تم إرسال الوصل ✓" : busy ? "جارٍ الإرسال…" : "إرسال الوصل"}
         </button>
         {done && (
           <div className="mt-4 text-center text-sm leading-7">
