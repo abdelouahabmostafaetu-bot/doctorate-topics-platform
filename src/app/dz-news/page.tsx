@@ -21,7 +21,46 @@ export const metadata = {
   description: "موجز إعلانات مسابقات وتسجيلات ومنح دكتوراه الرياضيات، ببطاقات قصيرة ومواعيد ومصادر رسمية.",
 };
 
-type Params = Promise<{ q?: string; w?: string; kind?: string }>;
+type Params = Promise<{ q?: string; w?: string; kind?: string; cat?: string }>;
+
+/** فئات تصفية إعلانات الموجز: رقائق بحث سريعة فوق البطاقات */
+const FEED_CATEGORIES = [
+  { key: "", label: "الكل" },
+  { key: "jobs", label: "توظيف" },
+  { key: "grants", label: "منح دكتوراه" },
+  { key: "competitions", label: "مسابقات دكتوراه" },
+  { key: "conferences", label: "ملتقيات" },
+  { key: "results", label: "نتائج وقوائم" },
+  { key: "master", label: "ماستر وليسانس" },
+  { key: "offers", label: "عروض طلابية" },
+  { key: "articles", label: "مقالات" },
+] as const;
+
+type FeedCategoryKey = (typeof FEED_CATEGORIES)[number]["key"];
+
+/** كلمات مفتاحية لكل فئة تُطابَق مع الصنف والعنوان التمهيدي والعنوان */
+const CATEGORY_KEYWORDS: Record<Exclude<FeedCategoryKey, "">, string[]> = {
+  results: ["قائمة المقبولين", "قائمة الناجحين", "قوائم", "نتائج", "المقبولين", "الناجحين", "résultats", "admis"],
+  jobs: ["توظيف", "أستاذ مساعد", "منصب", "مناصب", "recrutement", "enseignant", "maître assistant"],
+  grants: ["منحة", "منح", "scholarship", "bourse", "burslari", "تمويل دكتوراه"],
+  conferences: ["ملتقى", "ندوة", "مؤتمر", "سمينار", "يوم دراسي", "أيام دراسية", "conference", "seminar", "colloque", "workshop", "rama"],
+  master: ["ماستر", "ليسانس", "master", "licence"],
+  offers: ["عرض", "عروض", "تخفيض", "مجاني للطلبة", "للطلبة", "student offer"],
+  articles: ["مقال", "مقالات", "مجلة", "نشر علمي", "article", "journal"],
+  competitions: ["مسابقة", "مسابقات", "دكتوراه", "تسجيل", "concours", "doctorat", "phd"],
+};
+
+/** تصنيف إعلان واحد في فئة واحدة حسب الأولوية، أو "" إن لم ينتمِ لأي فئة */
+function classifyFeedItem(text: string): FeedCategoryKey {
+  const haystack = text.toLowerCase();
+  const order: Exclude<FeedCategoryKey, "">[] = [
+    "results", "jobs", "grants", "conferences", "master", "offers", "articles", "competitions",
+  ];
+  for (const key of order) {
+    if (CATEGORY_KEYWORDS[key].some((kw) => haystack.includes(kw.toLowerCase()))) return key;
+  }
+  return "";
+}
 const selectCls =
   "max-w-[42vw] cursor-pointer border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground transition focus:border-primary focus:outline-none sm:max-w-[220px]";
 
@@ -31,6 +70,9 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
   const p = await searchParams;
   const q = (p.q || "").trim();
   const w = (p.w || "").trim();
+  const cat: FeedCategoryKey = FEED_CATEGORIES.some((c) => c.key === p.cat)
+    ? (p.cat as FeedCategoryKey)
+    : "";
   const hasFilters = !!(q || w || p.kind);
 
   const session = await auth().catch(() => null);
@@ -68,6 +110,44 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
     ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   } catch {}
 
+  // تصنيف إعلانات الموجز وتصفيتها بالفئة والبحث (العنوان والنص والصنف)
+  const feedClassified = feedItems.map((item) => ({
+    item,
+    categoryKey: classifyFeedItem(`${item.category} ${item.kicker} ${item.title}`),
+  }));
+  const categoryCounts = new Map<FeedCategoryKey, number>();
+  for (const { categoryKey } of feedClassified) {
+    categoryCounts.set(categoryKey, (categoryCounts.get(categoryKey) ?? 0) + 1);
+  }
+  const qLower = q.toLowerCase();
+  const visibleFeed = feedClassified
+    .filter(({ categoryKey }) => !cat || categoryKey === cat)
+    .filter(
+      ({ item }) =>
+        !qLower ||
+        `${item.title} ${item.body} ${item.kicker} ${item.category} ${item.sourceName}`
+          .toLowerCase()
+          .includes(qLower),
+    )
+    .map(({ item }) => item);
+
+  // عند اختيار فئة، تُصفّى إعلانات الجامعات أيضًا بكلمات الفئة نفسها
+  const visibleItems = cat
+    ? items.filter((n) =>
+        CATEGORY_KEYWORDS[cat].some((kw) =>
+          `${n.title} ${n.summaryText || ""}`.toLowerCase().includes(kw.toLowerCase()),
+        ),
+      )
+    : items;
+
+  const chipHref = (key: FeedCategoryKey) => {
+    const params = new URLSearchParams();
+    if (key) params.set("cat", key);
+    if (q) params.set("q", q);
+    const qs = params.toString();
+    return qs ? `/dz-news?${qs}` : "/dz-news";
+  };
+
   const todayLabel = new Date().toLocaleDateString("ar-DZ", {
     weekday: "long",
     day: "numeric",
@@ -86,6 +166,7 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
       </header>
 
       <form method="get" action="/dz-news" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {cat && <input type="hidden" name="cat" value={cat} />}
         <input name="q" defaultValue={p.q || ""} placeholder="ابحث في الإعلانات…"
           className="min-w-0 flex-1 border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary" />
         <button className="rounded-full bg-primary px-4 py-1 text-[11px] font-medium text-primary-foreground transition hover:opacity-90">بحث</button>
@@ -103,24 +184,63 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
         </div>
       </form>
 
-      {/* إعلانات الموجز التحريرية */}
-      {!hasFilters && feedItems.length > 0 && (
+      {/* رقائق فئات الموجز: توظيف، منح دكتوراه، مسابقات… */}
+      <nav
+        aria-label="فئات الإعلانات"
+        className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0"
+      >
+        {FEED_CATEGORIES.map(({ key, label }) => {
+          const active = cat === key;
+          const count = key === "" ? feedItems.length : (categoryCounts.get(key) ?? 0);
+          return (
+            <Link
+              key={key || "all"}
+              href={chipHref(key)}
+              aria-current={active ? "true" : undefined}
+              className={
+                active
+                  ? "shrink-0 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm transition"
+                  : "shrink-0 rounded-full border border-border bg-transparent px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/60 hover:text-foreground"
+              }
+            >
+              {label}
+              {count > 0 && (
+                <span className={active ? "ms-1.5 opacity-80" : "ms-1.5 opacity-60"}>{count}</span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* إعلانات الموجز التحريرية، مصفّاة بالفئة والبحث */}
+      {visibleFeed.length > 0 ? (
         <section className="mt-6 space-y-4" aria-label="إعلانات الموجز">
-          {feedItems.map((item) => (
+          {visibleFeed.map((item) => (
             <FeedAnnouncementCard key={item.id} item={item} />
           ))}
         </section>
+      ) : (
+        (cat || q) && (
+          <div className="mt-6 rounded-2xl border border-dashed border-border px-4 py-10 text-center">
+            <p className="text-sm text-muted-foreground">
+              لا إعلانات في هذه الفئة حاليًا. جرّب فئة أخرى أو امسح البحث.
+            </p>
+            <Link href="/dz-news" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
+              عرض كل الإعلانات
+            </Link>
+          </div>
+        )
       )}
 
       {/* إعلانات الجامعات من قاعدة البيانات */}
-      {items.length > 0 ? (
+      {visibleItems.length > 0 ? (
         <section className="mt-8" aria-label="إعلانات الجامعات">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <h2 className="text-xs font-bold text-foreground">إعلانات الجامعات</h2>
-            <span>{items.length} إعلان · مرتّبة حسب تاريخ انتهاء الصلاحية</span>
+            <span>{visibleItems.length} إعلان · مرتّبة حسب تاريخ انتهاء الصلاحية</span>
           </div>
           <div className="mt-3 space-y-4">
-            {items.map((n) => {
+            {visibleItems.map((n) => {
               const wCode = n.wilaya || SOURCE_WILAYA[n.sourceId] || "00";
               const wLabel = WILAYA_MAP[wCode] || "";
               const exp = effectiveExpiry(n);
@@ -158,7 +278,7 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
           </div>
         </section>
       ) : (
-        !hasFilters ? null : (
+        !hasFilters || cat ? null : (
           <div className="py-16 text-center">
             <p className="text-sm text-muted-foreground">لا توجد إعلانات مطابقة حاليًا.</p>
           </div>
