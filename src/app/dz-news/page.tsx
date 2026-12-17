@@ -11,6 +11,7 @@ import {
   sortNewsByExpiry,
 } from "@/lib/dz-news/extract-details";
 import { FEED_ANNOUNCEMENTS } from "@/lib/dz-news/feed-announcements";
+import { listFeedAnnouncements } from "@/lib/dz-news/feed-store";
 import { DzNewsAdminActions } from "@/components/dz-news-admin-actions";
 import { FeedAnnouncementCard, DzNewsFeedCard } from "@/components/feed-announcement-card";
 
@@ -54,6 +55,19 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
     items = sortNewsByExpiry(await fetchItems());
   } catch {}
 
+  // إعلانات الموجز: من قاعدة البيانات (تُضاف يوميًا عبر API) + الثابتة، دون تكرار
+  let feedItems = FEED_ANNOUNCEMENTS;
+  try {
+    const fromDb = await listFeedAnnouncements(60);
+    const seen = new Set(fromDb.map((x) => `${x.sourceUrl}\n${x.title}`));
+    feedItems = [
+      ...fromDb,
+      ...FEED_ANNOUNCEMENTS.filter(
+        (x) => !seen.has(`${x.sourceUrl}\n${x.title}`),
+      ),
+    ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  } catch {}
+
   const todayLabel = new Date().toLocaleDateString("ar-DZ", {
     weekday: "long",
     day: "numeric",
@@ -90,9 +104,9 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
       </form>
 
       {/* إعلانات الموجز التحريرية */}
-      {!hasFilters && FEED_ANNOUNCEMENTS.length > 0 && (
+      {!hasFilters && feedItems.length > 0 && (
         <section className="mt-6 space-y-4" aria-label="إعلانات الموجز">
-          {FEED_ANNOUNCEMENTS.map((item) => (
+          {feedItems.map((item) => (
             <FeedAnnouncementCard key={item.id} item={item} />
           ))}
         </section>

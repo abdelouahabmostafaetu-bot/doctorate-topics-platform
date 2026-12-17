@@ -76,6 +76,7 @@ function isScraperExemptPath(pathname: string): boolean {
     pathname.startsWith("/api/bot/") ||
     pathname.startsWith("/api/telegram/") ||
     pathname.startsWith("/api/sndl/") ||
+    pathname === "/api/feed-announcements" ||
     pathname === "/api/theses/harvest" ||
     pathname === "/api/solutions/moderate"
   );
@@ -131,6 +132,7 @@ export default async function middleware(req: NextRequest) {
   if (
     pathname !== "/gate" &&
     pathname !== "/api/gate" &&
+    pathname !== "/api/feed-announcements" &&
     !pathname.startsWith("/api/cron/")
   ) {
     const gateOk = await isGateCookieValid(
