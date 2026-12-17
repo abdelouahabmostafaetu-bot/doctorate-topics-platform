@@ -7955,5 +7955,160 @@ export const STATIC_WORLD_UNIVERSITIES: StaticWorldUniversity[] = [
  "name": "GB - London Taught Course Centre",
  "nameAr": "مركز لندن للمساقات التدريسية",
  "slug": "gb-london-taught-course-centre"
+},
+{
+ "name": "US - University of Colorado Colorado Springs",
+ "nameAr": "جامعة كولورادو في كولورادو سبرينغز",
+ "slug": "us-university-of-colorado-colorado-springs"
+},
+{
+ "name": "AR - Universidad Nacional de Córdoba (FaMAF)",
+ "nameAr": "جامعة قرطبة الوطنية",
+ "slug": "ar-unc-famaf"
+},
+{
+ "name": "BR - Prova Extramuros (national graduate entrance)",
+ "nameAr": "امتحان إكستراموروس الوطني",
+ "slug": "br-prova-extramuros"
+},
+{
+ "name": "BR - Universidade Federal do ABC (UFABC)",
+ "nameAr": "جامعة ABC الفيدرالية",
+ "slug": "br-ufabc"
+},
+{
+ "name": "BR - Universidade Federal de Alagoas (UFAL)",
+ "nameAr": "جامعة ألاغواس الفيدرالية",
+ "slug": "br-ufal"
+},
+{
+ "name": "BR - Universidade Federal de Pernambuco (UFPE)",
+ "nameAr": "جامعة بيرنامبوكو الفيدرالية",
+ "slug": "br-ufpe"
+},
+{
+ "name": "BR - Federal University of Rio Grande do Sul (UFRGS)",
+ "nameAr": "الجامعة الفيدرالية في ريو غراندي دو سول",
+ "slug": "br-ufrgs"
+},
+{
+ "name": "BR - University of Campinas (UNICAMP) IMECC",
+ "nameAr": "جامعة كامبيناس UNICAMP",
+ "slug": "br-unicamp"
+},
+{
+ "name": "IN - Chennai Mathematical Institute (CMI)",
+ "nameAr": "معهد تشيناي للرياضيات",
+ "slug": "in-cmi"
+},
+{
+ "name": "IN - GATE — Graduate Aptitude Test in Engineering (national, IIT/IISc)",
+ "nameAr": "اختبار GATE الوطني الهندي",
+ "slug": "in-gate-national"
+},
+{
+ "name": "IN - IIT JAM — Joint Admission Test for Masters (national, IITs)",
+ "nameAr": "اختبار IIT JAM الوطني الهندي",
+ "slug": "in-iit-jam-national"
+},
+{
+ "name": "IN - Indian Statistical Institute (ISI)",
+ "nameAr": "المعهد الهندي للإحصاء",
+ "slug": "in-isi"
+},
+{
+ "name": "IN - NBHM — National Board for Higher Mathematics (IMSc repository)",
+ "nameAr": "المجلس الوطني الهندي للرياضيات العليا NBHM",
+ "slug": "in-nbhm-national"
+},
+{
+ "name": "IN - TIFR — Tata Institute of Fundamental Research",
+ "nameAr": "معهد تاتا للبحوث الأساسية TIFR",
+ "slug": "in-tifr"
+},
+{
+ "name": "MX - Universidad Nacional Autónoma de México (UNAM)",
+ "nameAr": "الجامعة الوطنية المستقلة في المكسيك",
+ "slug": "mx-unam"
+},
+{
+ "name": "NO - Norwegian University of Science and Technology (NTNU)",
+ "nameAr": "الجامعة النرويجية للعلوم والتكنولوجيا",
+ "slug": "no-ntnu"
+},
+{
+ "name": "PL - Warsaw Doctoral School of Mathematics and Computer Science (University of Warsaw / IMPAN)",
+ "nameAr": "مدرسة وارسو للدكتوراه في الرياضيات",
+ "slug": "pl-warsaw-doctoral-school"
+},
+{
+ "name": "SG - National University of Singapore",
+ "nameAr": "الجامعة الوطنية في سنغافورة",
+ "slug": "sg-nus"
+},
+{
+ "name": "KR - KAIST",
+ "nameAr": "معهد كوريا المتقدم للعلوم والتكنولوجيا",
+ "slug": "kr-kaist"
+},
+{
+ "name": "SE - Chalmers University of Technology / University of Gothenburg",
+ "nameAr": "جامعة تشالمرز للتكنولوجيا / جامعة غوتنبرغ",
+ "slug": "se-chalmers-gothenburg"
+},
+{
+ "name": "SE - KTH Royal Institute of Technology",
+ "nameAr": "المعهد الملكي للتكنولوجيا KTH",
+ "slug": "se-kth"
+},
+{
+ "name": "TR - Bilkent University",
+ "nameAr": "جامعة بيلكنت",
+ "slug": "tr-bilkent-university"
+},
+{
+ "name": "TR - Middle East Technical University (METU) — Department of Mathematics",
+ "nameAr": "جامعة الشرق الأوسط التقنية METU",
+ "slug": "tr-metu"
+},
+{
+ "name": "DE - Bayerisches Staatsexamen Mathematik (Erste Staatsprüfung, Lehramt Gymnasium)",
+ "nameAr": "امتحان الدولة البافاري في الرياضيات — تأهيل معلمي الثانوي",
+ "slug": "de-bayerisches-staatsexamen-gymnasium"
+},
+{
+ "name": "DE - Bayerisches Staatsexamen Mathematik (Erste Staatsprüfung, Lehramt Grund-/Mittel-/Realschule)",
+ "nameAr": "امتحان الدولة البافاري في الرياضيات — تأهيل معلمي الابتدائي والمتوسط",
+ "slug": "de-bayerisches-staatsexamen-gmr"
+},
+{
+ "name": "PT - Instituto Superior Tecnico, University of Lisbon",
+ "nameAr": "المعهد العالي التقني لشبونة",
+ "slug": "pt-instituto-superior-tecnico"
+},
+{
+ "name": "FR - Agrégation externe spéciale docteurs (concours national, ministère de l'Éducation nationale)",
+ "nameAr": "الأغريغاسيون الخارجية الخاصة بحاملي الدكتوراه",
+ "slug": "fr-agregation-externe-speciale-docteurs"
+},
+{
+ "name": "FR - Agrégation externe de mathématiques (concours national, ministère de l'Éducation nationale)",
+ "nameAr": "الأغريغاسيون الخارجية في الرياضيات",
+ "slug": "fr-agregation-externe-mathematiques"
+},
+{
+ "name": "FR - Agrégation interne de mathématiques (concours national, ministère de l'Éducation nationale)",
+ "nameAr": "الأغريغاسيون الداخلية في الرياضيات",
+ "slug": "fr-agregation-interne-mathematiques"
+},
+{
+ "name": "FR - CAPES externe de mathématiques (concours national, ministère de l'Éducation nationale)",
+ "nameAr": "الكابيس الخارجي في الرياضيات",
+ "slug": "fr-capes-externe-mathematiques"
+},
+{
+ "name": "FR - CAPES à affectation locale à Mayotte (concours national, ministère de l'Éducation nationale)",
+ "nameAr": "الكابيس الخاص بمايوت",
+ "slug": "fr-capes-mayotte-mathematiques"
 }
 ];
