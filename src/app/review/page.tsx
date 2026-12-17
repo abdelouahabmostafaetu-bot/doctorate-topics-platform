@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getTopicScope } from "@/lib/topic-scope";
 import { ReviewLab } from "@/components/review/review-lab";
+import { applyAlgeriaTags } from "@/lib/algeria-problem-tags";
 import type { ReviewExam } from "@/lib/review-stats";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,9 @@ export default async function ReviewPage({
             problems: { select: { tags: true, problemNumber: true, title: true } },
           },
         })
-      ).map(({ specialty, ...topic }) => ({ ...topic, specialtyName: specialty.nameAr }))
+      ).map(({ specialty, ...topic }) =>
+        applyAlgeriaTags({ ...topic, specialtyName: specialty.nameAr }),
+      )
     : [];
 
   return (
