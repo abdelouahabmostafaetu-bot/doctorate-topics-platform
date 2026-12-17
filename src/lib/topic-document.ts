@@ -1,6 +1,7 @@
 import { isIP } from "node:net";
 import { correctedOfficialSource } from "@/lib/official-source-corrections";
 import { WORLD_PDF_HOSTS } from "@/lib/static-world-pdf-topics";
+import { WORLD_PDF_HOSTS_EXTRA } from "@/lib/static-world-pdf-hosts-extra";
 
 /** Direct PDF sources used by the foreign-topic imports. Never accept a URL from a request. */
 const PROXY_HOSTS = new Set([
@@ -16,6 +17,7 @@ const PROXY_HOSTS = new Set([
   "agreg.org", // هيئة تحكيم الأغريغاسيون الفرنسية — مواضيع رسمية PDF
   "finfo.usthb.dz", "staff.univ-batna2.dz", // جامعات جزائرية — مواضيع دكتوراه إعلام آلي رسمية PDF
   ...WORLD_PDF_HOSTS,
+  ...WORLD_PDF_HOSTS_EXTRA,
 ]);
 
 type DocumentTopic = {
