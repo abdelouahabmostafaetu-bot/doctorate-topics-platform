@@ -41,6 +41,9 @@ function validate(raw: unknown): FeedAnnouncement | string {
     body: cleanStr(r.body, 3000),
     why: cleanStr(r.why, 400) || undefined,
     imageUrl: cleanStr(r.imageUrl, 1000) || undefined,
+    imageUrls: Array.isArray(r.imageUrls)
+      ? r.imageUrls.map((u) => cleanStr(u, 1000)).filter(Boolean)
+      : undefined,
     publishedAt: cleanStr(r.publishedAt, 10),
     deadline: cleanStr(r.deadline, 10) || undefined,
     deadlineLabel: cleanStr(r.deadlineLabel, 80) || undefined,
@@ -60,14 +63,19 @@ function validate(raw: unknown): FeedAnnouncement | string {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:")
     return "sourceUrl must be http(s)";
-  if (item.imageUrl) {
+  // دمج imageUrl القديم في imageUrls، إزالة التكرار، حد أقصى صورتان
+  const imgs = [...(item.imageUrls ?? []), ...(item.imageUrl ? [item.imageUrl] : [])];
+  item.imageUrls = [...new Set(imgs)].slice(0, 2);
+  if (item.imageUrls.length === 0) item.imageUrls = undefined;
+  else item.imageUrl = item.imageUrls[0]; // توافق خلفي
+  for (const u of item.imageUrls ?? []) {
     let img: URL;
     try {
-      img = new URL(item.imageUrl);
+      img = new URL(u);
     } catch {
-      return "imageUrl is not a valid URL";
+      return "imageUrls must be valid URLs";
     }
-    if (img.protocol !== "https:") return "imageUrl must be https";
+    if (img.protocol !== "https:") return "imageUrls must be https";
   }
   if (!item.sourceName) item.sourceName = url.hostname;
   if (!item.id)

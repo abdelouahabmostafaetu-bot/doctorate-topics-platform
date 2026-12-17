@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import type { FeedAnnouncement } from "@/lib/dz-news/feed-announcements";
 
 // بطاقة إعلان بشكل الموجز اليومي تمامًا:
-// صورة أعلى البطاقة (أو خلفية متدرجة أنيقة بالصنف إن لم توجد صورة)،
+// صورة أو صورتان أعلى البطاقة في معرض قابل للتمرير مثل الموجز/فيسبوك
+// (أو خلفية متدرجة أنيقة بالصنف إن لم توجد صورة)،
 // عنوان تمهيدي صغير، عنوان واضح، صنف، نص بثلاثة أسطر،
 // وزر «المزيد» يوسّع البطاقة لعرض كل التفاصيل مثل فيسبوك،
 // ثم سطر أخير فيه التاريخ وآخر أجل والمصدر.
@@ -16,33 +17,8 @@ function formatDate(iso: string) {
   return d.toLocaleDateString("ar-DZ", { day: "numeric", month: "long", year: "numeric" });
 }
 
-/** صورة الإعلان، أو بديل متدرج أنيق يحمل الصنف عند غياب الصورة أو فشل تحميلها */
-function CardImage({
-  imageUrl,
-  category,
-  kicker,
-  alt,
-}: {
-  imageUrl?: string;
-  category: string;
-  kicker: string;
-  alt: string;
-}) {
-  const [failed, setFailed] = useState(false);
-  if (imageUrl && !failed) {
-    return (
-      // صورة خارجية من صفحة المصدر؛ وسم img عادي حتى لا نحتاج إعداد نطاقات في next.config
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={imageUrl}
-        alt={alt}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        className="aspect-[16/8] max-h-60 w-full object-cover"
-      />
-    );
-  }
+/** خلفية متدرجة أنيقة تحمل الصنف عند غياب الصور أو فشل تحميلها كلها */
+function CardImageFallback({ category, kicker }: { category: string; kicker: string }) {
   return (
     <div
       aria-hidden="true"
@@ -57,6 +33,115 @@ function CardImage({
       </div>
     </div>
   );
+}
+
+/**
+ * معرض صور الإعلان: صورة أو صورتان مناسبتان تمامًا،
+ * تمرير باللمس (swipe) وأسهم ونقاط وعدّاد، باتجاه عربي (RTL).
+ * صورة واحدة تظهر وحدها دون أسهم أو نقاط.
+ */
+function CardImages({
+  imageUrls,
+  category,
+  kicker,
+  alt,
+}: {
+  imageUrls: string[];
+  category: string;
+  kicker: string;
+  alt: string;
+}) {
+  const [failed, setFailed] = useState<Set<string>>(new Set());
+  const [index, setIndex] = useState(0);
+  const touchX = useRef<number | null>(null);
+  const images = imageUrls.filter((u) => !failed.has(u)).slice(0, 2);
+  if (images.length === 0) return <CardImageFallback category={category} kicker={kicker} />;
+  const current = Math.min(index, images.length - 1);
+  const go = (i: number) => setIndex(Math.max(0, Math.min(i, images.length - 1)));
+  const multi = images.length > 1;
+
+  return (
+    <div
+      dir="rtl"
+      className="relative overflow-hidden"
+      role={multi ? "region" : undefined}
+      aria-roledescription={multi ? "carousel" : undefined}
+      aria-label={multi ? `صور الإعلان: ${alt}` : undefined}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null || !multi) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) < 40) return;
+        // في RTL: السحب لليسار = الصورة التالية، لليمين = السابقة
+        go(current + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <div
+        className="flex transition-transform duration-300 ease-out"
+        style={{ transform: `translateX(${current * 100}%)` }}
+      >
+        {images.map((src, i) => (
+          // صورة خارجية من صفحة المصدر؛ وسم img عادي حتى لا نحتاج إعداد نطاقات في next.config
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={src}
+            src={src}
+            alt={multi ? `${alt} — صورة ${i + 1} من ${images.length}` : alt}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            draggable={false}
+            onError={() => setFailed((prev) => new Set(prev).add(src))}
+            className="aspect-[16/8] max-h-60 w-full shrink-0 select-none object-cover"
+          />
+        ))}
+      </div>
+
+      {multi && (
+        <>
+          <button
+            type="button"
+            onClick={() => go(current - 1)}
+            disabled={current === 0}
+            aria-label="الصورة السابقة"
+            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-lg text-white backdrop-blur transition hover:bg-black/65 disabled:opacity-30"
+          >
+            ›
+          </button>
+          <button
+            type="button"
+            onClick={() => go(current + 1)}
+            disabled={current === images.length - 1}
+            aria-label="الصورة التالية"
+            className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-lg text-white backdrop-blur transition hover:bg-black/65 disabled:opacity-30"
+          >
+            ‹
+          </button>
+          <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
+            {current + 1}/{images.length}
+          </span>
+          <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5">
+            {images.map((src, i) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`الصورة ${i + 1}`}
+                aria-current={i === current}
+                className={`h-2 rounded-full transition-all ${i === current ? "w-5 bg-white" : "w-2 bg-white/55 hover:bg-white/80"}`}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** قائمة صور الإعلان مع التوافق الخلفي (imageUrl القديم) */
+function announcementImages(item: FeedAnnouncement): string[] {
+  const list = [...(item.imageUrls ?? []), ...(item.imageUrl ? [item.imageUrl] : [])];
+  return [...new Set(list)].slice(0, 2);
 }
 
 /** نص بثلاثة أسطر وزر «المزيد» يوسّع كل التفاصيل داخل البطاقة مثل فيسبوك */
@@ -93,7 +178,7 @@ function ExpandableBody({ body, why }: { body: string; why?: string }) {
 export function FeedAnnouncementCard({ item }: { item: FeedAnnouncement }) {
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:border-primary/40">
-      <CardImage imageUrl={item.imageUrl} category={item.category} kicker={item.kicker} alt={item.title} />
+      <CardImages imageUrls={announcementImages(item)} category={item.category} kicker={item.kicker} alt={item.title} />
       <div className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11px] font-semibold tracking-wide text-red-600 dark:text-red-400">{item.kicker}</p>
@@ -128,7 +213,8 @@ export function FeedAnnouncementCard({ item }: { item: FeedAnnouncement }) {
 }
 
 // نسخة مصغّرة لإعلانات الجامعات القادمة من قاعدة البيانات (dz_phd_news)
-// الصورة اختيارية هنا: تظهر إن وُجدت، ولا بديل متدرج حتى لا تثقل القائمة الطويلة.
+// الصور اختيارية هنا (واحدة أو اثنتان بمعرض تمرير): تظهر إن وُجدت،
+// ولا بديل متدرج حتى لا تثقل القائمة الطويلة.
 export function DzNewsFeedCard({
   href,
   kicker,
@@ -136,6 +222,7 @@ export function DzNewsFeedCard({
   category,
   body,
   imageUrl,
+  imageUrls,
   publishedAt,
   deadlineLabel,
   deadline,
@@ -148,25 +235,18 @@ export function DzNewsFeedCard({
   category: string;
   body?: string;
   imageUrl?: string;
+  imageUrls?: string[];
   publishedAt: string;
   deadlineLabel?: string;
   deadline?: string;
   status: string;
   expired?: boolean;
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const imgs = [...new Set([...(imageUrls ?? []), ...(imageUrl ? [imageUrl] : [])])].slice(0, 2);
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:border-primary/40">
-      {imageUrl && !imgFailed && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imageUrl}
-          alt={title}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setImgFailed(true)}
-          className="aspect-[16/8] max-h-60 w-full object-cover"
-        />
+      {imgs.length > 0 && (
+        <CardImages imageUrls={imgs} category={category} kicker={kicker} alt={title} />
       )}
       <div className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

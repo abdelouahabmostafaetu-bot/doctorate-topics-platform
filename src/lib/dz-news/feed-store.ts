@@ -42,8 +42,8 @@ export async function upsertFeedAnnouncement(
   const col = await feedCol();
   const dedupeKey = dedupeKeyFor(item.sourceUrl, item.title);
   const now = new Date();
-  // حذف الحقول الاختيارية الغائبة (مثل imageUrl) حتى لا تمحو إعادة الإرسال
-  // دون صورة صورةً محفوظة من قبل
+  // حذف الحقول الاختيارية الغائبة (مثل imageUrls/imageUrl) حتى لا تمحو
+  // إعادة الإرسال دون صور صورًا محفوظة من قبل
   const fields = Object.fromEntries(
     Object.entries(item).filter(([, v]) => v !== undefined),
   );
@@ -70,6 +70,13 @@ export async function listFeedAnnouncements(
     .toArray();
   return docs.map(({ dedupeKey: _d, createdAt: _c, updatedAt: _u, _id, ...item }) => ({
     ...item,
+    // توافق خلفي: وثائق قديمة بصورة واحدة فقط
+    imageUrls:
+      item.imageUrls?.length
+        ? item.imageUrls.slice(0, 2)
+        : item.imageUrl
+          ? [item.imageUrl]
+          : undefined,
     id: item.id || String(_id),
   }));
 }
