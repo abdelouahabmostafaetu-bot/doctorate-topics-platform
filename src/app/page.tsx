@@ -153,11 +153,11 @@ export default async function HomePage() {
             <span className="relative z-10">مواضيع دكتوراه أجنبية</span>
           </Link>
           <Link
-            href="/opportunities"
+            href="/dz-news"
             className="hero-nav-btn hero-nav-blue col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-blue-700 transition hover:border-blue-500 dark:bg-transparent dark:text-blue-300"
           >
             <span className="relative z-10" aria-hidden="true">🎓</span>
-            <span className="relative z-10">فرص الدكتوراه والمنح</span>
+            <span className="relative z-10">إعلانات الرياضيات</span>
           </Link>
           <Link
             href="/review"

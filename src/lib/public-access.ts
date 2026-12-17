@@ -15,8 +15,6 @@ export function isPublicReadRequest(pathname: string, method: string): boolean {
     pathname === "/library" ||
     /^\/library\/[^/]+\/?$/.test(pathname) ||
     pathname === "/theses" ||
-    pathname === "/opportunities" ||
-    /^\/opportunities\/[^/]+\/?$/.test(pathname) ||
     pathname === "/competitions" ||
     /^\/competitions\/.+$/.test(pathname) ||
     pathname === "/world" ||
