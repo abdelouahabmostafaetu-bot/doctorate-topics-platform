@@ -4,7 +4,7 @@
 // فلا حاجة لدفع كود جديد كل يوم.
 
 import { createHash } from "crypto";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import type { FeedAnnouncement } from "./feed-announcements";
 
 export type FeedAnnouncementDoc = FeedAnnouncement & {
@@ -79,4 +79,19 @@ export async function listFeedAnnouncements(
           : undefined,
     id: item.id || String(_id),
   }));
+}
+
+/** حذف إعلان واحد بمعرّفه؛ يعيد true إن حُذف فعلًا */
+export async function deleteFeedAnnouncement(id: string): Promise<boolean> {
+  const col = await feedCol();
+  const clean = id.trim();
+  if (!clean) return false;
+  const res = await col.deleteOne({ id: clean });
+  if (res.deletedCount > 0) return true;
+  // وثائق قديمة بلا id: المعرّف المعروض هو _id نفسه
+  if (ObjectId.isValid(clean)) {
+    const byOid = await col.deleteOne({ _id: new ObjectId(clean) } as never);
+    return byOid.deletedCount > 0;
+  }
+  return false;
 }

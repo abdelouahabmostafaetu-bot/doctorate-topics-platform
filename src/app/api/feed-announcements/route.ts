@@ -8,6 +8,7 @@ import { createHash, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { FeedAnnouncement } from "@/lib/dz-news/feed-announcements";
 import {
+  deleteFeedAnnouncement,
   listFeedAnnouncements,
   upsertFeedAnnouncement,
 } from "@/lib/dz-news/feed-store";
@@ -134,4 +135,31 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const items = await listFeedAnnouncements(20);
   return NextResponse.json({ ok: true, count: items.length, items });
+}
+
+// DELETE ?id=<id> أو ?ids=<id1>,<id2> : حذف إعلان/إعلانات (بالمفتاح نفسه)
+export async function DELETE(req: NextRequest) {
+  if (!keyOk(req))
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const params = req.nextUrl.searchParams;
+  const raw = params.get("ids") ?? params.get("id") ?? "";
+  const ids = [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))];
+  if (ids.length === 0 || ids.length > 20 || ids.some((id) => id.length > 200))
+    return NextResponse.json(
+      { error: "Send ?id=<id> (1 to 20 ids via ?ids=)" },
+      { status: 400 },
+    );
+  let deleted = 0;
+  const notFound: string[] = [];
+  for (const id of ids) {
+    try {
+      (await deleteFeedAnnouncement(id)) ? deleted++ : notFound.push(id);
+    } catch {
+      notFound.push(id);
+    }
+  }
+  return NextResponse.json(
+    { ok: notFound.length === 0, deleted, notFound },
+    { status: notFound.length ? 207 : 200 },
+  );
 }
