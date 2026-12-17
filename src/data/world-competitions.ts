@@ -1,4 +1,5 @@
 import { ADDITIONAL_WORLD_COMPETITIONS } from "./world-competitions-expansion"
+import { COMPETITION_PAPER_EDITIONS, NEW_PAPER_COMPETITIONS } from "./world-competitions-papers"
 
 export type CompetitionLevel = "secondary" | "university" | "postgraduate" | "open"
 export type CompetitionScope = "international" | "regional" | "national"
@@ -1735,9 +1736,18 @@ const CORE_WORLD_COMPETITIONS: WorldCompetition[] = [
   },
 ]
 
+function withPaperEditions(competition: WorldCompetition): WorldCompetition {
+  const paperEditions = COMPETITION_PAPER_EDITIONS[competition.slug]
+  if (!paperEditions?.length) return competition
+  const byYear = new Map(competition.editions.map((edition) => [edition.year, edition]))
+  for (const edition of paperEditions) byYear.set(edition.year, edition)
+  return { ...competition, editions: [...byYear.values()].sort((a, b) => b.year - a.year) }
+}
+
 export const WORLD_COMPETITIONS: WorldCompetition[] = [
-  ...CORE_WORLD_COMPETITIONS,
-  ...ADDITIONAL_WORLD_COMPETITIONS,
+  ...CORE_WORLD_COMPETITIONS.map(withPaperEditions),
+  ...ADDITIONAL_WORLD_COMPETITIONS.map(withPaperEditions),
+  ...NEW_PAPER_COMPETITIONS,
 ]
 
 export function getWorldCompetition(slug: string) {
