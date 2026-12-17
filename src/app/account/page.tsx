@@ -24,6 +24,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { TopicCard } from "@/components/topic-card";
 import { USERNAME_EMAIL_SUFFIX } from "@/lib/username";
+import { PremiumStatusCard } from "@/components/premium/premium-status-card";
 
 export const dynamic = "force-dynamic";
 
@@ -136,6 +137,12 @@ export default async function AccountPage() {
     ? `@${user.email.slice(0, -USERNAME_EMAIL_SUFFIX.length)}`
     : user.email;
   const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
+  const isPremium = isAdmin || Boolean(user.isPremium);
+  const latestPremiumRequest = await prisma.premiumRequest.findFirst({
+    where: { userId: user.id },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, status: true, email: true, name: true, createdAt: true, reviewedAt: true },
+  });
   const roleLabel = isAdmin
     ? "مدير الموقع"
     : user.userType === "teacher"
@@ -233,6 +240,19 @@ export default async function AccountPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-2xl font-bold tracking-tight sm:text-3xl">{user.name}</h1>
                 {isAdmin && <ShieldCheck className="h-5 w-5 text-primary" aria-label="حساب إداري" />}
+                {isPremium ? (
+                  <a href="#premium-status" title="Premium active" className="rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-2 py-0.5 text-[10px] font-black leading-4 tracking-[0.1em] text-amber-950">
+                    👑 PREMIUM
+                  </a>
+                ) : latestPremiumRequest?.status === "pending" ? (
+                  <a href="#premium-status" title="Premium request under review" className="rounded-full border border-amber-400/60 bg-amber-400/10 px-2 py-0.5 text-[10px] font-black leading-4 tracking-[0.12em] text-amber-300">
+                    REVIEW
+                  </a>
+                ) : latestPremiumRequest?.status === "rejected" ? (
+                  <a href="#premium-status" title="Premium request rejected" className="rounded-full border border-red-500/60 bg-red-500/10 px-2 py-0.5 text-[10px] font-black leading-4 tracking-[0.12em] text-red-400">
+                    REJECTED
+                  </a>
+                ) : null}
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">{roleLabel}</span>
@@ -254,6 +274,21 @@ export default async function AccountPage() {
           </Link>
         </div>
       </header>
+
+      {latestPremiumRequest && (
+        <PremiumStatusCard
+          status={
+            latestPremiumRequest.status === "approved" || latestPremiumRequest.status === "rejected"
+              ? latestPremiumRequest.status
+              : "pending"
+          }
+          requestId={latestPremiumRequest.id}
+          email={latestPremiumRequest.email}
+          name={latestPremiumRequest.name}
+          createdAt={latestPremiumRequest.createdAt.toISOString()}
+          reviewedAt={latestPremiumRequest.reviewedAt?.toISOString() ?? null}
+        />
+      )}
 
       <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard icon={Trophy} value={user.points} label="النقاط" hint={`${nextPointsGoal - user.points} نقطة للهدف القادم`} />

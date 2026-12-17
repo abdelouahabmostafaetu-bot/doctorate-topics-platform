@@ -63,6 +63,7 @@ export async function Header() {
   let avatar: string | null = null;
   let points = 0;
   let isPremium = isAdmin;
+  let premiumRequestStatus: string | null = null;
   if (user?.id) {
     try {
       const dbUser = await prisma.user.findUnique({
@@ -72,6 +73,14 @@ export async function Header() {
       avatar = dbUser?.image ?? null;
       points = dbUser?.points ?? 0;
       isPremium = isAdmin || Boolean(dbUser?.isPremium);
+      if (!isPremium) {
+        const latestRequest = await prisma.premiumRequest.findFirst({
+          where: { userId: user.id },
+          orderBy: { createdAt: "desc" },
+          select: { status: true },
+        });
+        premiumRequestStatus = latestRequest?.status ?? null;
+      }
     } catch {
       avatar = null;
     }
@@ -115,6 +124,24 @@ export async function Header() {
           )}
           {user ? (
             <>
+              {!isPremium && premiumRequestStatus === "pending" && (
+                <Link
+                  href="/account#premium-status"
+                  title="Premium request under review"
+                  className="mx-0.5 flex shrink-0 items-center rounded-full border border-amber-400/60 bg-amber-400/10 px-1.5 py-px text-[8px] font-black leading-3 tracking-[0.12em] text-amber-300"
+                >
+                  REVIEW
+                </Link>
+              )}
+              {!isPremium && premiumRequestStatus === "rejected" && (
+                <Link
+                  href="/account#premium-status"
+                  title="Premium request rejected"
+                  className="mx-0.5 flex shrink-0 items-center rounded-full border border-red-500/60 bg-red-500/10 px-1.5 py-px text-[8px] font-black leading-3 tracking-[0.12em] text-red-400"
+                >
+                  REJECTED
+                </Link>
+              )}
               {isPremium && (
                 <span
                   title={t.premiumActive}
