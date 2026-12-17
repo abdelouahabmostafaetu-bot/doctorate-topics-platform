@@ -13,10 +13,10 @@ const FREE_ACTIVATION_BODY = [
   "",
   "شكرًا لكم.",
 ].join("\n");
-const GMAIL_COMPOSE_URL =
-  "https://mail.google.com/mail/?view=cm&fs=1" +
-  `&to=${encodeURIComponent("support@docmathdz.dev")}` +
-  `&su=${encodeURIComponent(FREE_ACTIVATION_SUBJECT)}` +
+// mailto يفتح تطبيق البريد مباشرة (Gmail على الهاتف) كزر طلب secret key السابق
+const FREE_ACTIVATION_MAILTO =
+  "mailto:support@docmathdz.dev" +
+  `?subject=${encodeURIComponent(FREE_ACTIVATION_SUBJECT)}` +
   `&body=${encodeURIComponent(FREE_ACTIVATION_BODY)}`;
 
 export function UpgradeForm({
@@ -143,14 +143,12 @@ export function UpgradeForm({
           <b>إذا لا يمكنك الدفع</b> تواصل معنا وسنفعّل لك الحساب مجانًا.
         </p>
         <p className="mt-1 text-sm leading-7 text-muted-foreground">
-          اضغط زر الإرسال، سيفتح حسابك Gmail برسالة جاهزة إلى{" "}
+          اضغط زر الإرسال، سيفتح تطبيق Gmail مباشرة برسالة جاهزة إلى{" "}
           <span dir="ltr" className="font-bold text-red-500">support@docmathdz.dev</span>
           {" "}— املأ الاسم واللقب والجامعة ولماذا تحتاج موقع DocMath DZ، ثم أرسلها.
         </p>
         <a
-          href={GMAIL_COMPOSE_URL}
-          target="_blank"
-          rel="noreferrer"
+          href={FREE_ACTIVATION_MAILTO}
           className="mt-4 inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3 text-base font-black text-white transition hover:-translate-y-0.5 hover:bg-red-500"
         >
           إرسال طلب التفعيل المجاني عبر Gmail ✉️
