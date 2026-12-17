@@ -91,6 +91,7 @@ function isPublicPagePath(pathname: string) {
 function isSelfHandledApiPath(pathname: string) {
   return (
     pathname === "/api/feed-announcements" ||
+    pathname.startsWith("/api/premium/agent/") ||
     pathname === "/api/auth" ||
     pathname.startsWith("/api/auth/") ||
     pathname === "/api/site-analytics" ||
