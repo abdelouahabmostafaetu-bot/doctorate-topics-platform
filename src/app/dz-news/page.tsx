@@ -10,12 +10,14 @@ import {
   isAnnouncementExpired,
   sortNewsByExpiry,
 } from "@/lib/dz-news/extract-details";
+import { FEED_ANNOUNCEMENTS } from "@/lib/dz-news/feed-announcements";
 import { DzNewsAdminActions } from "@/components/dz-news-admin-actions";
+import { FeedAnnouncementCard, DzNewsFeedCard } from "@/components/feed-announcement-card";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "أخبار دكتوراه الرياضيات في الجزائر",
-  description: "إعلانات مسابقات وتسجيلات ونتائج دكتوراه الرياضيات في الجزائر، مرتّبة حسب تاريخ انتهاء الصلاحية.",
+  title: "إعلانات دكتوراه الرياضيات — الموجز",
+  description: "موجز إعلانات مسابقات وتسجيلات ومنح دكتوراه الرياضيات، ببطاقات قصيرة ومواعيد ومصادر رسمية.",
 };
 
 type Params = Promise<{ q?: string; w?: string; kind?: string }>;
@@ -28,6 +30,7 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
   const p = await searchParams;
   const q = (p.q || "").trim();
   const w = (p.w || "").trim();
+  const hasFilters = !!(q || w || p.kind);
 
   const session = await auth().catch(() => null);
   const role = session?.user?.role;
@@ -51,19 +54,24 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
     items = sortNewsByExpiry(await fetchItems());
   } catch {}
 
+  const todayLabel = new Date().toLocaleDateString("ar-DZ", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
   return (
     <div dir="rtl" lang="ar" className="mx-auto max-w-3xl px-4 py-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <svg className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
-          <path d="M18 14h-8" />
-          <path d="M15 18h-5" />
-          <path d="M10 6h8v4h-8V6Z" />
-        </svg>
-        <h1 className="text-base font-bold">أخبار دكتوراه الرياضيات في الجزائر</h1>
-      </div>
+      {/* ترويسة الموجز */}
+      <header className="text-center">
+        <p className="text-[11px] font-semibold tracking-widest text-red-600 dark:text-red-400">موجز DocMath DZ</p>
+        <h1 className="mt-1 text-2xl font-bold">إعلانات دكتوراه الرياضيات</h1>
+        <p className="mt-1 text-xs text-muted-foreground">{todayLabel} · مسابقات وتسجيلات ومنح، بمواعيد ومصادر رسمية</p>
+        <div className="mx-auto mt-4 h-px max-w-md bg-gradient-to-l from-transparent via-red-500/50 to-transparent" />
+      </header>
 
-      <form method="get" action="/dz-news" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <form method="get" action="/dz-news" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
         <input name="q" defaultValue={p.q || ""} placeholder="ابحث في الإعلانات…"
           className="min-w-0 flex-1 border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary" />
         <button className="rounded-full bg-primary px-4 py-1 text-[11px] font-medium text-primary-foreground transition hover:opacity-90">بحث</button>
@@ -77,20 +85,28 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
             <option value="reg">تسجيل / مسابقة</option>
             <option value="math">خاص بالرياضيات</option>
           </select>
-          {(q || w || p.kind) && <Link href="/dz-news" className="text-[11px] text-muted-foreground transition hover:text-destructive">مسح التصفية</Link>}
+          {hasFilters && <Link href="/dz-news" className="text-[11px] text-muted-foreground transition hover:text-destructive">مسح التصفية</Link>}
         </div>
       </form>
 
-      <div className="mt-4 h-px bg-gradient-to-l from-red-500/40 via-border to-transparent" />
+      {/* إعلانات الموجز التحريرية */}
+      {!hasFilters && FEED_ANNOUNCEMENTS.length > 0 && (
+        <section className="mt-6 space-y-4" aria-label="إعلانات الموجز">
+          {FEED_ANNOUNCEMENTS.map((item) => (
+            <FeedAnnouncementCard key={item.id} item={item} />
+          ))}
+        </section>
+      )}
 
+      {/* إعلانات الجامعات من قاعدة البيانات */}
       {items.length > 0 ? (
-        <>
-          <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>{items.length} إعلان</span>
-            <span>مرتّبة حسب تاريخ انتهاء الصلاحية</span>
+        <section className="mt-8" aria-label="إعلانات الجامعات">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <h2 className="text-xs font-bold text-foreground">إعلانات الجامعات</h2>
+            <span>{items.length} إعلان · مرتّبة حسب تاريخ انتهاء الصلاحية</span>
           </div>
-          <div className="mt-1 divide-y">
-            {items.map((n, index) => {
+          <div className="mt-3 space-y-4">
+            {items.map((n) => {
               const wCode = n.wilaya || SOURCE_WILAYA[n.sourceId] || "00";
               const wLabel = WILAYA_MAP[wCode] || "";
               const exp = effectiveExpiry(n);
@@ -98,53 +114,27 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
               const expired = isAnnouncementExpired(n);
               const closing = !expired && left !== null && left <= 7;
               const specs = (n.specialties ?? []).map((k) => SPEC_LABELS[k]).filter(Boolean).slice(0, 2);
+              const status = expired
+                ? "انتهى وقت التسجيل"
+                : closing
+                  ? "قارب على الانتهاء"
+                  : "مفتوح / جارٍ";
               return (
-                <div key={String(n._id)} className="py-3">
-                  <Link href={`/dz-news/${String(n._id)}`} className="group flex items-start gap-3">
-                    <span className="w-8 shrink-0 pt-0.5 text-center text-xs font-bold text-primary">{String(index + 1).padStart(2, "0")}</span>
-                    <div className="min-w-0 flex-1">
-                      <span className={`block text-sm font-medium leading-relaxed transition group-hover:text-primary ${expired ? "text-muted-foreground" : ""}`}>
-                        {n.title}
-                      </span>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                        {wLabel ? `${wLabel} · ` : ""}{n.university} · {n.publishedAt}
-                      </p>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
-                        {expired ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-destructive">
-                            <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
-                            انتهى وقت التسجيل
-                          </span>
-                        ) : closing ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-red-600 dark:text-red-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse" />
-                            قارب على الانتهاء
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            مفتوح / جارٍ
-                          </span>
-                        )}
-                        {specs.map((sp) => (
-                          <span key={sp} className="rounded bg-primary/10 px-1.5 py-0.5 text-primary">{sp}</span>
-                        ))}
-                        {(n.pdfUrls?.length ?? 0) > 0 && <span>· PDF مرفق</span>}
-                        {n.official === false && <span className="text-amber-600 dark:text-amber-400">مصدر غير رسمي</span>}
-                      </div>
-                    </div>
-                    <div className="shrink-0 pt-0.5 text-end text-[11px]">
-                      <p className="text-muted-foreground">{n.deadline || n.registrationEnd ? "آخر أجل" : n.examDate ? "المسابقة" : "النشر"}</p>
-                      <p className={`font-semibold ${expired ? "text-muted-foreground line-through" : closing ? "text-red-600 dark:text-red-400" : "text-foreground"}`}>
-                        {exp || n.publishedAt}
-                      </p>
-                      {!expired && left !== null && left >= 0 && (
-                        <p className="text-[10px] text-muted-foreground">باقي {left} يوم</p>
-                      )}
-                    </div>
-                  </Link>
+                <div key={String(n._id)}>
+                  <DzNewsFeedCard
+                    href={`/dz-news/${String(n._id)}`}
+                    kicker={[wLabel, n.university].filter(Boolean).join(" · ")}
+                    title={n.title}
+                    category={specs[0] || (n.registration ? "تسجيل / مسابقة" : "إعلان جامعي")}
+                    body={n.summaryText || n.evidence}
+                    publishedAt={n.publishedAt}
+                    deadlineLabel={n.deadline || n.registrationEnd ? "آخر أجل" : n.examDate ? "المسابقة" : undefined}
+                    deadline={exp || undefined}
+                    status={`${status}${!expired && left !== null && left >= 0 ? ` · باقي ${left} يوم` : ""}${(n.pdfUrls?.length ?? 0) > 0 ? " · PDF مرفق" : ""}${n.official === false ? " · مصدر غير رسمي" : ""}`}
+                    expired={expired}
+                  />
                   {isAdmin && (
-                    <div className="ms-11">
+                    <div className="mt-1">
                       <DzNewsAdminActions sourceUrl={n.sourceUrl} closed={!!n.closed} />
                     </div>
                   )}
@@ -152,11 +142,13 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
               );
             })}
           </div>
-        </>
+        </section>
       ) : (
-        <div className="py-16 text-center">
-          <p className="text-sm text-muted-foreground">لا توجد إعلانات مطابقة حاليًا.</p>
-        </div>
+        !hasFilters ? null : (
+          <div className="py-16 text-center">
+            <p className="text-sm text-muted-foreground">لا توجد إعلانات مطابقة حاليًا.</p>
+          </div>
+        )
       )}
     </div>
   );
