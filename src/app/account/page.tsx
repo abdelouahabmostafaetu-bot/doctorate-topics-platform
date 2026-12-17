@@ -25,6 +25,7 @@ import { prisma } from "@/lib/prisma";
 import { TopicCard } from "@/components/topic-card";
 import { USERNAME_EMAIL_SUFFIX } from "@/lib/username";
 import { PremiumStatusCard } from "@/components/premium/premium-status-card";
+import { PREMIUM_ENABLED } from "@/lib/premium-flag";
 
 export const dynamic = "force-dynamic";
 
@@ -137,8 +138,8 @@ export default async function AccountPage() {
     ? `@${user.email.slice(0, -USERNAME_EMAIL_SUFFIX.length)}`
     : user.email;
   const isAdmin = user.role === "ADMIN" || user.role === "SUPER_ADMIN";
-  const isPremium = isAdmin || Boolean(user.isPremium);
-  const latestPremiumRequest = await prisma.premiumRequest.findFirst({
+  const isPremium = PREMIUM_ENABLED && (isAdmin || Boolean(user.isPremium));
+  const latestPremiumRequest = !PREMIUM_ENABLED ? null : await prisma.premiumRequest.findFirst({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
     select: { id: true, status: true, email: true, name: true, createdAt: true, reviewedAt: true },

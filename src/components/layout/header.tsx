@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { LocaleToggle } from "@/components/layout/locale-toggle";
 import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { PREMIUM_ENABLED } from "@/lib/premium-flag";
 
 // أيقونات SVG احترافية موحّدة الأسلوب (خطوط واضحة — بدون رموز تعبيرية)
 const iconProps = {
@@ -62,7 +63,7 @@ export async function Header() {
   // صورة المستخدم ونقاطه — بشكل آمن (لا يُفشل الترويسة إطلاقاً)
   let avatar: string | null = null;
   let points = 0;
-  let isPremium = isAdmin;
+  let isPremium = PREMIUM_ENABLED && isAdmin;
   let premiumRequestStatus: string | null = null;
   if (user?.id) {
     try {
@@ -72,8 +73,8 @@ export async function Header() {
       });
       avatar = dbUser?.image ?? null;
       points = dbUser?.points ?? 0;
-      isPremium = isAdmin || Boolean(dbUser?.isPremium);
-      if (!isPremium) {
+      isPremium = PREMIUM_ENABLED && (isAdmin || Boolean(dbUser?.isPremium));
+      if (PREMIUM_ENABLED && !isPremium) {
         const latestRequest = await prisma.premiumRequest.findFirst({
           where: { userId: user.id },
           orderBy: { createdAt: "desc" },

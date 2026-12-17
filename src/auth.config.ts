@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 import { NextResponse } from "next/server";
 import Google from "next-auth/providers/google";
+import { PREMIUM_ENABLED } from "@/lib/premium-flag";
 
 function sanitizeAuthEnvUrl(key: "AUTH_URL" | "NEXTAUTH_URL") {
   const raw = process.env[key];
@@ -183,6 +184,15 @@ export const authConfig = {
     },
     authorized({ auth, request: { nextUrl } }) {
       const pathname = nextUrl.pathname;
+      // Premium معلّق: صفحاته وواجهاته غير نشطة، وبقية الموقع مفتوح.
+      if (!PREMIUM_ENABLED) {
+        if (pathname === "/upgrade" || pathname.startsWith("/upgrade/") || pathname === "/admin/premium" || pathname.startsWith("/admin/premium/")) {
+          return NextResponse.redirect(new URL("/", nextUrl));
+        }
+        if (pathname.startsWith("/api/premium/")) {
+          return NextResponse.json({ error: "Not found" }, { status: 404 });
+        }
+      }
       const isLoggedIn = Boolean(auth?.user?.id);
       const role = auth?.user?.role;
 
@@ -237,6 +247,7 @@ export const authConfig = {
           return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
         if (
+          PREMIUM_ENABLED &&
           PREMIUM_ONLY_API_PREFIXES.some((p) => pathname.startsWith(p)) &&
           !auth?.user?.isPremium &&
           role !== "ADMIN" &&
@@ -270,6 +281,7 @@ export const authConfig = {
       }
 
       if (
+        PREMIUM_ENABLED &&
         isPremiumOnlyPath(pathname) &&
         !auth?.user?.isPremium &&
         role !== "ADMIN" &&

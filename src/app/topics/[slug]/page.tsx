@@ -14,6 +14,7 @@ import { ConfirmActionButton } from "@/components/admin/confirm-action-button";
 import { deleteTopicAction } from "@/app/admin/topics/actions";
 import SuggestSolution from "@/components/SuggestSolution";
 import { checkFreeTopicAccess } from "@/lib/free-topic-limit";
+import { PREMIUM_ENABLED } from "@/lib/premium-flag";
 import { ForeignPdfReader } from "@/components/topics/foreign-pdf-reader";
 import { getUniversityCountryCode } from "@/lib/topic-scope";
 import { ensureStaticWorldTopics, isStaticWorldTopicSlug } from "@/lib/ensure-static-world-topics";
@@ -84,7 +85,7 @@ export default async function TopicPage({
   // Premium: الأجنبي كله + الجزائري دون حد. المجاني: 20 موضوعًا جزائريًا مختلفًا فقط.
   const isPremium =
     isAdmin || Boolean(session?.user?.isPremium);
-  if (!isPremium) {
+  if (PREMIUM_ENABLED && !isPremium) {
     if (getUniversityCountryCode(topic.university)) {
       redirect("/upgrade?from=world");
     }

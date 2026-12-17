@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getLibraryAsset, libraryConfig, validLibraryAssetId } from "@/lib/library-appwrite";
 import { attachmentDisposition } from "@/lib/content-disposition";
+import { PREMIUM_ENABLED } from "@/lib/premium-flag";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export async function GET(request: Request, {params}: {params: Promise<{id:strin
   const suffix = `/api/library/assets/${id}`;
   const cover = id.startsWith("libc-");
   if (
+    PREMIUM_ENABLED &&
     !cover &&
     !session.user.isPremium &&
     session.user.role !== "ADMIN" &&
