@@ -216,7 +216,14 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
       {visibleFeed.length > 0 ? (
         <section className="mt-6 space-y-4" aria-label="إعلانات الموجز">
           {visibleFeed.map((item) => (
-            <FeedAnnouncementCard key={item.id} item={item} />
+            // مرساة لكل إعلان: رابط الواجهة /dz-news#id يصل هنا بالضبط ويُبرز البطاقة
+            <div
+              key={item.id}
+              id={item.id}
+              className="scroll-mt-24 rounded-3xl transition target:ring-2 target:ring-red-500/70 target:ring-offset-2 target:ring-offset-background"
+            >
+              <FeedAnnouncementCard item={item} />
+            </div>
           ))}
         </section>
       ) : (

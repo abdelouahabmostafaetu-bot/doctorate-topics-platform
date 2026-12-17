@@ -3,15 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { DzNewsTicker } from "@/components/dz-news-ticker";
 import { staticSuccessStories } from "@/lib/static-success-stories";
 import { AdsterraNativeAd } from "@/components/ads/adsterra-ad";
+import { listFeedAnnouncements } from "@/lib/dz-news/feed-store";
+import { HomeAnnouncementsCarousel } from "@/components/home-announcements-carousel";
 
-export const revalidate = 3600; // ISR — تتجدد الصفحة كل ساعة (قرار AD-03)
+export const revalidate = 900; // ISR — تتجدد كل 15 دقيقة لتواكب تحديث الإعلانات كل 20 دقيقة
 
 export const metadata = {
   alternates: { canonical: "https://docmathdz.dev" },
 };
 
 export default async function HomePage() {
-  const [latestTopics, topContributors, acceptedCount, latestSuccessStories] =
+  const [latestTopics, topContributors, acceptedCount, latestSuccessStories, feedAnnouncements] =
     await Promise.all([
       prisma.topic.findMany({
         where: { status: "published" },
@@ -44,6 +46,8 @@ export default async function HomePage() {
         take: 3,
         include: { _count: { select: { likes: true } } },
       }),
+      // أحدث إعلانات الموجز لكاروسيل الواجهة؛ فشلها لا يعطّل الصفحة
+      listFeedAnnouncements(8).catch(() => []),
     ]);
 
   const [first, ...rest] = topContributors;
@@ -175,6 +179,19 @@ export default async function HomePage() {
           </Link>
         </div>
       </section>
+
+      {/* كاروسيل الإعلانات: يتناوب كل 3 ثوانٍ، والضغط يفتح الإعلان نفسه */}
+      <HomeAnnouncementsCarousel
+        items={feedAnnouncements.map((a) => ({
+          id: a.id,
+          kicker: a.kicker,
+          title: a.title,
+          category: a.category,
+          deadline: a.deadline,
+          deadlineLabel: a.deadlineLabel,
+          imageUrls: a.imageUrls,
+        }))}
+      />
 
       <AdsterraNativeAd className="mt-12" />
 
