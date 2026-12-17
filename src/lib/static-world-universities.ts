@@ -7950,5 +7950,10 @@ export const STATIC_WORLD_UNIVERSITIES: StaticWorldUniversity[] = [
   "name": "ZA - Mangosuthu University of Technology",
   "nameAr": "جامعة مانغوسوتو للتكنولوجيا",
   "slug": "za-mangosuthu-university-of-technology"
- }
+ },
+{
+ "name": "GB - London Taught Course Centre",
+ "nameAr": "مركز لندن للمساقات التدريسية",
+ "slug": "gb-london-taught-course-centre"
+}
 ];
