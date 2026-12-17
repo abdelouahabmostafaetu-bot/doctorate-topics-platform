@@ -70,6 +70,7 @@ function isPublicPagePath(pathname: string) {
 function isSelfHandledApiPath(pathname: string) {
   return (
     pathname === "/api/gate" ||
+    pathname === "/api/feed-announcements" ||
     pathname === "/api/auth" ||
     pathname.startsWith("/api/auth/") ||
     pathname === "/api/site-analytics" ||
