@@ -28,7 +28,7 @@ export default async function UpgradePage() {
       <header className="text-center">
         {/* لوغو الموقع في الأعلى */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.png" alt="DocMath DZ" className="mx-auto h-20 w-20 rounded-3xl border border-amber-400/50 object-cover shadow-[0_10px_34px_rgba(0,0,0,.35)]" />
+        <img src="/icon.png" alt="DocMath DZ" className="mx-auto h-20 w-20 rounded-3xl object-cover" />
         <p className="mt-4 text-[11px] font-bold tracking-[.22em] text-red-500">الترقية إلى PREMIUM</p>
         <h1 className="mt-1 text-2xl font-extrabold leading-relaxed sm:text-3xl">
           الموقع أصبح <span className="text-red-500">مدفوعًا</span>… اشتراك واحد ومدى الحياة
@@ -38,14 +38,14 @@ export default async function UpgradePage() {
       </header>
 
       <nav aria-label="أقسام يفتحها الاشتراك" className="mt-6 flex flex-wrap justify-center gap-2 text-sm font-semibold">
-        <span className="rounded-full border border-blue-400/50 px-4 py-1.5 text-blue-500">🔎 كل مواضيع الدكتوراه</span>
-        <span className="rounded-full border border-violet-400/50 px-4 py-1.5 text-violet-500">📚 تحميل الكتب</span>
-        <span className="rounded-full border border-rose-400/50 px-4 py-1.5 text-rose-500">🧬 تحليل الامتحانات</span>
-        <span className="rounded-full border border-amber-400/50 px-4 py-1.5 text-amber-500">📣 الإعلانات كاملة</span>
+        <span className="px-2 py-1.5 text-blue-500">🔎 كل مواضيع الدكتوراه</span>
+        <span className="px-2 py-1.5 text-violet-500">📚 تحميل الكتب</span>
+        <span className="px-2 py-1.5 text-rose-500">🧬 تحليل الامتحانات</span>
+        <span className="px-2 py-1.5 text-amber-500">📣 الإعلانات كاملة</span>
       </nav>
 
-      <section className="mt-7 overflow-hidden rounded-3xl border bg-card shadow-sm">
-        <div className="relative bg-gradient-to-bl from-slate-800 via-slate-900 to-red-950 px-6 pb-6 pt-8 text-center text-white">
+      <section className="mt-7">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-slate-800 via-slate-900 to-red-950 px-6 pb-6 pt-8 text-center text-white">
           <span aria-hidden className="absolute right-3 top-0 select-none font-serif text-[5.5rem] font-bold leading-none text-white/5">Σ</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-3 py-1 text-[11px] font-black tracking-widest text-amber-950 shadow-[0_2px_14px_rgba(245,197,66,.35)]">
             PREMIUM 👑
@@ -60,9 +60,9 @@ export default async function UpgradePage() {
           <p className="mt-1 text-sm text-red-100">50 ألف سنتيم — مرة واحدة، اشتراك طيلة الحياة</p>
         </div>
 
-        <div className="p-5 sm:p-7">
+        <div className="px-1 py-6 sm:px-3">
           {isPremium ? (
-            <div className="rounded-2xl border border-amber-400/50 bg-amber-400/10 p-5 text-center leading-8">
+            <div className="p-5 text-center leading-8">
               👑 <b>حسابك Premium مفعّل مدى الحياة.</b>
               <br />
               <Link href="/" className="font-bold text-red-500 hover:underline">عودة إلى الواجهة الرئيسية</Link>
@@ -82,9 +82,9 @@ export default async function UpgradePage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-sm leading-7">
+              <p className="mt-5 text-center text-sm leading-7">
                 ⚡ <b className="text-amber-500">حسابك سيُفعَّل بعد أقل من ساعة واحدة فقط</b> من إرسال الوصل، وعند التفعيل <b className="text-amber-500">سنرسل لك رسالة في بريدك الإلكتروني</b> تؤكّد أن حسابك أصبح Premium.
-              </div>
+              </p>
               <UpgradeForm
                 defaultEmail={session.user.email ?? ""}
                 defaultName={session.user.name ?? ""}
