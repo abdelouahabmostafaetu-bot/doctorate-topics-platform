@@ -38,8 +38,9 @@ function validate(raw: unknown): FeedAnnouncement | string {
     kicker: cleanStr(r.kicker, 120),
     title: cleanStr(r.title, 300),
     category: cleanStr(r.category, 80),
-    body: cleanStr(r.body, 1200),
+    body: cleanStr(r.body, 3000),
     why: cleanStr(r.why, 400) || undefined,
+    imageUrl: cleanStr(r.imageUrl, 1000) || undefined,
     publishedAt: cleanStr(r.publishedAt, 10),
     deadline: cleanStr(r.deadline, 10) || undefined,
     deadlineLabel: cleanStr(r.deadlineLabel, 80) || undefined,
@@ -59,6 +60,15 @@ function validate(raw: unknown): FeedAnnouncement | string {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:")
     return "sourceUrl must be http(s)";
+  if (item.imageUrl) {
+    let img: URL;
+    try {
+      img = new URL(item.imageUrl);
+    } catch {
+      return "imageUrl is not a valid URL";
+    }
+    if (img.protocol !== "https:") return "imageUrl must be https";
+  }
   if (!item.sourceName) item.sourceName = url.hostname;
   if (!item.id)
     item.id = `${item.publishedAt}-${item.title.slice(0, 40)}`

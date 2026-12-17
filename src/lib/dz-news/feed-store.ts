@@ -42,10 +42,15 @@ export async function upsertFeedAnnouncement(
   const col = await feedCol();
   const dedupeKey = dedupeKeyFor(item.sourceUrl, item.title);
   const now = new Date();
+  // حذف الحقول الاختيارية الغائبة (مثل imageUrl) حتى لا تمحو إعادة الإرسال
+  // دون صورة صورةً محفوظة من قبل
+  const fields = Object.fromEntries(
+    Object.entries(item).filter(([, v]) => v !== undefined),
+  );
   const res = await col.updateOne(
     { dedupeKey },
     {
-      $set: { ...item, dedupeKey, updatedAt: now },
+      $set: { ...fields, dedupeKey, updatedAt: now },
       $setOnInsert: { createdAt: now },
     },
     { upsert: true },
