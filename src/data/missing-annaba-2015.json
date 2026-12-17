@@ -1,0 +1,57 @@
+[
+  {
+    "slug": "universite-badji-mokhtar-annaba-2016-specialty-03",
+    "title": "Concours Doctorat 2015–2016 — Université Badji Mokhtar - Annaba — Fonctions Spéciales : Différences Finies",
+    "examType": "specialty",
+    "year": 2016,
+    "examNumber": 3,
+    "coefficient": null,
+    "durationMinutes": 45,
+    "university": {
+      "name": "Université Badji Mokhtar - Annaba",
+      "nameAr": "جامعة باجي مختار - عنابة",
+      "slug": "annaba",
+      "city": "عنابة"
+    },
+    "specialty": {
+      "name": "Special Functions",
+      "nameAr": "الدوال الخاصة",
+      "slug": "special-functions"
+    },
+    "source": "Université de Badji-Mokhtar - Annaba, Faculté des Sciences, Département de Mathématiques — Concours de Formation Doctorale « Fonctions Spéciales », 2015–2016 — Épreuve : Différences Finies, durée 45m. Énoncé : https://www.i2m.univ-amu.fr/perso/abdallah.bradji/exercise-fonct-sp.pdf — Corrigé : https://www.i2m.univ-amu.fr/perso/abdallah.bradji/corrige-concours.pdf (page du Pr Abdallah Bradji, I2M, Aix-Marseille Université).",
+    "files": [
+      {
+        "fileName": "annaba-2015-2016-differences-finies-enonce.pdf",
+        "kind": "official_paper",
+        "sizeBytes": 0,
+        "url": "https://www.i2m.univ-amu.fr/perso/abdallah.bradji/exercise-fonct-sp.pdf"
+      },
+      {
+        "fileName": "annaba-2015-2016-differences-finies-corrige.pdf",
+        "kind": "official_paper",
+        "sizeBytes": 0,
+        "url": "https://www.i2m.univ-amu.fr/perso/abdallah.bradji/corrige-concours.pdf"
+      }
+    ],
+    "problems": [
+      {
+        "problemNumber": 1,
+        "title": "Exercice 1 — Différences finies centrées pour un problème aux limites : schéma, consistance d'ordre 2 et positivité",
+        "difficulty": "medium",
+        "tags": [
+          "finite-difference-method",
+          "centered-difference",
+          "boundary-value-problem",
+          "dirichlet-boundary-condition",
+          "tridiagonal-matrix",
+          "consistency-error",
+          "discrete-maximum-principle"
+        ],
+        "statement": "Soit $f\\in C^2([0,1])$. On s'intéresse au problème suivant :\n$$-u_{xx}(x)+\\frac{1}{1+x}u_x(x)=f(x),\\qquad x\\in(0,1), \\tag{1}$$\navec\n$$u(0)=u(1)=0. \\tag{2}$$\nOn suppose que ce problème admet une solution unique $u\\in H^1_0(0,1)$ et que $u\\in C^4([0,1])$.\n\nOn cherche une approximation du problème (1)–(2) par la méthode des différences finies. Soit $N\\in\\mathbb{N}\\setminus\\{0\\}$ et considérons $h=\\dfrac{1}{N+1}$. Pour chaque $i\\in\\{0,\\dots,N+1\\}$, on pose $x_i=ih$. On note $u_i$ la valeur approchée recherchée de $u$ au point $x_i$. On utilise les approximations centrées les plus simples de $u_x$ et $u_{xx}$ aux points $x_i$. On pose $u_h=(u_1,\\dots,u_N)^t$.\n\n1. Montrer que $u_h$ est solution d'un système linéaire de la forme $A_hu_h=b_h$ ; donner $A_h$ et $b_h$.\n\n2. Montrer que le schéma numérique obtenu est consistant et donner une majoration de l'erreur de consistance (on rappelle que l'on a supposé $u\\in C^4([0,1])$).\n\n3. Soit $v\\in\\mathbb{R}^N$, montrer que $A_hv\\ge 0\\Rightarrow v\\ge 0$ (ceci s'entend composante par composante). Cette propriété s'appelle conservation de la positivité.\n\n4. On définit $\\theta$ par\n$$\\theta(x)=-\\frac{(1+x)^2}{2}\\ln(1+x)+\\frac{2}{3}(x^2+2x)\\ln 2,\\qquad x\\in[0,1]. \\tag{3}$$\nMontrer qu'il existe une constante $C\\ge 0$ indépendante de $h$ telle que\n$$\\max_{i\\in\\{1,\\dots,N\\}}\\left|-\\frac{\\theta_{i+1}-2\\theta_i+\\theta_{i-1}}{h^2}+\\frac{1}{1+x_i}\\,\\frac{\\theta_{i+1}-\\theta_{i-1}}{2h}-1\\right|\\le Ch^2, \\tag{4}$$\navec $\\theta_i=\\theta(x_i)$.",
+        "solution": "## 1. Le schéma et le système linéaire\n\nPar des développements de Taylor d'ordre 4 autour de $x_i$, avec $h=x_{i+1}-x_i$ :\n$$u(x_{i+1})=u(x_i)+hu_x(x_i)+\\frac{h^2}{2}u_{xx}(x_i)+\\frac{h^3}{6}u_{xxx}(x_i)+\\frac{h^4}{24}u^{(4)}(\\xi_i^1),$$\n$$u(x_{i-1})=u(x_i)-hu_x(x_i)+\\frac{h^2}{2}u_{xx}(x_i)-\\frac{h^3}{6}u_{xxx}(x_i)+\\frac{h^4}{24}u^{(4)}(\\xi_i^2),$$\noù $\\xi_i^1\\in(x_i,x_{i+1})$ et $\\xi_i^2\\in(x_{i-1},x_i)$. En additionnant puis en soustrayant, on obtient les approximations centrées\n$$\\frac{u(x_{i+1})-2u(x_i)+u(x_{i-1})}{h^2}=u_{xx}(x_i)+\\frac{h^2}{24}\\big(u^{(4)}(\\xi_i^1)+u^{(4)}(\\xi_i^2)\\big),$$\n$$\\frac{u(x_{i+1})-u(x_{i-1})}{2h}=u_x(x_i)+\\frac{h^2}{6}u_{xxx}(x_i)+\\frac{h^2}{48}\\big(u^{(4)}(\\xi_i^1)-u^{(4)}(\\xi_i^2)\\big).$$\nEn tenant compte des conditions de Dirichlet (2), on propose le schéma\n$$-\\frac{u_{i+1}-2u_i+u_{i-1}}{h^2}+\\frac{1}{1+x_i}\\,\\frac{u_{i+1}-u_{i-1}}{2h}=f(x_i),\\qquad i\\in\\{1,\\dots,N\\},$$\navec $u_0=u_{N+1}=0$. Il s'écrit sous la forme matricielle $A_hu_h=b_h$, où $A_h$ est la matrice tridiagonale de coefficients, pour $i\\in\\{1,\\dots,N\\}$,\n$$(A_h)_{i,i}=\\frac{2}{h^2},\\qquad (A_h)_{i,i-1}=-\\frac{1}{h^2}-\\frac{1}{2h(1+x_i)},\\qquad (A_h)_{i,i+1}=-\\frac{1}{h^2}+\\frac{1}{2h(1+x_i)},$$\n(les coefficients hors bande étant nuls) et\n$$b_h=\\big(f(x_1),f(x_2),\\dots,f(x_N)\\big)^t.$$\n\n## 2. Consistance\n\nRemplaçons $u_i$ par $u(x_i)$ dans le membre de gauche du schéma. D'après les formules ci-dessus et l'équation (1),\n$$-\\frac{u(x_{i+1})-2u(x_i)+u(x_{i-1})}{h^2}+\\frac{1}{1+x_i}\\,\\frac{u(x_{i+1})-u(x_{i-1})}{2h}=f(x_i)+R_i,$$\navec $R_i=R_i^1+R_i^2$,\n$$R_i^1=-\\frac{h^2}{24}\\big(u^{(4)}(\\xi_i^1)+u^{(4)}(\\xi_i^2)\\big),\\qquad R_i^2=\\frac{1}{1+x_i}\\left(\\frac{h^2}{6}u_{xxx}(x_i)+\\frac{h^2}{48}\\big(u^{(4)}(\\xi_i^1)-u^{(4)}(\\xi_i^2)\\big)\\right).$$\nOn a $|R_i^1|\\le \\dfrac{h^2}{12}\\|u^{(4)}\\|_{C([0,1])}$ et, comme $\\dfrac{1}{1+x_i}\\le 1$,\n$$|R_i^2|\\le \\frac{h^2}{6}\\|u_{xxx}\\|_{C([0,1])}+\\frac{h^2}{24}\\|u^{(4)}\\|_{C([0,1])}.$$\nDonc l'erreur de consistance vérifie\n$$|R_i|\\le\\left(\\frac{\\|u_{xxx}\\|_{C([0,1])}}{6}+\\frac{\\|u^{(4)}\\|_{C([0,1])}}{8}\\right)h^2,$$\nqui est d'ordre deux : le schéma est consistant, d'ordre 2.\n\n## 3. Conservation de la positivité\n\nÉcrivons $v=(v_1,\\dots,v_N)^t$, prolongé par $v_0=v_{N+1}=0$. L'hypothèse $A_hv\\ge 0$ signifie, pour $i\\in\\{1,\\dots,N\\}$,\n$$-\\frac{v_{i+1}-2v_i+v_{i-1}}{h^2}+\\frac{1}{1+x_i}\\,\\frac{v_{i+1}-v_{i-1}}{2h}\\ge 0,$$\nc'est-à-dire\n$$\\left(\\frac{1}{h^2}+\\frac{1}{2h(1+x_i)}\\right)(v_i-v_{i-1})+\\left(\\frac{1}{h^2}-\\frac{1}{2h(1+x_i)}\\right)(v_i-v_{i+1})\\ge 0. \\tag{*}$$\nSoit $p$ le plus petit indice de $\\{0,\\dots,N+1\\}$ où $v$ atteint son minimum. Supposons $p\\in\\{1,\\dots,N\\}$ et écrivons $(*)$ pour $i=p$. Par minimalité de $p$ et le choix du plus petit indice, $v_p-v_{p-1}<0$, tandis que $v_p-v_{p+1}\\le 0$. De plus\n$$\\frac{1}{h^2}-\\frac{1}{2h(1+x_p)}=\\frac{2+(2p-1)h}{2h^2(1+x_p)}>0,$$\net le premier coefficient de $(*)$ est aussi strictement positif. Le membre de gauche de $(*)$ est donc strictement négatif, contradiction. Ainsi $p=0$ ou $p=N+1$, le minimum de $v$ vaut $v_0=0$ ou $v_{N+1}=0$, et $v\\ge 0$ composante par composante.\n\n## 4. Application à la fonction $\\theta$\n\nOn calcule\n$$\\theta_x(x)=-(1+x)\\ln(1+x)+\\frac{4}{3}(1+x)\\ln 2-\\frac{1+x}{2},\\qquad \\theta_{xx}(x)=-\\ln(1+x)+\\frac{4}{3}\\ln 2-\\frac{3}{2},$$\n$$\\theta_{xxx}(x)=-\\frac{1}{1+x},\\qquad \\theta^{(4)}(x)=\\frac{1}{(1+x)^2}.$$\nLa fonction $\\theta$ vérifie donc le problème (1)–(2) avec $f\\equiv 1$ :\n$$-\\theta_{xx}(x)+\\frac{1}{1+x}\\theta_x(x)=1\\quad\\text{sur }(0,1),\\qquad \\theta(0)=\\theta(1)=0.$$\nEn appliquant le résultat de la question 2 à $\\theta$, on obtient pour $i\\in\\{1,\\dots,N\\}$\n$$-\\frac{\\theta_{i+1}-2\\theta_i+\\theta_{i-1}}{h^2}+\\frac{1}{1+x_i}\\,\\frac{\\theta_{i+1}-\\theta_{i-1}}{2h}=1+R_i,$$\navec $|R_i|\\le Ch^2$ où l'on peut prendre\n$$C=\\frac{\\|\\theta_{xxx}\\|_{C([0,1])}}{6}+\\frac{\\|\\theta^{(4)}\\|_{C([0,1])}}{8},$$\nconstante indépendante de $h$. C'est l'inégalité (4) demandée.",
+        "remark": null,
+        "hasSolution": true
+      }
+    ]
+  }
+]
