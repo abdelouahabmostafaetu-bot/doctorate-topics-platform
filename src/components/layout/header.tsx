@@ -114,9 +114,12 @@ export async function Header() {
               {isPremium && (
                 <span
                   title="حساب Premium مفعّل مدى الحياة"
-                  className="mx-1 flex items-center gap-1 rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-2.5 py-0.5 text-[10px] font-black tracking-widest text-amber-950 shadow-[0_2px_14px_rgba(245,197,66,.35)]"
+                  className="mx-0.5 flex shrink-0 items-center gap-0.5 rounded-full bg-gradient-to-l from-amber-200 via-yellow-400 to-amber-500 px-1.5 py-px text-[8px] font-black leading-3 tracking-[0.08em] text-amber-950 shadow-[0_1px_6px_rgba(245,197,66,.3)]"
                 >
-                  👑 PREMIUM
+                  <span aria-hidden className="text-[8px] leading-none">
+                    👑
+                  </span>
+                  PREMIUM
                 </span>
               )}
               {/* عدد النقاط — صغير جداً أمام الصورة */}
