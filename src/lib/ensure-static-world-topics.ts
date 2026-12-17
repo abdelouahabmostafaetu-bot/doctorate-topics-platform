@@ -5,6 +5,7 @@ import { STATIC_WORLD_PDF_TOPICS } from "@/lib/static-world-pdf-topics";
 import { STATIC_WORLD_UNIVERSITIES } from "@/lib/static-world-universities";
 import { STATIC_WORLD_PDF_TOPICS_USA_1 } from "@/lib/static-world-pdf-topics-usa-1";
 import { STATIC_WORLD_PDF_TOPICS_USA_2 } from "@/lib/static-world-pdf-topics-usa-2";
+import { STATIC_WORLD_PDF_TOPICS_LARGE } from "@/lib/static-world-pdf-topics-large";
 
 // زرع جامعات ومواضيع الدول الأجنبية عند أول زيارة.
 // كل المواضيع الأجنبية PDF فقط بقارئ مباشر (طلب المستخدم 2026-12-14):
@@ -21,7 +22,7 @@ async function seed(): Promise<void> {
   const existingUnis = await prisma.university.findMany({ select: { id: true, name: true, slug: true } });
   const uniByName = new Map(existingUnis.map((u) => [u.name, u.id]));
   const uniSlugs = new Set(existingUnis.map((u) => u.slug));
-  const topicUnis = [...STATIC_FRANCE_PDF_TOPICS, ...[...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2], ...STATIC_WORLD_TOPICS].map((t) => t.university);
+  const topicUnis = [...STATIC_FRANCE_PDF_TOPICS, ...[...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2, ...STATIC_WORLD_PDF_TOPICS_LARGE], ...STATIC_WORLD_TOPICS].map((t) => t.university);
   const wanted = new Map<string, { name: string; nameAr: string; slug: string }>();
   for (const u of [...STATIC_WORLD_UNIVERSITIES, ...topicUnis]) if (!wanted.has(u.name)) wanted.set(u.name, u);
   const missing = [...wanted.values()].filter((u) => !uniByName.has(u.name) && !uniSlugs.has(u.slug));
@@ -42,10 +43,10 @@ async function seed(): Promise<void> {
   // 2) المواضيع: PDF فقط. الجديد يُنشأ، والمنسوخ سابقًا يُحوَّل.
   const all = [
     ...STATIC_FRANCE_PDF_TOPICS,
-    ...[...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2],
+    ...[...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2, ...STATIC_WORLD_PDF_TOPICS_LARGE],
     ...STATIC_WORLD_TOPICS.filter((t) =>
       !STATIC_FRANCE_PDF_TOPICS.some((f) => f.slug === t.slug) &&
-      ![...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2].some((f) => f.slug === t.slug)),
+      ![...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2, ...STATIC_WORLD_PDF_TOPICS_LARGE].some((f) => f.slug === t.slug)),
   ];
   const existingTopics = await prisma.topic.findMany({
     where: { slug: { in: all.map((t) => t.slug) } },
@@ -104,5 +105,5 @@ export function ensureStaticWorldTopics(): Promise<void> {
 export function isStaticWorldTopicSlug(slug: string): boolean {
   return STATIC_WORLD_TOPICS.some((t) => t.slug === slug) ||
     STATIC_FRANCE_PDF_TOPICS.some((t) => t.slug === slug) ||
-    [...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2].some((t) => t.slug === slug);
+    [...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2, ...STATIC_WORLD_PDF_TOPICS_LARGE].some((t) => t.slug === slug);
 }
