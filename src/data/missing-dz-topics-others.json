@@ -1,0 +1,236 @@
+[
+  {
+    "slug": "universite-badji-mokhtar-annaba-2026-specialty-01",
+    "title": "Concours Doctorat 2026 — Université Badji Mokhtar - Annaba — Analyse mathématique et numérique des EDP (Variante 5)",
+    "examType": "specialty",
+    "year": 2026,
+    "examNumber": 2,
+    "coefficient": 1,
+    "durationMinutes": 120,
+    "university": {
+      "name": "Université Badji Mokhtar - Annaba",
+      "nameAr": "جامعة باجي مختار - عنابة",
+      "slug": "annaba",
+      "city": "عنابة"
+    },
+    "specialty": {
+      "name": "Mathematical Analysis and Applications",
+      "nameAr": "التحليل الرياضي وتطبيقاته",
+      "slug": "mathematical-analysis-and-applications"
+    },
+    "source": "Concours d'accès à la première année DLMD 2025/2026 — Badji Mokhtar-Annaba University, Faculty of Sciences — Filière Mathématiques, Spécialité Analyse mathématique et applications — Épreuve 2 : Analyse mathématique et numérique des EDP, Variante 5, 24/01/2026, durée 02h00. Énoncé et correction : Zeraoulia Rafik, https://www.researchgate.net/publication/400337322_Enonce_et_Correction_Epreuve_PHD_University_Annaba_Analyse_mathematique_et_numerique_des_EDP",
+    "files": [
+      {
+        "fileName": "annaba-2026-edp-variante5.pdf",
+        "kind": "official_paper",
+        "sizeBytes": 0,
+        "url": "https://www.researchgate.net/publication/400337322_Enonce_et_Correction_Epreuve_PHD_University_Annaba_Analyse_mathematique_et_numerique_des_EDP"
+      }
+    ],
+    "problems": [
+      {
+        "problemNumber": 1,
+        "title": "Exercice 1 (8 pts) — Application trace sur H¹(0,1)",
+        "difficulty": "hard",
+        "tags": [
+          "sobolev-space",
+          "trace-operator",
+          "density",
+          "continuous-linear-map",
+          "cauchy-schwarz"
+        ],
+        "statement": "Soit l'application trace\n\n$$\\gamma_0 : C^\\infty([0,1]) \\to \\mathbb{R}, \\qquad v \\mapsto v(0).$$\n\n1. Montrer qu'il existe une constante $C>0$ telle que\n\n$$|\\gamma_0(v)| \\le C\\,\\|v\\|_{H^1(0,1)}, \\qquad \\forall v\\in C^\\infty([0,1]).$$\n\n*Indication : écrire $v(0)=v(x)-\\int_0^x v'(t)\\,dt$.*\n\n2. Montrer qu'on peut prolonger $\\gamma_0$ par continuité en une application linéaire continue de $H^1(0,1)$ dans $\\mathbb{R}$.\n\n*Indication : utiliser la densité de $C^\\infty([0,1])$ dans $H^1(0,1)$.*",
+        "solution": "## 1.\nPour $x\\in(0,1)$, $v(0)=v(x)-\\int_0^x v'(t)dt$. Par $(a+b)^2\\le 2a^2+2b^2$ et Cauchy-Schwarz, $|v(0)|^2\\le 2|v(x)|^2+2\\int_0^1|v'|^2$. En intégrant en $x$ sur $(0,1)$ : $|v(0)|^2\\le 2\\|v\\|_{L^2}^2+2\\|v'\\|_{L^2}^2=2\\|v\\|_{H^1}^2$. On peut prendre $C=\\sqrt2$.\n\n## 2.\n$C^\\infty([0,1])$ est dense dans $H^1(0,1)$ : pour $u\\in H^1$, $v_n\\to u$ avec $v_n$ régulières. L'estimation du 1 donne $|v_n(0)-v_m(0)|\\le C\\|v_n-v_m\\|_{H^1}$, donc $(v_n(0))$ est de Cauchy ; sa limite définit le prolongement, linéaire et continu de norme au plus $C$.",
+        "remark": null,
+        "hasSolution": true
+      },
+      {
+        "problemNumber": 2,
+        "title": "Exercice 2 (12 pts) — Problème de Robin, formulation variationnelle et Lax-Milgram",
+        "difficulty": "hard",
+        "tags": [
+          "robin-boundary-condition",
+          "variational-formulation",
+          "lax-milgram",
+          "poincare-inequality",
+          "trace-operator",
+          "weak-solution"
+        ],
+        "statement": "On suppose que $\\Omega$ est un ouvert borné régulier de classe $C^1$, de bord $\\Gamma=\\partial\\Omega$. On considère le problème aux limites\n\n$$\\begin{cases} -\\Delta u = f & \\text{dans } \\Omega, \\\\ \\dfrac{\\partial u}{\\partial n}+u = g & \\text{sur } \\Gamma, \\end{cases} \\tag{2}$$\n\noù $f\\in L^2(\\Omega)$ et $g$ est la trace sur $\\Gamma$ d'une fonction de $H^1(\\Omega)$.\n\n1. Montrer qu'il existe $C>0$ tel que pour tout $u\\in H^1(\\Omega)$,\n\n$$\\|u\\|_{L^2(\\Omega)} \\le C\\big(\\|\\nabla u\\|_{L^2(\\Omega)}+\\|u\\|_{L^2(\\Gamma)}\\big). \\tag{3}$$\n\n2. Donner la formulation variationnelle du problème (2) sous la forme : trouver $u\\in H^1(\\Omega)$ tel que $a(u,v)=L(v)$ pour tout $v\\in H^1(\\Omega)$. $\\tag{4}$\n\n3. Montrer que $a$ est continue, coercive et que $L$ est continue. En déduire que (4) a une solution unique $u\\in H^1(\\Omega)$ (utiliser (3) pour la coercivité).\n\n4. Montrer que le problème (4) est équivalent au problème (2).",
+        "solution": "## 1.\nPar l'absurde : sinon $\\|u_k\\|_{L^2(\\Omega)}=1$ et $\\|\\nabla u_k\\|+\\|u_k\\|_{L^2(\\Gamma)}\\to0$. Par Rellich-Kondrachov, à extraction près, $u_k\\to u$ dans $L^2$ et faiblement dans $H^1$ ; $\\nabla u=0$ donc $u$ constante, et la continuité de la trace donne $u|_\\Gamma=0$, donc $u\\equiv0$, contradiction avec $\\|u\\|_{L^2}=1$.\n\n## 2.\nEn multipliant $-\\Delta u=f$ par $v\\in H^1(\\Omega)$, en intégrant et en utilisant Green puis $\\partial_n u=g-u$ sur $\\Gamma$ :\n\n$$a(u,v)=\\int_\\Omega \\nabla u\\cdot\\nabla v\\,dx+\\int_\\Gamma uv\\,d\\sigma, \\qquad L(v)=\\int_\\Omega fv\\,dx+\\int_\\Gamma gv\\,d\\sigma.$$\n\n## 3.\nContinuité de $a$ et $L$ par Cauchy-Schwarz et continuité de la trace. Coercivité : $a(v,v)=\\|\\nabla v\\|^2+\\|v\\|_{L^2(\\Gamma)}^2$ et (3) donne $\\|v\\|_{H^1}^2\\le(2C^2+1)a(v,v)$. Lax-Milgram donne existence et unicité.\n\n## 4.\n(2)$\\Rightarrow$(4) par Green. Réciproquement, $v\\in H^1_0(\\Omega)$ donne $-\\Delta u=f$ au sens des distributions, et $v\\in H^1(\\Omega)$ quelconque donne $\\partial_n u+u=g$ au sens faible sur $\\Gamma$.",
+        "remark": null,
+        "hasSolution": true
+      }
+    ]
+  },
+  {
+    "coefficient": 1,
+    "durationMinutes": 90,
+    "examNumber": 1,
+    "examType": "general",
+    "files": [
+      {
+        "fileName": "ain-temouchent-2023-sujets.pdf",
+        "kind": "official_paper",
+        "sizeBytes": 0,
+        "url": "https://www.scribd.com/document/814562102/02Sujets-des-concours-dacces-au-doctorat-en-mathematiques-Ain-Temouchent-2023"
+      }
+    ],
+    "problems": [
+      {
+        "difficulty": "medium",
+        "hasSolution": false,
+        "problemNumber": 1,
+        "remark": "Définition exacte de f à vérifier sur la photo officielle (OCR incertain).",
+        "solution": null,
+        "statement": "**(5 pts)** Soit $E = \\mathbb{R}_3[X]$ l'espace vectoriel des polynômes à coefficients réels de degré inférieur ou égal à $3$, et $f$ l'application de $E$ dans $E$ définie par\n\n$$f(P) = P - X P'$$\n\n1. Montrer que $f$ est un endomorphisme de $E$.\n2. Déterminer une base de $\\operatorname{Im}(f)$.\n3. Déterminer une base de $\\ker(f)$.\n4. Montrer que $\\operatorname{Im}(f)$ et $\\ker(f)$ sont deux sous-espaces vectoriels supplémentaires.",
+        "tags": [
+          "linear-map",
+          "kernel",
+          "image",
+          "direct-sum",
+          "polynomial-space"
+        ],
+        "title": "Exercice 1 — Endomorphisme sur les polynômes, image et noyau"
+      },
+      {
+        "difficulty": "medium",
+        "hasSolution": false,
+        "problemNumber": 2,
+        "remark": "OCR très dégradé; vérifier sur l'original avant publication définitive.",
+        "solution": null,
+        "statement": "Soit $f$ une application continue en tout point de $[0,1]$.\n\nMontrer que pour tout $\\varepsilon > 0$, il existe $\\delta > 0$ tel que pour tous $x, y$ avec $|x-y| < \\delta$, on a $|f(x)-f(y)| < \\varepsilon$.",
+        "tags": [
+          "uniform-continuity",
+          "compactness",
+          "continuity"
+        ],
+        "title": "Exercice 2 — Continuité uniforme sur un compact"
+      },
+      {
+        "difficulty": "medium",
+        "hasSolution": false,
+        "problemNumber": 3,
+        "remark": "Famille de la topologie à compléter depuis la photo.",
+        "solution": null,
+        "statement": "**(5 pts)** Soit l'ensemble $X = \\{a,b,c,d,e\\}$ et ses deux parties $A = \\{a,c\\}$ et $B = \\{a,b,c\\}$. Considérons la topologie de $X$ : $\\mathcal{T} = \\{\\emptyset, X, \\{a,b\\}, \\dots\\}$ (famille à compléter depuis l'original).\n\n1. Quel est l'ensemble $\\mathcal{F}$ des fermés pour cette topologie ?\n2. Déterminer la topologie $\\mathcal{T}_B$ induite par $\\mathcal{T}$ sur la partie $B$.\n3. Déterminer l'ensemble des fermés $\\mathcal{F}_B$ correspondant.\n4. Trouver $\\operatorname{int}_X(A)$, $\\operatorname{adh}_X(A)$, $\\operatorname{Fr}_X(A)$ (l'intérieur, l'adhérence et la frontière de $A$ par rapport à l'espace topologique $(X,\\mathcal{T})$).\n5. Trouver $\\operatorname{int}_B(A)$, $\\operatorname{adh}_B(A)$, $\\operatorname{Fr}_B(A)$ (par rapport à $(B,\\mathcal{T}_B)$).",
+        "tags": [
+          "finite-topology",
+          "interior",
+          "closure",
+          "boundary",
+          "subspace-topology"
+        ],
+        "title": "Exercice 3 — Topologie finie, intérieur, adhérence, frontière"
+      },
+      {
+        "difficulty": "hard",
+        "hasSolution": false,
+        "problemNumber": 4,
+        "remark": "Définition de S à vérifier sur l'original.",
+        "solution": null,
+        "statement": "**(5 pts)** Considérons l'espace $V = \\ell^2(\\mathbb{C})$ des suites infinies $u = (a_1, a_2, \\dots, a_n, \\dots)$ de nombres complexes telles que $\\sum |a_n|^2 < +\\infty$. On admet que c'est un espace de Hilbert muni du produit scalaire usuel. Soit $S$ l'opérateur défini par $S(u) = (0, a_1, a_2, \\dots)$.\n\nRépondre aux questions suivantes en justifiant vos réponses :\n\n1. $S$ conserve-t-il les longueurs ?\n2. L'opérateur $S$ conserve-t-il le produit scalaire ?\n3. $S$ est-il injectif ?\n4. $S$ est-il surjectif ?\n5. L'opérateur $S$ est-il inversible ?\n6. Définir l'opérateur $S^*(u)$.",
+        "tags": [
+          "hilbert-space",
+          "shift-operator",
+          "injectivity",
+          "surjectivity",
+          "isometry"
+        ],
+        "title": "Exercice 4 — Opérateur de décalage sur l'espace de Hilbert des suites"
+      }
+    ],
+    "slug": "universite-belhadj-bouchaib-ain-temouchent-2023-general-01",
+    "source": "Concours d'accès à la formation doctorale — Université Belhadj Bouchaïb - Aïn Témouchent, Faculté des Sciences et de Technologie, Département de Mathématiques et Informatique — Sujet: Mathématiques générales, Durée: 01h30, 2023. Source: https://www.scribd.com/document/814562102/02Sujets-des-concours-dacces-au-doctorat-en-mathematiques-Ain-Temouchent-2023 (transcription from scanned paper; uncertain readings marked).",
+    "specialty": {
+      "name": "Mathematics",
+      "nameAr": "الرياضيات",
+      "slug": "mathematics"
+    },
+    "title": "Concours Doctorat 2023 — Université Belhadj Bouchaïb - Aïn Témouchent — Mathématiques générales",
+    "university": {
+      "city": "عين تموشنت",
+      "name": "Université Belhadj Bouchaïb - Aïn Témouchent",
+      "nameAr": "جامعة بلحاج بوشعيب - عين تموشنت",
+      "slug": "ain-temouchent"
+    },
+    "year": 2023
+  },
+  {
+    "coefficient": 1,
+    "durationMinutes": 120,
+    "examNumber": 2,
+    "examType": "specialty",
+    "files": [
+      {
+        "fileName": "ain-temouchent-2023-sujets.pdf",
+        "kind": "official_paper",
+        "sizeBytes": 0,
+        "url": "https://www.scribd.com/document/814562102/02Sujets-des-concours-dacces-au-doctorat-en-mathematiques-Ain-Temouchent-2023"
+      }
+    ],
+    "problems": [
+      {
+        "difficulty": "hard",
+        "hasSolution": false,
+        "problemNumber": 1,
+        "remark": "Formule de f à récupérer depuis la photo officielle.",
+        "solution": null,
+        "statement": "**(6 points)** On considère dans $\\mathbb{R}$ la fonction\n\n$$f(x) = \\begin{cases} \\text{(formule à vérifier sur l'original)} & x \\geq 0 \\\\ 0 & x < 0 \\end{cases}$$\n\noù $H$ est la fonction de Heaviside [formule exacte illisible dans l'OCR].\n\n1. Montrer que $f$ définit une distribution sur $\\mathbb{R}$.\n2. Montrer que $f' = \\dots$ (à vérifier sur l'original).",
+        "tags": [
+          "distributions",
+          "heaviside-function",
+          "distributional-derivative",
+          "dirac-delta"
+        ],
+        "title": "Exercice 1 — Distribution associée à une fonction et dérivée"
+      },
+      {
+        "difficulty": "hard",
+        "hasSolution": false,
+        "problemNumber": 2,
+        "remark": null,
+        "solution": null,
+        "statement": "**(6 points)** Soit $C$ l'espace de Banach défini par\n\n$$C = \\{f : [0,+\\infty[ \\to \\mathbb{R} : f \\text{ est uniformément continue et bornée}\\}$$\n\nmuni de la norme $\\|f\\|_\\infty = \\sup_{x \\in [0,+\\infty[} |f(x)|$. Pour $t \\geq 0$, on définit $(T(t)f)(x) = f(t+x)$, $x \\in [0,+\\infty[$.\n\n1. Montrer que $\\{T(t)\\}_{t \\geq 0} \\subset \\mathcal{L}(C)$.\n2. Montrer que $T : \\mathbb{R}^+ \\to \\mathcal{L}(C)$ est un $C_0$-semi-groupe.\n3. (question à vérifier sur l'original)\n4. Déterminer le générateur infinitésimal $A$ de $\\{T(t)\\}_{t \\geq 0}$.",
+        "tags": [
+          "c0-semigroup",
+          "translation-semigroup",
+          "infinitesimal-generator",
+          "banach-space"
+        ],
+        "title": "Exercice 2 — Semi-groupe de translation sur les fonctions uniformément continues bornées"
+      },
+      {
+        "difficulty": "hard",
+        "hasSolution": false,
+        "problemNumber": 3,
+        "remark": null,
+        "solution": null,
+        "statement": "**(8 points)** Soit $A$ un opérateur non borné, de domaine $D(A)$, dans un espace de Banach $E$.\n\n- On dit que $A$ est dissipatif si $\\|\\lambda u - Au\\| \\geq \\lambda \\|u\\|$ pour tous $u \\in D(A)$, $\\lambda > 0$.\n- On dit qu'un opérateur dissipatif $A$ est m-dissipatif si $\\operatorname{Im}(\\lambda I - A) = E$ pour tout $\\lambda > 0$.\n\n**I)** 1. Démontrer que, si $A$ est m-dissipatif, alors pour tout $f \\in E$, la solution $u \\in D(A)$ de $u - \\lambda A u = f$ est unique. On note alors $J_\\lambda$ l'opérateur linéaire qui à $f$ fait correspondre cette solution $u$. Démontrer que $J_\\lambda \\in \\mathcal{L}(E)$.\n\n2. Démontrer que $A$ est m-dissipatif si et seulement s'il existe $\\lambda_0 > 0$ tel que $\\operatorname{Im}(\\lambda_0 I - A) = E$ (on utilisera le théorème de point fixe).\n\n**II)** On suppose que $E$ est un espace de Hilbert dont on notera $\\langle \\cdot, \\cdot \\rangle$ le produit scalaire.\n\n1. Démontrer que $A$ est dissipatif dans $E$ si et seulement si $\\langle Au, u \\rangle \\leq 0$ pour tout $u \\in D(A)$.\n2. Démontrer que si $A$ est m-dissipatif alors $D(A)$ est dense dans $E$.\n\n**III)** On prend $E = L^2(\\Omega)$ où $\\Omega$ est un ouvert borné de $\\mathbb{R}^n$ à frontière régulière. On définit l'opérateur non borné $A$ par\n\n$$D(A) = \\{u \\in H^1_0(\\Omega) : \\Delta u \\in L^2(\\Omega)\\}, \\qquad Au = \\Delta u.$$\n\n1. Démontrer que $A$ est dissipatif.\n2. Démontrer que $A$ est m-dissipatif.",
+        "tags": [
+          "dissipative-operator",
+          "m-dissipative",
+          "lumer-phillips",
+          "laplacian",
+          "hilbert-space"
+        ],
+        "title": "Exercice 3 — Opérateurs dissipatifs et m-dissipatifs, laplacien"
+      }
+    ],
+    "slug": "universite-belhadj-bouchaib-ain-temouchent-2023-specialty-01",
+    "source": "Concours d'accès à la formation doctorale — Université Belhadj Bouchaïb - Aïn Témouchent, Faculté des Sciences et de Technologie, Département de Mathématiques — Sujet 2, Examen: Analyse fonctionnelle et Applications, le 21/01/2023. Source: https://www.scribd.com/document/814562102/02Sujets-des-concours-dacces-au-doctorat-en-mathematiques-Ain-Temouchent-2023 (transcription from scanned paper; uncertain readings marked).",
+    "specialty": {
+      "name": "Functional Analysis",
+      "nameAr": "التحليل الدالي",
+      "slug": "functional-analysis"
+    },
+    "title": "Concours Doctorat 2023 — Université Belhadj Bouchaïb - Aïn Témouchent — Analyse fonctionnelle et Applications",
+    "university": {
+      "city": "عين تموشنت",
+      "name": "Université Belhadj Bouchaïb - Aïn Témouchent",
+      "nameAr": "جامعة بلحاج بوشعيب - عين تموشنت",
+      "slug": "ain-temouchent"
+    },
+    "year": 2023
+  }
+]
