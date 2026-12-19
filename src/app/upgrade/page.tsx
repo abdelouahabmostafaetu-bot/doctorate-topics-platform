@@ -2,18 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { UpgradeForm } from "@/components/premium/upgrade-form";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
-  const t = getDictionary(await getLocale());
+  const t = getDictionary();
   return { title: t.upgradeTitle };
 }
 
 
 export default async function UpgradePage() {
-  const t = getDictionary(await getLocale());
+  const t = getDictionary();
   const session = await auth();
   if (!session?.user?.id) redirect("/signin?callbackUrl=/upgrade");
   const isPremium =

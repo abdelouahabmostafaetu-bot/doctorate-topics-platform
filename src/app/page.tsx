@@ -5,7 +5,6 @@ import { staticSuccessStories } from "@/lib/static-success-stories";
 import { AdsterraNativeAd } from "@/components/ads/adsterra-ad";
 import { listFeedAnnouncements } from "@/lib/dz-news/feed-store";
 import { HomeAnnouncementsCarousel } from "@/components/home-announcements-carousel";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export const revalidate = 900; // ISR — تتجدد كل 15 دقيقة لتواكب تحديث الإعلانات كل 20 دقيقة
@@ -15,8 +14,7 @@ export const metadata = {
 };
 
 export default async function HomePage() {
-  const locale = await getLocale();
-  const t = getDictionary(locale);
+  const t = getDictionary();
   const [latestTopics, topContributors, acceptedCount, latestSuccessStories, feedAnnouncements] =
     await Promise.all([
       prisma.topic.findMany({

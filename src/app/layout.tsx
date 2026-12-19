@@ -27,7 +27,6 @@ import { AmplitudeAnalytics } from "@/components/analytics/amplitude-analytics";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { SiteNotices } from "@/components/site-notices";
 import { auth } from "@/auth";
-import { getLocale } from "@/lib/i18n/locale";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://docmathdz.dev"),
@@ -97,10 +96,9 @@ export default async function RootLayout({
     !sessionUser?.blocked &&
     sessionUser?.privateAccessEpoch === process.env.PRIVATE_ACCESS_EPOCH;
   const showNavigation = !privateMode || privateOwner;
-  const locale = await getLocale();
 
   return (
-    <html lang={locale} dir={locale === "en" ? "ltr" : "rtl"} className="dark" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className="dark" suppressHydrationWarning>
       <head>
         <script
           async

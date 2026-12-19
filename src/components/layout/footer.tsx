@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export async function Footer() {
-  const t = getDictionary(await getLocale());
+  const t = getDictionary();
   return (
     <footer className="mt-12 border-t">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 py-6 text-center text-sm text-muted-foreground">

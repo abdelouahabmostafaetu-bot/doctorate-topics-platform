@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { auth, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { LocaleToggle } from "@/components/layout/locale-toggle";
-import { getLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { PREMIUM_ENABLED } from "@/lib/premium-flag";
 
@@ -87,8 +85,7 @@ export async function Header() {
     }
   }
 
-  const locale = await getLocale();
-  const t = getDictionary(locale);
+  const t = getDictionary();
   const initial = (user?.name ?? user?.email ?? "؟").charAt(0).toUpperCase();
 
   return (
@@ -112,7 +109,6 @@ export async function Header() {
 
         {/* يسار: اللغة + إدارة + النقاط + الصورة */}
         <div className="flex items-center gap-1">
-          <LocaleToggle locale={locale} />
 
           {isAdmin && (
             <Link

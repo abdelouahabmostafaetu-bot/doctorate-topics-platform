@@ -1,6 +1,6 @@
 // قاموس الترجمة — دفعة أولى: الترويسة/التنقل/الواجهة الرئيسية/الترقية.
 // ترجمة أكاديمية دقيقة، دفعات لاحقة لبقية الصفحات؛ غير المترجم يبقى عربيًا.
-export type Locale = "ar" | "en";
+export type Locale = "ar";
 export const dictionaries = {
   ar: {
     home: "الرئيسية", adminPanel: "لوحة الإدارة", premiumActive: "حساب Premium مفعّل مدى الحياة",
@@ -60,66 +60,8 @@ export const dictionaries = {
       freeBody: ["السلام عليكم،", "", "الاسم واللقب: ", "الجامعة: ", "لماذا تحتاج موقع DocMath DZ: ", "", "شكرًا لكم."].join("\n"),
     },
   },
-  en: {
-    home: "Home", adminPanel: "Admin panel", premiumActive: "Lifetime Premium account activated",
-    pointsBalance: "Your points balance", myDashboard: "My dashboard", profilePhoto: "Profile photo",
-    signOut: "Sign out", signIn: "Sign in",
-    heroTitleA: "Archive of", heroTitleB: "Doctoral Entrance Examination Papers",
-    heroSubtitle: "An archive of Algerian mathematics doctoral entrance examination papers — full problem statements in clear mathematical typesetting, with search and filtering by university, year, and specialisation",
-    navTopics: "Browse examination papers", navTheses: "Theses and dissertations", navCompetitions: "Mathematics competitions worldwide",
-    navLibrary: "Researcher library", navWorld: "Foreign doctoral examination papers", navAnnouncements: "Mathematics announcements",
-    navReview: "Doctoral examination analysis", navCoffee: "Doctoral coffee",
-    storiesKicker: "On the road to the doctorate", storiesTitle: "Experiences worth telling", storiesArchive: "Experience archive →",
-    featuredStory: "Featured experience", anonymousResearcher: "Successful researcher", readFullStory: "Read the full experience →",
-    reads: "reads", likes: "likes", read: "Read →", latestTopics: "Latest examination papers",
-    topContributors: "🏆 Top contributors", fullLeaderboard: "View the full leaderboard →",
-    contributorsNoteA: "This site grows through your contributions. So far,", contributorsNoteB: "contributions have been accepted.",
-    noContributors: "No contributors yet.",
-    footerTopics: "Examination papers", footerWorld: "🌍 Foreign doctoral examination papers", footerLatex: "LaTeX guide",
-    footerAbout: "About", footerPrivacy: "Privacy policy", footerCoffee: "☕ Doctoral coffee",
-    footerTagline: "An archive of mathematics doctoral entrance examination papers — Algeria and the world",
-    footerSupport: "Support and account issues:", footerContact: "General contact:",
-    upgradeTitle: "Upgrade to Premium", upgradeKicker: "UPGRADE TO PREMIUM",
-    upgradeH1a: "The site is now", upgradeH1b: "paid", upgradeH1c: "… one subscription, for life",
-    upgradeSubtitle: "All DocMath DZ services in full, without limits, including everything added in the future",
-    upgradeNavLabel: "Sections unlocked by the subscription", upNavTopics: "🔎 All doctoral papers", upNavBooks: "📚 Book downloads",
-    upNavReview: "🧬 Examination analysis", upNavAnnouncements: "📣 Full announcements",
-    price: "500", priceUnit: "DZD only · lifetime", priceNote: "50,000 centimes — one payment, a lifetime subscription",
-    premiumActivated: "Your Premium account is activated for life.", backHome: "Back to the homepage",
-    whyPaidTitle: "Why has the site become paid?",
-    whyPaidBody: "None of the services we provide on this site is easy to sustain, and because the site kept going offline, it has become paid so that it can continue and develop. A single subscription unlocks everything for you, for life.",
-    activationPromiseA: "Your account will be activated within less than one hour", activationPromiseB: "of sending the receipt, and upon activation",
-    activationPromiseC: "we will send you an email", activationPromiseD: "confirming that your account is now Premium.",
-    upgradeFooter: "DocMath DZ — docmathdz.dev · one lifetime subscription",
-    features: [
-      "All Algerian mathematics doctoral examination papers, without the twenty-paper limit",
-      "Book downloads from the researcher library",
-      "Mathematics competitions, foreign doctoral papers, theses, and dissertations",
-      "The full announcements page, doctoral examination analysis, and next-examination prediction",
-      "The gold PREMIUM badge on your account, and everything added in the future",
-    ],
-    form: {
-      step1: "Pay via BaridiMob", ccpLabel: "CCP account number — transfer 500 DZD",
-      copied: "Copied ✓", copyNumber: "Copy number",
-      payInstructionsA: "Open the", payInstructionsB: "BaridiMob", payInstructionsC: "app, choose transfer to a CCP account, paste the number above, and transfer",
-      payInstructionsD: "500 DZD", payInstructionsE: ". Keep a photo of the transfer receipt, then send it here.",
-      step2: "Send the payment receipt", uploadTitle: "Click here to upload the receipt image",
-      uploadHint: "or drag and drop it here (image or PDF, up to 3MB)", receiptPreview: "Receipt preview",
-      emailLabel: "Your account email", nameLabel: "Full name (as on the account)", namePlaceholder: "e.g. Mohamed Ben Ahmed",
-      uploadFirst: "Upload the payment receipt image first.", sendFailed: "Could not send the receipt; please try again.", sendFailedShort: "Could not send the receipt.",
-      sent: "Receipt sent ✓", sending: "Sending…", sendReceipt: "Send receipt",
-      receivedTitle: "Your receipt has been received.",
-      receivedBody: "Your account will be activated within less than one hour, and we will email you upon activation.",
-      cannotPayA: "If you cannot pay,", cannotPayB: "contact us and we will activate your account free of charge.",
-      freeHintA: "Press the send button and the Gmail app will open directly with a ready-made message to",
-      freeHintB: "— fill in your full name, university, and why you need DocMath DZ, then send it.",
-      freeButton: "Send a free activation request via Gmail ✉️",
-      freeSubject: "Free Premium account activation request — DocMath DZ",
-      freeBody: ["Hello,", "", "Full name: ", "University: ", "Why do you need DocMath DZ: ", "", "Thank you."].join("\n"),
-    },
-  },
 } as const;
 export type Dictionary = (typeof dictionaries)["ar"];
-export function getDictionary(locale: Locale): Dictionary {
-  return dictionaries[locale] as Dictionary;
+export function getDictionary(): Dictionary {
+  return dictionaries.ar;
 }
