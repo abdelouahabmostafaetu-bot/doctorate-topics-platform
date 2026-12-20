@@ -166,20 +166,33 @@ const getWorldCountriesCached = unstable_cache(
         fallbackCountry(code),
     );
   },
-  // v2: كسر تخزين قائمة قديمة (16 دولة) حُسبت قبل زرع الدول الجديدة؛
+  // v3: كسر تخزين سابق علّق صفحة /world على بطاقات التحميل؛
   // مفتاح التخزين لا يتغيّر بتغيّر الكود وحده.
-  ["world-countries-v2"],
+  ["world-countries-v3"],
   { revalidate: 600, tags: [TOPICS_TAG] },
 );
 
 /**
- * الزرع خارج التخزين المؤقت: زيارة /world يجب أن تُحفّز زرع الدول
- * والجامعات الجديدة حتى لو كانت القائمة مخزّنة، وإلا بقيت الدول
- * الجديدة غائبة حتى انتهاء مدة التخزين.
+ * الزرع خارج التخزين المؤقت لكن دون حجب الصفحة: زيارة /world تُحفّز
+ * زرع الدول والجامعات الجديدة في الخلفية، ولا تنتظر اكتماله.
+ * كان الانتظار هنا يعلّق /world على بطاقات التحميل ساعات: الزرع يعيد
+ * فحص نحو 12 ألف موضوع عند كل بدء بارد للعملية (وما يزال يحدّث
+ * المصادر المختلفة)، فأي بطء أو تعليق فيه يحجب قائمة بلدان جاهزة
+ * أصلًا في قاعدة البيانات والتخزين المؤقت. الدول الجديدة تظهر بعد
+ * اكتمال الزرع وانتهاء مدة التخزين (600 ثانية).
+ * وإن بطؤ استعلام القائمة نفسه فوق المهلة، نعرض قائمة COUNTRY_META
+ * الثابتة بدل تعليق الصفحة.
  */
 export async function getWorldCountries(): Promise<Country[]> {
-  await ensureStaticWorldTopics();
-  return getWorldCountriesCached();
+  void ensureStaticWorldTopics().catch((error) =>
+    console.error("world seeding trigger failed", error),
+  );
+  return Promise.race([
+    getWorldCountriesCached(),
+    new Promise<Country[]>((resolve) =>
+      setTimeout(() => resolve(COUNTRIES), 10_000),
+    ),
+  ]);
 }
 
 /** بناء شرط المطابقة من معرّفات جاهزة (لا يلمس قاعدة البيانات) */
