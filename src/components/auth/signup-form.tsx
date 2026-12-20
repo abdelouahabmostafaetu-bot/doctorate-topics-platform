@@ -4,6 +4,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { registerAction, type SignupFormState } from "@/app/signup/actions";
 import { TurnstileWidget } from "@/components/auth/turnstile-widget";
+import { TeacherCourseOnboardingModal } from "@/components/auth/teacher-course-onboarding";
 
 const initialState: SignupFormState = {};
 
@@ -45,6 +46,8 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   const [userType, setUserType] = useState<"student" | "teacher">("student");
   const [agree, setAgree] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [teacherModalOpen, setTeacherModalOpen] = useState(false);
+  const [courseSubmitted, setCourseSubmitted] = useState(false);
 
   // استرجاع القيم التي أعادها الخادم مع الخطأ
   useEffect(() => {
@@ -83,6 +86,7 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
   }
 
   return (
+    <>
     <form action={formAction} onSubmit={validateBeforeSubmit} className="w-full space-y-6 text-right">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       {(clientError || state.error) && (
@@ -198,12 +202,39 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
               name="userType"
               value="teacher"
               checked={userType === "teacher"}
-              onChange={() => setUserType("teacher")}
+              onChange={() => {
+                setUserType("teacher");
+                if (!courseSubmitted) {
+                  setTeacherModalOpen(true);
+                }
+              }}
               className="accent-[hsl(var(--primary))]"
             />
             أستاذ
           </label>
         </div>
+        {userType === "teacher" && (
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/8 px-3 py-2 text-[11px]">
+            {courseSubmitted ? (
+              <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                ✓ تم إرسال طلب إعلان دورتك للإدارة
+              </span>
+            ) : (
+              <>
+                <span className="text-muted-foreground">
+                  هل تقدّم دورة في الرياضيات؟ نضع إعلانك مجانًا
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setTeacherModalOpen(true)}
+                  className="shrink-0 font-bold text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
+                >
+                  تقديم دورة
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </fieldset>
 
       <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -233,5 +264,15 @@ export function SignupForm({ callbackUrl = "/" }: { callbackUrl?: string }) {
             : "إنشاء الحساب"}
       </button>
     </form>
+
+    <TeacherCourseOnboardingModal
+      open={teacherModalOpen}
+      mode="signup"
+      defaultProfessorName={username}
+      onClose={() => setTeacherModalOpen(false)}
+      onSkip={() => setTeacherModalOpen(false)}
+      onSubmitted={() => setCourseSubmitted(true)}
+    />
+    </>
   );
 }

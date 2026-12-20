@@ -81,3 +81,8 @@ export async function loginAction(
   }
   return {};
 }
+
+export async function googleSignInAction(callbackUrl = "/") {
+  await signIn("google", { redirectTo: safeInternalPath(callbackUrl) });
+}
+

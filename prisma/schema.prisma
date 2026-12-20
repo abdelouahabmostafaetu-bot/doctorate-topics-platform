@@ -976,16 +976,19 @@ model CourseRating {
 }
 
 model CourseApplication {
-  id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId        String?  @db.ObjectId
-  professorName String
-  courseTitle   String
-  specialty     String?
-  description   String
-  whatsapp      String
-  priceNote     String?
-  status        String   @default("pending") // pending | approved | rejected
-  createdAt     DateTime @default(now())
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String?  @db.ObjectId
+  professorName  String
+  professorTitle String?
+  courseTitle    String
+  specialty      String?
+  mode           String?  @default("online_live")
+  description    String
+  whatsapp       String
+  priceNote      String?
+  source         String?  @default("courses_page") // signup | google_signin | courses_page
+  status         String   @default("pending") // pending | approved | rejected
+  createdAt      DateTime @default(now())
 
   @@index([status, createdAt(sort: Desc)])
   @@map("course_applications")

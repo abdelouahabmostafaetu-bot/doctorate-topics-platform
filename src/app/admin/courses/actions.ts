@@ -25,6 +25,7 @@ function cleanOpt(val: FormDataEntryValue | null, max = 300): string | null {
 
 function revalidateCoursePaths() {
   revalidatePath("/admin/courses");
+  revalidatePath("/admin/course-applications");
   revalidatePath("/admin/courses-preview");
   revalidatePath("/courses");
   revalidatePath("/");
@@ -147,3 +148,46 @@ export async function deleteCourseApplication(formData: FormData) {
   await prisma.courseApplication.delete({ where: { id } });
   revalidateCoursePaths();
 }
+
+export async function approveAndPublishApplication(formData: FormData) {
+  await requireAdmin();
+  const id = cleanStr(formData.get("id"), 40);
+  if (!id) return;
+
+  const app = await prisma.courseApplication.findUnique({ where: { id } });
+  if (!app) return;
+
+  const digitsOnly = (app.priceNote ?? "").replace(/[^\d]/g, "");
+  const priceDzd = digitsOnly ? Number.parseInt(digitsOnly, 10) : null;
+  const shortDesc =
+    app.description.replace(/\s+/g, " ").trim().slice(0, 180) ||
+    app.courseTitle;
+
+  await prisma.$transaction([
+    prisma.paidCourse.create({
+      data: {
+        slug: slugifyCourseTitle(app.courseTitle),
+        title: app.courseTitle,
+        professorName: app.professorName,
+        professorTitle: app.professorTitle,
+        specialty: app.specialty,
+        shortDesc,
+        description: app.description,
+        priceDzd: Number.isFinite(priceDzd) ? priceDzd : null,
+        priceNote: app.priceNote,
+        mode: app.mode || "online_live",
+        whatsapp: app.whatsapp,
+        accentColor: "emerald",
+        published: true,
+        featured: false,
+      },
+    }),
+    prisma.courseApplication.update({
+      where: { id: app.id },
+      data: { status: "approved" },
+    }),
+  ]);
+
+  revalidateCoursePaths();
+}
+
