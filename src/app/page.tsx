@@ -5,6 +5,7 @@ import { staticSuccessStories } from "@/lib/static-success-stories";
 import { AdsterraNativeAd } from "@/components/ads/adsterra-ad";
 import { listFeedAnnouncements } from "@/lib/dz-news/feed-store";
 import { HomeAnnouncementsCarousel } from "@/components/home-announcements-carousel";
+import { HomeCoursesSection } from "@/components/courses/home-courses-section";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export const revalidate = 900; // ISR — تتجدد كل 15 دقيقة لتواكب تحديث الإعلانات كل 20 دقيقة
@@ -193,6 +194,9 @@ export default async function HomePage() {
           imageUrls: a.imageUrls,
         }))}
       />
+
+      {/* دورات الأساتذة المدفوعة — تظهر للأدمن فقط حاليًا دون التأثير على بقية الزوار */}
+      <HomeCoursesSection />
 
       <AdsterraNativeAd className="mt-12" />
 

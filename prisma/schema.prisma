@@ -234,6 +234,8 @@ model User {
   assistantConversations AssistantConversation[]
   premiumRequests PremiumRequest[]
   freeTopicAccess FreeTopicAccess[]
+  courseLikes     CourseLike[]
+  courseRatings   CourseRating[]
 
   @@index([lastSeenAt])
   @@map("users")
@@ -906,3 +908,86 @@ model FreeTopicAccess {
   @@index([userId, createdAt])
   @@map("free_topic_access")
 }
+
+// ===== الدورات المدفوعة التي يقدمها الأساتذة =====
+model PaidCourse {
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  slug           String         @unique
+  title          String
+  professorName  String
+  professorTitle String?
+  specialty      String?
+  level          String?
+  shortDesc      String
+  description    String
+  syllabus       String[]       @default([])
+  priceDzd       Int?
+  priceNote      String?
+  mode           String         @default("online_live") // online_live | recorded | onsite | hybrid
+  durationText   String?
+  scheduleText   String?
+  startDateText  String?
+  seatsText      String?
+  whatsapp       String
+  phone          String?
+  telegram       String?
+  facebook       String?
+  email          String?
+  officialUrl    String?
+  accentColor    String         @default("emerald") // emerald | sky | amber | violet | rose
+  featured       Boolean        @default(false)
+  published      Boolean        @default(true)
+  likes          CourseLike[]
+  ratings        CourseRating[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([published, featured, createdAt(sort: Desc)])
+  @@map("paid_courses")
+}
+
+model CourseLike {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  courseId  String     @db.ObjectId
+  course    PaidCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String     @db.ObjectId
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([courseId, userId])
+  @@index([courseId])
+  @@map("course_likes")
+}
+
+model CourseRating {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  courseId  String     @db.ObjectId
+  course    PaidCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String     @db.ObjectId
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stars     Int
+  comment   String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([courseId, userId])
+  @@index([courseId])
+  @@map("course_ratings")
+}
+
+model CourseApplication {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String?  @db.ObjectId
+  professorName String
+  courseTitle   String
+  specialty     String?
+  description   String
+  whatsapp      String
+  priceNote     String?
+  status        String   @default("pending") // pending | approved | rejected
+  createdAt     DateTime @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("course_applications")
+}
+

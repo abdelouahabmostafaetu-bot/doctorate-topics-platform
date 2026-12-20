@@ -33,6 +33,8 @@ export default async function AdminLayout({
         { href: "/admin/universities", label: "🏛️ الجامعات", show: isSuper },
         { href: "/admin/library", label: "📖 المكتبة", show: isSuper },
         { href: "/admin/guide", label: "📚 زاد الباحث", show: isSuper },
+        { href: "/admin/courses", label: "🎓 الدورات المدفوعة", show: true },
+        { href: "/admin/courses-preview", label: "👁️ معاينة الدورات", show: true },
         { href: "/admin/opportunities", label: "🎓 فرص الدكتوراه", show: isSuper },
         { href: "/admin/success-stories", label: "✨ تجارب الناجحين", show: isSuper },
         { href: "/admin/duplicates", label: "🔍 مقارنة وتنظيف", show: isSuper },

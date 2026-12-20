@@ -1,0 +1,296 @@
+import { prisma } from "@/lib/prisma";
+
+export type CourseMode = "online_live" | "recorded" | "onsite" | "hybrid";
+export type CourseAccent = "emerald" | "sky" | "amber" | "violet" | "rose";
+
+export type CourseCardDTO = {
+  id: string;
+  slug: string;
+  title: string;
+  professorName: string;
+  professorTitle: string | null;
+  specialty: string | null;
+  level: string | null;
+  shortDesc: string;
+  description: string;
+  syllabus: string[];
+  priceDzd: number | null;
+  priceNote: string | null;
+  mode: string;
+  durationText: string | null;
+  scheduleText: string | null;
+  startDateText: string | null;
+  seatsText: string | null;
+  whatsapp: string;
+  phone: string | null;
+  telegram: string | null;
+  facebook: string | null;
+  email: string | null;
+  officialUrl: string | null;
+  accentColor: string;
+  featured: boolean;
+  published: boolean;
+  likesCount: number;
+  likedByMe: boolean;
+  avgRating: number;
+  ratingsCount: number;
+  myRating: number | null;
+  isDemo?: boolean;
+};
+
+export const COURSE_MODE_LABELS: Record<string, string> = {
+  online_live: "مباشر عن بُعد",
+  recorded: "دروس مسجلة",
+  onsite: "حضوري",
+  hybrid: "حضوري + عن بُعد",
+};
+
+export function getCourseModeLabel(mode: string): string {
+  return COURSE_MODE_LABELS[mode] ?? "عن بُعد";
+}
+
+export function formatCoursePrice(
+  priceDzd?: number | null,
+  priceNote?: string | null,
+): string {
+  if (priceNote && priceNote.trim()) return priceNote.trim();
+  if (typeof priceDzd === "number" && priceDzd > 0) {
+    return `${priceDzd.toLocaleString("en-US")} دج`;
+  }
+  return "يُحدد عند التواصل";
+}
+
+export function buildWhatsAppUrl(
+  raw: string,
+  courseTitle: string,
+  professorName: string,
+): string | null {
+  const cleaned = (raw || "").trim();
+  if (!cleaned) return null;
+
+  const text = encodeURIComponent(
+    `السلام عليكم أستاذ ${professorName}، أرغب في الاستفسار والتسجيل في دورة "${courseTitle}" المعروضة على منصة DocMath DZ.`,
+  );
+
+  if (/^https?:\/\//i.test(cleaned)) {
+    const sep = cleaned.includes("?") ? "&" : "?";
+    return cleaned.includes("text=") ? cleaned : `${cleaned}${sep}text=${text}`;
+  }
+
+  let digits = cleaned.replace(/[^\d]/g, "");
+  if (!digits) return null;
+  // تحويل الأرقام الجزائرية المحلية 05/06/07 إلى صيغة دولية 213
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  } else if (digits.length === 10 && digits.startsWith("0")) {
+    digits = `213${digits.slice(1)}`;
+  }
+  return `https://wa.me/${digits}?text=${text}`;
+}
+
+export function slugifyCourseTitle(title: string): string {
+  const base = title
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  const suffix = Math.random().toString(36).slice(2, 7);
+  return `${base || "course"}-${suffix}`;
+}
+
+// دورات تجريبية للمعاينة فقط عند عدم وجود دورات منشورة في قاعدة البيانات بعد
+export const DEMO_COURSES: CourseCardDTO[] = [
+  {
+    id: "demo-linear-algebra",
+    slug: "demo-linear-algebra",
+    title: "تحضير الدكتوراه — الجبر الخطي والاختزال",
+    professorName: "د. كريم بن علي",
+    professorTitle: "أستاذ محاضر — جامعة هواري بومدين",
+    specialty: "الجبر",
+    level: "تحضير دكتوراه",
+    shortDesc:
+      "مراجعة مركزة للفضاءات المتجهة، القيم الذاتية، اختزال جوردان، وحل 15 موضوع دكتوراه سابق.",
+    description:
+      "دورة تحضيرية مكثفة وموجهة لطلبة الماستر والمقبلين على مسابقات الدكتوراه في الرياضيات. نركز فيها على المنهجية الدقيقة لكتابة البرهان الرياضي، وتقنيات التعامل مع أسئلة الاختزال والفضاءات الإقليدية والهرميتية، مع تصحيح فردي لواجبات أسبوعية من مواضيع مسابقات وطنية سابقة.",
+    syllabus: [
+      "الفضاءات المتجهة والتطبيقات الخطية والمصفوفات المرافقة",
+      "كثيرات الحدود المميزة والدنيا ومبرهنة كايلي-هاميلتون",
+      "التقطير، التثليث، واختزال جوردان مع تطبيقات متقدمة",
+      "الفضاءات الإقليدية، المؤثرات المتماثلة، والتحليل الطيفي",
+      "حصتان تطبيقيتان لحل مواضيع دكتوراه جزائرية (2020–2025)",
+    ],
+    priceDzd: 4500,
+    priceNote: "4,500 دج",
+    mode: "online_live",
+    durationText: "10 حصص · 20 ساعة",
+    scheduleText: "الجمعة والسبت · 20:00",
+    startDateText: "انطلاق قريب",
+    seatsText: "مقاعد محدودة",
+    whatsapp: "0550000000",
+    phone: null,
+    telegram: null,
+    facebook: null,
+    email: null,
+    officialUrl: null,
+    accentColor: "emerald",
+    featured: true,
+    published: true,
+    likesCount: 38,
+    likedByMe: false,
+    avgRating: 4.9,
+    ratingsCount: 14,
+    myRating: null,
+    isDemo: true,
+  },
+  {
+    id: "demo-functional-analysis",
+    slug: "demo-functional-analysis",
+    title: "التحليل الدالي وفضاءات باناخ وهيلبرت",
+    professorName: "أ.د. سارة منصوري",
+    professorTitle: "أستاذة التعليم العالي — جامعة قسنطينة 1",
+    specialty: "التحليل الدالي",
+    level: "دكتوراه وماستر 2",
+    shortDesc:
+      "شرح معمّق للمبرهنات الأساسية (هان-باناخ، باناخ-شتاينهاوس، المؤثرات المتراصة) مع تسجيلات عالية الجودة.",
+    description:
+      "دورة شاملة في التحليل الدالي تجمع بين الفهم النظري العميق والتدريب المكثف على التمارين الكلاسيكية والمتقدمة. يحصل المشترك على تسجيلات كاملة لجميع الحصص، ملخصات PDF منظمة، ومجموعة متابعة يومية للإجابة عن الاستفسارات.",
+    syllabus: [
+      "الفضاءات المنظمة وفضاءات باناخ والمؤثرات الخطية المستمرة",
+      "مبرهنة هان-باناخ والتطبيقات الهندسية والتحليلية",
+      "مبرهنة باناخ-شتاينهاوس والتطبيق المفتوح والبيان المغلق",
+      "فضاءات هيلبرت، الإسقاط العمودي، ومبرهنة ريس للتمثيل",
+      "التقارب الضعيف والمؤثرات المتراصة ونظرية فريدهولم",
+    ],
+    priceDzd: 5000,
+    priceNote: "5,000 دج",
+    mode: "recorded",
+    durationText: "14 حصة مسجلة + 3 مباشرة",
+    scheduleText: "مشاهدة مرنة في أي وقت",
+    startDateText: "التسجيل مفتوح",
+    seatsText: "متاح الآن",
+    whatsapp: "0660000000",
+    phone: null,
+    telegram: null,
+    facebook: null,
+    email: null,
+    officialUrl: null,
+    accentColor: "sky",
+    featured: true,
+    published: true,
+    likesCount: 52,
+    likedByMe: false,
+    avgRating: 4.8,
+    ratingsCount: 21,
+    myRating: null,
+    isDemo: true,
+  },
+  {
+    id: "demo-pde-sobolev",
+    slug: "demo-pde-sobolev",
+    title: "المعادلات التفاضلية الجزئية وفضاءات سوبوليف",
+    professorName: "د. يوسف قاسمي",
+    professorTitle: "أستاذ محاضر — جامعة تلمسان",
+    specialty: "المعادلات التفاضلية",
+    level: "تحضير دكتوراه",
+    shortDesc:
+      "من الصياغة الضعيفة ومبرهنة لاكس-ميلغرام إلى المسائل الإهليلجية والقطع المكافئ مع تمارين نموذجية.",
+    description:
+      "دورة تطبيقية موجهة لتخصصات التحليل الرياضي والمعادلات التفاضلية الجزئية. نغطي فيها فضاءات التوزيعات وسوبوليف، الصياغة التغايرية، إثبات وجود ووحدانية الحلول، وتقنيات التقديرات الأولية المطلوبة في مسابقات الدكتوراه.",
+    syllabus: [
+      "التوزيعات والاشتقاق بالمعنى الضعيف وفضاءات Lp",
+      "فضاءات سوبوليف H1 و H01 ومبرهنات الغمر والتراص",
+      "الصياغة الضعيفة ومبرهنة لاكس-ميلغرام وتطبيقاتها",
+      "مسائل ديريشلي ونيومان ومسائل التطور الزمني",
+    ],
+    priceDzd: 4000,
+    priceNote: "4,000 دج",
+    mode: "hybrid",
+    durationText: "8 حصص · 16 ساعة",
+    scheduleText: "الثلاثاء والخميس · 19:30",
+    startDateText: "دفعة جديدة",
+    seatsText: "بقيت 6 مقاعد",
+    whatsapp: "0770000000",
+    phone: null,
+    telegram: null,
+    facebook: null,
+    email: null,
+    officialUrl: null,
+    accentColor: "violet",
+    featured: false,
+    published: true,
+    likesCount: 29,
+    likedByMe: false,
+    avgRating: 4.7,
+    ratingsCount: 9,
+    myRating: null,
+    isDemo: true,
+  },
+];
+
+export async function listCoursesWithStats(options: {
+  userId?: string | null;
+  onlyPublished?: boolean;
+  limit?: number;
+}): Promise<CourseCardDTO[]> {
+  const { userId, onlyPublished = true, limit } = options;
+
+  const courses = await prisma.paidCourse.findMany({
+    where: onlyPublished ? { published: true } : undefined,
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+    take: limit,
+    include: {
+      likes: { select: { userId: true } },
+      ratings: { select: { userId: true, stars: true } },
+    },
+  });
+
+  return courses.map((c) => {
+    const likesCount = c.likes.length;
+    const likedByMe = userId ? c.likes.some((l) => l.userId === userId) : false;
+    const ratingsCount = c.ratings.length;
+    const avgRating =
+      ratingsCount > 0
+        ? Math.round(
+            (c.ratings.reduce((sum, r) => sum + r.stars, 0) / ratingsCount) *
+              10,
+          ) / 10
+        : 0;
+    const myRating = userId
+      ? (c.ratings.find((r) => r.userId === userId)?.stars ?? null)
+      : null;
+
+    return {
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      professorName: c.professorName,
+      professorTitle: c.professorTitle,
+      specialty: c.specialty,
+      level: c.level,
+      shortDesc: c.shortDesc,
+      description: c.description,
+      syllabus: c.syllabus,
+      priceDzd: c.priceDzd,
+      priceNote: c.priceNote,
+      mode: c.mode,
+      durationText: c.durationText,
+      scheduleText: c.scheduleText,
+      startDateText: c.startDateText,
+      seatsText: c.seatsText,
+      whatsapp: c.whatsapp,
+      phone: c.phone,
+      telegram: c.telegram,
+      facebook: c.facebook,
+      email: c.email,
+      officialUrl: c.officialUrl,
+      accentColor: c.accentColor,
+      featured: c.featured,
+      published: c.published,
+      likesCount,
+      likedByMe,
+      avgRating,
+      ratingsCount,
+      myRating,
+    };
+  });
+}
