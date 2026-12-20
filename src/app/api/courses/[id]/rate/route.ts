@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { canViewPaidCourses } from "@/lib/courses-flag";
+import { resolveCourseId } from "@/lib/courses";
 
 export async function POST(
   req: Request,
@@ -13,8 +14,9 @@ export async function POST(
     return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
   }
 
-  const { id } = await context.params;
-  if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+  const { id: rawId } = await context.params;
+  const id = await resolveCourseId(rawId);
+  if (!id) {
     return NextResponse.json({ error: "معرّف دورة غير صالح" }, { status: 400 });
   }
 

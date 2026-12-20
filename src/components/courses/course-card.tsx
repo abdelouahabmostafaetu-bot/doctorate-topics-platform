@@ -143,7 +143,7 @@ export function CourseCompactCard({
     e.stopPropagation();
     if (liking) return;
 
-    if (course.isDemo || course.isStatic) {
+    if (course.isDemo) {
       const nextLiked = !course.likedByMe;
       onUpdate({
         ...course,
@@ -320,7 +320,7 @@ export function CourseCompactCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => {
-                    if (course.isDemo || course.isStatic) {
+                    if (course.isDemo) {
                       e.preventDefault();
                       onSelect(course);
                     }
@@ -366,7 +366,7 @@ export function CourseDetailModal({
 
   async function handleLike() {
     if (!course || savingLike) return;
-    if (course.isDemo || course.isStatic) {
+    if (course.isDemo) {
       const nextLiked = !course.likedByMe;
       onUpdate({
         ...course,
@@ -401,7 +401,7 @@ export function CourseDetailModal({
     if (!course || savingStar) return;
     setRatingMsg(null);
 
-    if (course.isDemo || course.isStatic) {
+    if (course.isDemo) {
       const hadRating = course.myRating !== null;
       const nextCount = hadRating ? course.ratingsCount : course.ratingsCount + 1;
       const prevSum = course.avgRating * course.ratingsCount;

@@ -319,12 +319,81 @@ export const DEMO_COURSES: CourseCardDTO[] = [
   },
 ];
 
+// الدورتان المميزتان حقيقيتان، فيجب أن يكون لهما سجل في قاعدة البيانات
+// حتى تُحفظ الإعجابات والتقييمات وتبقى بعد إعادة تحميل الصفحة.
+// الزرع idempotent بالـslug ولا يمس أي تعديل لاحق من الإدارة (update فارغ).
+const globalForCourses = globalThis as unknown as {
+  featuredCoursesSeed?: Promise<boolean>;
+};
+
+export function ensureFeaturedCoursesSeeded(): Promise<boolean> {
+  if (!globalForCourses.featuredCoursesSeed) {
+    globalForCourses.featuredCoursesSeed = (async () => {
+      try {
+        for (const f of FEATURED_COURSES) {
+          await prisma.paidCourse.upsert({
+            where: { slug: f.slug },
+            update: {},
+            create: {
+              slug: f.slug,
+              title: f.title,
+              professorName: f.professorName,
+              professorTitle: f.professorTitle,
+              specialty: f.specialty,
+              level: f.level,
+              shortDesc: f.shortDesc,
+              description: f.description,
+              syllabus: f.syllabus,
+              priceDzd: f.priceDzd,
+              priceNote: f.priceNote,
+              mode: f.mode,
+              durationText: f.durationText,
+              scheduleText: f.scheduleText,
+              startDateText: f.startDateText,
+              seatsText: f.seatsText,
+              whatsapp: f.whatsapp,
+              phone: f.phone,
+              telegram: f.telegram,
+              facebook: f.facebook,
+              email: f.email,
+              officialUrl: f.officialUrl,
+              accentColor: f.accentColor,
+              featured: true,
+              published: true,
+            },
+          });
+        }
+        return true;
+      } catch (error) {
+        console.error("ensureFeaturedCoursesSeeded failed", error);
+        globalForCourses.featuredCoursesSeed = undefined;
+        return false;
+      }
+    })();
+  }
+  return globalForCourses.featuredCoursesSeed;
+}
+
+// يقبل معرّف قاعدة البيانات أو slug دورة مميزة (صفحات فُتحت قبل الزرع)
+export async function resolveCourseId(idOrSlug: string): Promise<string | null> {
+  if (/^[0-9a-fA-F]{24}$/.test(idOrSlug)) return idOrSlug;
+  if (!FEATURED_COURSES.some((f) => f.slug === idOrSlug)) return null;
+  await ensureFeaturedCoursesSeeded();
+  const course = await prisma.paidCourse.findUnique({
+    where: { slug: idOrSlug },
+    select: { id: true },
+  });
+  return course?.id ?? null;
+}
+
 export async function listCoursesWithStats(options: {
   userId?: string | null;
   onlyPublished?: boolean;
   limit?: number;
 }): Promise<CourseCardDTO[]> {
   const { userId, onlyPublished = true, limit } = options;
+
+  const featuredSeeded = await ensureFeaturedCoursesSeeded();
 
   const courses = await prisma.paidCourse.findMany({
     where: onlyPublished ? { published: true } : undefined,
@@ -383,13 +452,27 @@ export async function listCoursesWithStats(options: {
       avgRating,
       ratingsCount,
       myRating,
+      imageUrl:
+        FEATURED_COURSES.find((f) => f.slug === c.slug)?.imageUrl ?? null,
     };
   });
-  const featured = onlyPublished
-    ? FEATURED_COURSES.filter(
-        (f) => !dbCourses.some((c) => c.slug === f.slug),
-      )
-    : [];
-  const merged = [...featured, ...dbCourses];
+  // إن نجح الزرع فالدورتان تأتيان من قاعدة البيانات بإعجاباتهما الحقيقية،
+  // ولا نعيد النسخة الثابتة (حتى لو أخفاها الأدمن). النسخة الثابتة احتياط
+  // فقط عند فشل الزرع حتى لا تفرغ الصفحة.
+  const featured =
+    onlyPublished && !featuredSeeded
+      ? FEATURED_COURSES.filter(
+          (f) => !dbCourses.some((c) => c.slug === f.slug),
+        )
+      : [];
+  const featuredOrder = new Map(FEATURED_COURSES.map((f, i) => [f.slug, i]));
+  const merged = [...featured, ...dbCourses].sort((a, b) => {
+    const ai = featuredOrder.get(a.slug);
+    const bi = featuredOrder.get(b.slug);
+    if (ai !== undefined && bi !== undefined) return ai - bi;
+    if (ai !== undefined) return -1;
+    if (bi !== undefined) return 1;
+    return 0;
+  });
   return limit ? merged.slice(0, Math.max(limit, featured.length)) : merged;
 }
