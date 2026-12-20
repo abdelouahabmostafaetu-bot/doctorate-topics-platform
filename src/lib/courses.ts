@@ -36,6 +36,8 @@ export type CourseCardDTO = {
   ratingsCount: number;
   myRating: number | null;
   isDemo?: boolean;
+  isStatic?: boolean;
+  imageUrl?: string | null;
 };
 
 export const COURSE_MODE_LABELS: Record<string, string> = {
@@ -97,6 +99,96 @@ export function slugifyCourseTitle(title: string): string {
   const suffix = Math.random().toString(36).slice(2, 7);
   return `${base || "course"}-${suffix}`;
 }
+
+
+// دورات حقيقية أضافها الأدمين — تظهر دائمًا في المقدمة
+export const FEATURED_COURSES: CourseCardDTO[] = [
+  {
+    id: "belkacem-topology",
+    slug: "belkacem-topology",
+    title: "📐 دورة الطبولوجيا: من الفهم إلى حلّ المسائل",
+    professorName: "Abderrahmane Belkacem",
+    professorTitle: "Maths Made Easy",
+    specialty: "الطبولوجيا",
+    level: "سنة ثانية جامعي وما بعدها · تحضير دكتوراه",
+    shortDesc:
+      "حصص مباشرة عبر Zoom وتسجيلات كاملة عبر Telegram، مع كتاب Problems and Solutions in TOPOLOGY بأكثر من 300 تمرين معظمها مع الحلول.",
+    description:
+      "لطلبة السنة الثانية جامعي وما بعدها، المقبلين على مسابقات الدكتوراه، وطلبة التحليل الدالي والهندسة التفاضلية وغيرها من المقاييس التي تعتمد على الطبولوجيا. ابنِ أساسًا متينًا في الطبولوجيا، وطوّر مهاراتك في حلّ المسائل، واستعد لمسابقات الدكتوراه والدراسة المتقدمة. التسجيل مفتوح.",
+    syllabus: [
+      "حصص مباشرة وتفاعلية عبر Zoom",
+      "تسجيلات كاملة للدروس عبر Telegram",
+      "كتاب مجاني Problems and Solutions in TOPOLOGY: أكثر من 300 تمرين، معظمها مع الحلول، مع ملخصات وتعريفات ورسوم توضيحية",
+      "فضاء للمناقشة وطرح الأسئلة ومتابعة التمارين عبر Telegram",
+    ],
+    priceDzd: null,
+    priceNote: "السعر عند الأستاذ",
+    mode: "online_live",
+    durationText: null,
+    scheduleText: null,
+    startDateText: "التسجيل مفتوح",
+    seatsText: null,
+    whatsapp: "0559150549",
+    phone: null,
+    telegram: null,
+    facebook: "https://www.facebook.com/share/1DfBtUf5bt/",
+    email: null,
+    officialUrl: "https://www.facebook.com/share/p/1CBER82JQ4/",
+    accentColor: "sky",
+    featured: true,
+    published: true,
+    likesCount: 0,
+    likedByMe: false,
+    avgRating: 0,
+    ratingsCount: 0,
+    myRating: null,
+    isStatic: true,
+    imageUrl: "/courses/topology-course.svg",
+  },
+  {
+    id: "belkacem-advanced-algebra",
+    slug: "belkacem-advanced-algebra",
+    title: "🎯 دورة خاصة في الجبر المجرد — The Advanced Algebra Seminar",
+    professorName: "Abderrahmane Belkacem",
+    professorTitle: "Maths Made Easy",
+    specialty: "الجبر المجرد",
+    level: "ماستر · تحضير دكتوراه",
+    shortDesc:
+      "خمسة أجزاء، كل جزء في المتوسط 8 حصص: من الجبر الخطي ونظرية الزمر وغالوا إلى المقاسات والجبر الهمولوجي ونظرية التمثيل، مع مرونة التسجيل في جزء أو جزأين فقط.",
+    description:
+      "الهدف ليس تعلم كل المجالات المذكورة، بل التحكم في المعارف القاعدية والطرق والمبرهنات التي تجعل دراستها المتقدمة والتحكم فيها أسهل. يمكن للطالب غير المهتم بالتخصص في الجبر المجرد، أو لمن يريد أن يعرف طريقة العمل إن كانت مناسبة له، الاكتفاء بالتسجيل في الجزء الأول أو الجزئين الأول والثاني فقط.",
+    syllabus: [
+      "الجزء الأول: الجبر الخطي والجبر متعدد الخطية (جبر 2+3+4)",
+      "الجزء الثاني: نظرية الزمر + مدخل للحلقات والحقول",
+      "الجزء الثالث: نظرية غالوا + مدخل للجبر التبديلي",
+      "الجزء الرابع: المقاسات، الجبر الهمولوجي ونظرية الفئات",
+      "الجزء الخامس: الجبر غير التبديلي ونظرية التمثيل",
+    ],
+    priceDzd: null,
+    priceNote: "السعر عند الأستاذ",
+    mode: "online_live",
+    durationText: "40 حصة · نحو 80 ساعة",
+    scheduleText: null,
+    startDateText: "التسجيل مفتوح",
+    seatsText: null,
+    whatsapp: "0559150549",
+    phone: null,
+    telegram: null,
+    facebook: null,
+    email: null,
+    officialUrl: null,
+    accentColor: "violet",
+    featured: true,
+    published: true,
+    likesCount: 0,
+    likedByMe: false,
+    avgRating: 0,
+    ratingsCount: 0,
+    myRating: null,
+    isStatic: true,
+    imageUrl: "/courses/advanced-algebra-seminar.svg",
+  },
+];
 
 // دورات تجريبية للمعاينة فقط عند عدم وجود دورات منشورة في قاعدة البيانات بعد
 export const DEMO_COURSES: CourseCardDTO[] = [
@@ -244,7 +336,7 @@ export async function listCoursesWithStats(options: {
     },
   });
 
-  return courses.map((c) => {
+  const dbCourses = courses.map((c) => {
     const likesCount = c.likes.length;
     const likedByMe = userId ? c.likes.some((l) => l.userId === userId) : false;
     const ratingsCount = c.ratings.length;
@@ -293,4 +385,11 @@ export async function listCoursesWithStats(options: {
       myRating,
     };
   });
+  const featured = onlyPublished
+    ? FEATURED_COURSES.filter(
+        (f) => !dbCourses.some((c) => c.slug === f.slug),
+      )
+    : [];
+  const merged = [...featured, ...dbCourses];
+  return limit ? merged.slice(0, Math.max(limit, featured.length)) : merged;
 }

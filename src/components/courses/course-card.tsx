@@ -143,7 +143,7 @@ export function CourseCompactCard({
     e.stopPropagation();
     if (liking) return;
 
-    if (course.isDemo) {
+    if (course.isDemo || course.isStatic) {
       const nextLiked = !course.likedByMe;
       onUpdate({
         ...course,
@@ -184,6 +184,15 @@ export function CourseCompactCard({
         aria-hidden
         className={`h-[2.5px] w-full bg-gradient-to-l ${accent.topBar}`}
       />
+      {course.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={course.imageUrl}
+          alt={course.title}
+          loading="lazy"
+          className="aspect-[4/3] w-full object-cover object-top"
+        />
+      )}
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         {/* الصف العلوي: نمط الدورة + التخصص + السعر */}
@@ -311,7 +320,7 @@ export function CourseCompactCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => {
-                    if (course.isDemo) {
+                    if (course.isDemo || course.isStatic) {
                       e.preventDefault();
                       onSelect(course);
                     }
@@ -357,7 +366,7 @@ export function CourseDetailModal({
 
   async function handleLike() {
     if (!course || savingLike) return;
-    if (course.isDemo) {
+    if (course.isDemo || course.isStatic) {
       const nextLiked = !course.likedByMe;
       onUpdate({
         ...course,
@@ -392,7 +401,7 @@ export function CourseDetailModal({
     if (!course || savingStar) return;
     setRatingMsg(null);
 
-    if (course.isDemo) {
+    if (course.isDemo || course.isStatic) {
       const hadRating = course.myRating !== null;
       const nextCount = hadRating ? course.ratingsCount : course.ratingsCount + 1;
       const prevSum = course.avgRating * course.ratingsCount;
@@ -565,6 +574,16 @@ export function CourseDetailModal({
                 </div>
               )}
             </div>
+          )}
+
+          {course.imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={course.imageUrl}
+              alt={course.title}
+              loading="lazy"
+              className="mt-4 w-full rounded-2xl border border-border/70 object-cover"
+            />
           )}
 
           {/* الشرح الكامل */}
