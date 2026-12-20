@@ -26,6 +26,7 @@ async function seed(): Promise<void> {
   // 1) الجامعات: إدخال الناقص فقط دفعة واحدة
   const existingUnis = await prisma.university.findMany({ select: { id: true, name: true, slug: true } });
   const uniByName = new Map(existingUnis.map((u) => [u.name, u.id]));
+  const uniBySlug = new Map(existingUnis.map((u) => [u.slug, u.id]));
   const uniSlugs = new Set(existingUnis.map((u) => u.slug));
   const topicUnis = [...STATIC_FRANCE_PDF_TOPICS, ...[...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2, ...STATIC_WORLD_PDF_TOPICS_LARGE, ...STATIC_WORLD_PDF_TOPICS_REST, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_1, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_2, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_3, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_4], ...STATIC_WORLD_TOPICS].map((t) => t.university);
   const wanted = new Map<string, { name: string; nameAr: string; slug: string }>();
@@ -36,8 +37,8 @@ async function seed(): Promise<void> {
     catch (e) { console.error("world universities seed chunk failed", e); }
   }
   if (missing.length) {
-    const refreshed = await prisma.university.findMany({ select: { id: true, name: true } });
-    for (const u of refreshed) uniByName.set(u.name, u.id);
+    const refreshed = await prisma.university.findMany({ select: { id: true, name: true, slug: true } });
+    for (const u of refreshed) { uniByName.set(u.name, u.id); uniBySlug.set(u.slug, u.id); }
   }
 
   const specialty = await prisma.specialty.upsert({
@@ -61,7 +62,9 @@ async function seed(): Promise<void> {
   const toCreate: Array<Record<string, unknown>> = [];
   const toUpdate: Array<{ slug: string; data: Record<string, unknown> }> = [];
   for (const topic of all) {
-    const universityId = uniByName.get(topic.university.name);
+    // الاسم قد يختلف قليلًا عن المسجل (Wrocław/Wroclaw، Hawaiʻi/Hawaii):
+    // عندها نطابق بالـslug حتى لا تُتخطى مواضيع الجامعة نهائيًا.
+    const universityId = uniByName.get(topic.university.name) ?? uniBySlug.get(topic.university.slug);
     if (!universityId) continue;
     // سجلات بلا سنة صحيحة لا يقبلها مخطط قاعدة البيانات؛ تخطّيها حتى لا
     // تُفشل دفعة createMany كاملة وتمنع زرع بقية المواضيع الجديدة.
@@ -79,17 +82,22 @@ async function seed(): Promise<void> {
     if (!existingBySlug.has(topic.slug)) toCreate.push({ slug: topic.slug, legacyId: topic.legacyId, files: [], ...data });
     else if (existingBySlug.get(topic.slug) !== source) toUpdate.push({ slug: topic.slug, data });
   }
-  for (let i = 0; i < toCreate.length; i += 100) {
-    const chunk = toCreate.slice(i, i + 100);
-    try { await prisma.topic.createMany({ data: chunk as never }); }
-    catch (e) {
-      // سجل واحد فاسد لا يجوز أن يمنع زرع بقية الدفعة: أعد المحاولة فرديًا.
-      console.error("world pdf topics createMany failed, retrying individually", e);
-      for (const record of chunk) {
-        await prisma.topic.create({ data: record as never })
-          .catch((err) => console.error("world pdf topic create failed", record.slug, err));
+  // دفعات متوازية: الزرع المتسلسل لألف موضوع يتجاوز مهلة الطلب فينقطع
+  // قبل بلوغ آخر القائمة (CIMAT وغيرها) وتظهر الصفحات 404.
+  const chunks: Array<Array<Record<string, unknown>>> = [];
+  for (let i = 0; i < toCreate.length; i += 100) chunks.push(toCreate.slice(i, i + 100));
+  for (let i = 0; i < chunks.length; i += 5) {
+    await Promise.all(chunks.slice(i, i + 5).map(async (chunk) => {
+      try { await prisma.topic.createMany({ data: chunk as never }); }
+      catch (e) {
+        // سجل واحد فاسد لا يجوز أن يمنع زرع بقية الدفعة: أعد المحاولة فرديًا.
+        console.error("world pdf topics createMany failed, retrying individually", e);
+        for (const record of chunk) {
+          await prisma.topic.create({ data: record as never })
+            .catch((err) => console.error("world pdf topic create failed", record.slug, err));
+        }
       }
-    }
+    }));
   }
   for (let i = 0; i < toUpdate.length; i += 20) {
     await Promise.all(toUpdate.slice(i, i + 20).map(({ slug, data }) =>
