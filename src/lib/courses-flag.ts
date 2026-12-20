@@ -1,6 +1,6 @@
-// الدورات المدفوعة مرئية للأدمن فقط حاليًا.
-// لإتاحتها لجميع المستخدمين لاحقًا دون تعديل الكود: عيّن PAID_COURSES_PUBLIC=true في البيئة.
-export const PAID_COURSES_PUBLIC = process.env.PAID_COURSES_PUBLIC === "true";
+// الدورات المدفوعة متاحة للجميع افتراضيًا.
+// لتقييدها للأدمن فقط عند الحاجة: عيّن PAID_COURSES_PUBLIC=false في البيئة.
+export const PAID_COURSES_PUBLIC = process.env.PAID_COURSES_PUBLIC !== "false";
 
 export function isAdminRole(role?: string | null): boolean {
   return role === "ADMIN" || role === "SUPER_ADMIN";

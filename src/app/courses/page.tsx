@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/auth";
-import { canViewPaidCourses, PAID_COURSES_PUBLIC } from "@/lib/courses-flag";
+import {
+  canViewPaidCourses,
+  isAdminRole,
+  PAID_COURSES_PUBLIC,
+} from "@/lib/courses-flag";
 import { DEMO_COURSES, listCoursesWithStats } from "@/lib/courses";
 import { CoursesBrowser } from "@/components/courses/courses-browser";
 
@@ -24,12 +28,14 @@ export default async function CoursesPage() {
     notFound();
   }
 
+  const isAdmin = isAdminRole(role);
   const dbCourses = await listCoursesWithStats({
     userId: session?.user?.id ?? null,
     onlyPublished: true,
   });
 
-  const isDemoFallback = dbCourses.length === 0;
+  // الأمثلة التجريبية تظهر للأدمن فقط عند عدم وجود دورات حقيقية بعد
+  const isDemoFallback = dbCourses.length === 0 && isAdmin;
   const courses = isDemoFallback ? DEMO_COURSES : dbCourses;
 
   return (
@@ -57,7 +63,7 @@ export default async function CoursesPage() {
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          {!PAID_COURSES_PUBLIC && (
+          {isAdmin && (
             <Link
               href="/admin/courses"
               className="rounded-full border border-border px-3.5 py-1.5 font-semibold text-foreground transition hover:border-primary/50 hover:text-primary"

@@ -12,6 +12,7 @@ import {
 type HomeCoursesPayload = {
   visible: boolean;
   adminOnly: boolean;
+  isAdmin?: boolean;
   isDemoFallback?: boolean;
   courses: CourseCardDTO[];
 };
@@ -76,7 +77,7 @@ export function HomeCoursesSection() {
         </div>
 
         <div className="flex items-center gap-3 text-[11px] font-semibold">
-          {data.adminOnly && (
+          {data.isAdmin && (
             <Link
               href="/admin/courses"
               className="text-muted-foreground transition hover:text-foreground"
