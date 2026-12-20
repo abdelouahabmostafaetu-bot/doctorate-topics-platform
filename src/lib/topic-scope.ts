@@ -96,6 +96,7 @@ export const getTopicScope = unstable_cache(
       years: [...new Set(topics.map((topic) => topic.year))].sort((a, b) => b - a),
     };
   },
-  ["topic-scope-v1"],
+  // v2: كسر تخزين نطاقات فارغة (الدنمارك 0 جامعة) حُسبت قبل زرع جامعاتها.
+  ["topic-scope-v2"],
   { revalidate: 600, tags: [TOPICS_TAG] },
 );

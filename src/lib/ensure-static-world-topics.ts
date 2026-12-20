@@ -29,12 +29,30 @@ async function seed(): Promise<void> {
   const uniBySlug = new Map(existingUnis.map((u) => [u.slug, u.id]));
   const uniSlugs = new Set(existingUnis.map((u) => u.slug));
   const topicUnis = [...STATIC_FRANCE_PDF_TOPICS, ...[...STATIC_WORLD_PDF_TOPICS, ...STATIC_WORLD_PDF_TOPICS_USA_1, ...STATIC_WORLD_PDF_TOPICS_USA_2, ...STATIC_WORLD_PDF_TOPICS_LARGE, ...STATIC_WORLD_PDF_TOPICS_REST, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_1, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_2, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_3, ...STATIC_WORLD_PDF_TOPICS_EXPANSION_4], ...STATIC_WORLD_TOPICS].map((t) => t.university);
+  // إزالة التكرار بالاسم والـslug معًا: البيانات فيها صيغ أسماء مختلفة
+  // لنفس الجامعة بنفس الـslug (Wrocław/Wroclaw، Hawaiʻi/Hawaii...).
+  // بقاؤها يجعل createMany يفشل كاملًا بخرق قيد slug الفريد، فلا تُنشأ
+  // أي جامعة في الدفعة — هكذا بقيت جامعات الدنمارك وفنلندا وCIMAT وغيرها
+  // غير مزروعة ومواضيعها 404 رغم سلامة البيانات.
   const wanted = new Map<string, { name: string; nameAr: string; slug: string }>();
-  for (const u of [...STATIC_WORLD_UNIVERSITIES, ...topicUnis]) if (!wanted.has(u.name)) wanted.set(u.name, u);
+  const wantedSlugs = new Set<string>();
+  for (const u of [...STATIC_WORLD_UNIVERSITIES, ...topicUnis]) {
+    if (wanted.has(u.name) || wantedSlugs.has(u.slug)) continue;
+    wanted.set(u.name, u);
+    wantedSlugs.add(u.slug);
+  }
   const missing = [...wanted.values()].filter((u) => !uniByName.has(u.name) && !uniSlugs.has(u.slug));
   for (let i = 0; i < missing.length; i += 500) {
-    try { await prisma.university.createMany({ data: missing.slice(i, i + 500) }); }
-    catch (e) { console.error("world universities seed chunk failed", e); }
+    const chunk = missing.slice(i, i + 500);
+    try { await prisma.university.createMany({ data: chunk }); }
+    catch (e) {
+      // سجل واحد متصادم لا يجوز أن يمنع زرع بقية الدفعة: أعد المحاولة فرديًا.
+      console.error("world universities seed chunk failed, retrying individually", e);
+      for (const u of chunk) {
+        await prisma.university.create({ data: u })
+          .catch((err) => console.error("world university create failed", u.slug, err));
+      }
+    }
   }
   if (missing.length) {
     const refreshed = await prisma.university.findMany({ select: { id: true, name: true, slug: true } });

@@ -110,9 +110,8 @@ const COUNTRY_NAME_PREFIX = /^([A-Z]{2}) - /;
  * تُظهر دولتها. الجامعات الجزائرية (بلا بادئة) لا تظهر هنا أبدًا.
  * الترتيب: ترتيب COUNTRY_META أولًا، ثم الرموز غير المعروفة أبجديًا.
  */
-export const getWorldCountries = unstable_cache(
+const getWorldCountriesCached = unstable_cache(
   async (): Promise<Country[]> => {
-    await ensureStaticWorldTopics();
     const universities = await prisma.university.findMany({
       select: { id: true, name: true },
     });
@@ -167,9 +166,21 @@ export const getWorldCountries = unstable_cache(
         fallbackCountry(code),
     );
   },
-  ["world-countries"],
+  // v2: كسر تخزين قائمة قديمة (16 دولة) حُسبت قبل زرع الدول الجديدة؛
+  // مفتاح التخزين لا يتغيّر بتغيّر الكود وحده.
+  ["world-countries-v2"],
   { revalidate: 600, tags: [TOPICS_TAG] },
 );
+
+/**
+ * الزرع خارج التخزين المؤقت: زيارة /world يجب أن تُحفّز زرع الدول
+ * والجامعات الجديدة حتى لو كانت القائمة مخزّنة، وإلا بقيت الدول
+ * الجديدة غائبة حتى انتهاء مدة التخزين.
+ */
+export async function getWorldCountries(): Promise<Country[]> {
+  await ensureStaticWorldTopics();
+  return getWorldCountriesCached();
+}
 
 /** بناء شرط المطابقة من معرّفات جاهزة (لا يلمس قاعدة البيانات) */
 export function buildTopicMatch(
