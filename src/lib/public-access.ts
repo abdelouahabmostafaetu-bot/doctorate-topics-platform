@@ -18,6 +18,14 @@ export function isPublicReadRequest(pathname: string, method: string): boolean {
     pathname === "/contributors" ||
     pathname === "/latex-guide" ||
     pathname === "/coffee" ||
+    pathname === "/world" ||
+    /^\/world\/[^/]+\/?$/.test(pathname) ||
+    pathname === "/dz-news" ||
+    pathname === "/theses" ||
+    pathname === "/competitions" ||
+    /^\/competitions\/.+$/.test(pathname) ||
+    pathname === "/courses" ||
+    pathname === "/review" ||
     /^\/topics\/[^/]+\/?$/.test(pathname) ||
     // واجهة بيانات الموبايل العامة للقراءة فقط (تطبيق أندرويد)
     /^\/api\/mobile\/v1(\/.*)?$/.test(pathname)

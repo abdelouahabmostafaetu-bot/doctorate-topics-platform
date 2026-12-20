@@ -103,6 +103,10 @@ function tooMany(retryAfterSec: number): NextResponse {
   );
 }
 
+// محركات البحث الشرعية: لا تُحجب ولا تُقيَّد بمعدل الاندفاع على الصفحات العامة
+const SEARCH_CRAWLER_UA =
+  /googlebot|bingbot|duckduckbot|yandexbot|baiduspider|applebot|facebookexternalhit|twitterbot|linkedinbot|whatsapp|telegrambot/i;
+
 const authHandler = auth(() => NextResponse.next());
 
 const runAuthHandler = authHandler as unknown as (
@@ -175,12 +179,17 @@ export default async function middleware(req: NextRequest) {
     }
   }
 
-  const burstGate = slidingWindowLimit(`burst:${ip}`, 45, 10_000);
-  if (!burstGate.allowed) {
-    return tooMany(burstGate.retryAfterSec);
+  const isSearchCrawler = SEARCH_CRAWLER_UA.test(ua);
+  const publicRead = isPublicReadRequest(pathname, req.method);
+
+  if (!(isSearchCrawler && publicRead)) {
+    const burstGate = slidingWindowLimit(`burst:${ip}`, 45, 10_000);
+    if (!burstGate.allowed) {
+      return tooMany(burstGate.retryAfterSec);
+    }
   }
 
-  if (pathname.startsWith("/topics")) {
+  if (pathname.startsWith("/topics") && !isSearchCrawler) {
     const topicsGate = slidingWindowLimit(`topics:${ip}`, 60, 60_000);
     if (!topicsGate.allowed) {
       return tooMany(topicsGate.retryAfterSec);
@@ -192,7 +201,14 @@ export default async function middleware(req: NextRequest) {
     }
   }
 
-  // 3) التحقق من الجلسة والصلاحيات
+  // 3) الصفحات العامة للقراءة فقط مفتوحة للزوار ومحركات البحث (SEO):
+  // دون هذا كانت كل صفحة تحوّل الزائر إلى /signin فلا تُفهرس أبدًا.
+  // لا يشمل ذلك أي API أو صفحة إدارة أو وضع الموقع الخاص.
+  if (publicRead && process.env.PRIVATE_SITE_MODE !== "true") {
+    return NextResponse.next();
+  }
+
+  // 4) التحقق من الجلسة والصلاحيات
   return runAuthHandler(req);
 }
 

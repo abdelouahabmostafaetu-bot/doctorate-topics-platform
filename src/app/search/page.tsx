@@ -21,7 +21,12 @@ type SearchParams = {
 type TopicIdRow = { _id: { $oid: string } };
 type CountRow = { n: number };
 
-export const metadata = { title: "المواضيع — منصة مواضيع دكتوراه الرياضيات" };
+export const metadata = {
+  title: "مواضيع مسابقات دكتوراه الرياضيات في الجزائر",
+  description:
+    "ابحث في مواضيع مسابقات الالتحاق بالدكتوراه في الرياضيات بالجزائر حسب الجامعة والتخصص والسنة، مع نصوص التمارين كاملة.",
+  alternates: { canonical: "https://docmathdz.dev/search" },
+};
 const selectClass =
   "max-w-[42vw] cursor-pointer border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground transition focus:border-primary focus:outline-none sm:max-w-[220px]";
 const yearClass =

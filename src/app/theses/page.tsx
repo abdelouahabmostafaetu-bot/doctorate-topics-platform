@@ -8,6 +8,7 @@ import ThesesSearch from "./ThesesSearch";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
+  alternates: { canonical: "https://docmathdz.dev/theses" },
   title: "أطروحات ومذكّرات الرياضيات في الجزائر",
   description:
     "محرّك بحث موحّد لأطروحات ومذكّرات الرياضيات من المستودعات الرقمية للجامعات الجزائرية.",

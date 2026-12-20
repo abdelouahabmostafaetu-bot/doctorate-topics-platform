@@ -17,6 +17,7 @@ import { FeedAnnouncementCard, DzNewsFeedCard } from "@/components/feed-announce
 
 export const dynamic = "force-dynamic";
 export const metadata = {
+  alternates: { canonical: "https://docmathdz.dev/dz-news" },
   title: "إعلانات دكتوراه الرياضيات — الموجز",
   description: "موجز إعلانات مسابقات وتسجيلات ومنح دكتوراه الرياضيات، ببطاقات قصيرة ومواعيد ومصادر رسمية.",
 };

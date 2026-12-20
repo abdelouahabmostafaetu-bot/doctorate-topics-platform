@@ -5,6 +5,7 @@ import { getWorldCountries } from "@/lib/topic-cache";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://docmathdz.dev/world" },
   title: "مواضيع دكتوراه أجنبية — حول العالم",
   description:
     "تصفّح مواضيع امتحانات القبول في دكتوراه الرياضيات حسب الدولة والجامعة والتخصص والسنة.",

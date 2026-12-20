@@ -13,6 +13,7 @@ import { CoursesBrowser } from "@/components/courses/courses-browser";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://docmathdz.dev/courses" },
   title: "دورات الأساتذة المدفوعة — DocMath DZ",
   description:
     "دورات تحضيرية مدفوعة في الرياضيات يقدمها أساتذة مختصون، مع شرح مفصل وتواصل مباشر عبر واتساب وتقييمات الطلبة.",

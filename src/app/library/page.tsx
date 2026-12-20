@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
+  alternates: { canonical: "https://docmathdz.dev/library" },
 	title: "مكتبة الباحث — منصة مواضيع دكتوراه الرياضيات",
 	description:
 		"كتب ومراجع مجانية في الرياضيات مصنّفة حسب التخصص — سجّل الدخول للوصول إلى التحميل.",

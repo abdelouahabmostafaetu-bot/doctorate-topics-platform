@@ -5,6 +5,9 @@ export const revalidate = 3600;
 
 export const metadata = {
   title: "الجامعات — منصة مواضيع دكتوراه الرياضيات",
+  description:
+    "تصفّح مواضيع مسابقات الالتحاق بالدكتوراه في الرياضيات حسب الجامعة الجزائرية والتخصص والسنة.",
+  alternates: { canonical: "https://docmathdz.dev/universities" },
 };
 
 export default async function UniversitiesPage() {

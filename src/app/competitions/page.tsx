@@ -12,6 +12,7 @@ import {
 } from "@/data/world-competitions"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://docmathdz.dev/competitions" },
   title: "مسابقات رياضيات حول العالم",
   description: "ابحث في الأولمبيادات والمسابقات الجامعية ومسابقات النمذجة الرياضية حسب السنة والمستوى والمنطقة واللغة.",
 }
