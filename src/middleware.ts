@@ -76,6 +76,7 @@ function isScraperExemptPath(pathname: string): boolean {
     pathname.startsWith("/api/telegram/") ||
     pathname.startsWith("/api/sndl/") ||
     pathname === "/api/feed-announcements" ||
+    pathname === "/api/feed-topics" ||
     pathname === "/api/topics/official-papers" ||
     pathname.startsWith("/api/premium/agent/") ||
     pathname === "/api/theses/harvest" ||
