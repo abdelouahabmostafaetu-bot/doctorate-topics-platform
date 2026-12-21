@@ -9,6 +9,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { allocateManualLegacyId } from "@/lib/topic-helpers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -178,6 +179,9 @@ export async function POST(req: NextRequest) {
       }
       const topic = await prisma.topic.create({
         data: {
+          // legacyId فريد سالب كما في إنشاء الأدمين اليدوي:
+          // MongoDB لا يقبل أكثر من null واحد في فهرس unique
+          legacyId: await allocateManualLegacyId(),
           slug: item.slug,
           title: item.title,
           examType: item.examType,
