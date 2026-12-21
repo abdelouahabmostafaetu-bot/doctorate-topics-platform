@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
@@ -27,6 +27,22 @@ async function requireAdminSession() {
   return session.user;
 }
 
+// رفع دون متصفح من Muse: ترويسة x-feed-key تطابق FEED_INGEST_KEY
+// (نفس مفتاح إعلانات الموجز، مقارنة ثابتة الزمن، إغلاق كامل إن غاب).
+function feedKeyOk(request: NextRequest): boolean {
+  const secret = process.env.FEED_INGEST_KEY;
+  const given = request.headers.get("x-feed-key") ?? "";
+  if (!secret || !given) return false;
+  const a = createHash("sha256").update(given).digest();
+  const b = createHash("sha256").update(secret).digest();
+  return timingSafeEqual(a, b);
+}
+
+async function authorized(request: NextRequest): Promise<boolean> {
+  if (feedKeyOk(request)) return true;
+  return (await requireAdminSession()) !== null;
+}
+
 function inferMime(file: File): string | null {
   const lowerType = (file.type || "").toLowerCase();
   if (ALLOWED_MIMES.has(lowerType)) return lowerType === "image/jpg" ? "image/jpeg" : lowerType;
@@ -41,8 +57,7 @@ function inferMime(file: File): string | null {
 const INTERNAL_ASSET_PREFIX = "/api/topics/official-assets/";
 
 export async function POST(request: NextRequest) {
-  const admin = await requireAdminSession();
-  if (!admin) {
+  if (!(await authorized(request))) {
     return NextResponse.json({ ok: false, error: "غير مصرح" }, { status: 403 });
   }
 
@@ -158,8 +173,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const admin = await requireAdminSession();
-  if (!admin) {
+  if (!(await authorized(request))) {
     return NextResponse.json({ ok: false, error: "غير مصرح" }, { status: 403 });
   }
 
