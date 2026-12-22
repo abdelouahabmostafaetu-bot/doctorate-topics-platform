@@ -26,11 +26,11 @@ export function CcpBox() {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(value);
       setStatus({ target, state: "copied" });
-      // عدّ النسخ فقط بعد نجاحه، دون جمع هوية المستخدم أو تعطيل زر النسخ.
+      // تسجيل نسخ CCP بالاسم في لوحة الإدارة؛ نسخ Bybit عدّاد إجمالي فقط.
       void fetch("/api/coffee-stat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "copy_count" }),
+        body: JSON.stringify({ type: target === "ccp" ? "copy" : "copy_count" }),
         keepalive: true,
       }).catch(() => {});
     } catch {
