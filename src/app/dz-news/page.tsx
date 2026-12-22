@@ -11,7 +11,13 @@ import {
   sortNewsByExpiry,
 } from "@/lib/dz-news/extract-details";
 import { FEED_ANNOUNCEMENTS } from "@/lib/dz-news/feed-announcements";
-import { listFeedAnnouncements } from "@/lib/dz-news/feed-store";
+import { queryFeedAnnouncements } from "@/lib/dz-news/feed-store";
+import {
+  CATEGORY_KEYWORDS,
+  FEED_CATEGORIES,
+  classifyFeedItem,
+  type FeedCategoryKey,
+} from "@/lib/dz-news/feed-categories";
 import { DzNewsAdminActions } from "@/components/dz-news-admin-actions";
 import { FeedAnnouncementCard, DzNewsFeedCard } from "@/components/feed-announcement-card";
 
@@ -22,46 +28,8 @@ export const metadata = {
   description: "موجز إعلانات مسابقات وتسجيلات ومنح دكتوراه الرياضيات، ببطاقات قصيرة ومواعيد ومصادر رسمية.",
 };
 
-type Params = Promise<{ q?: string; w?: string; kind?: string; cat?: string }>;
+type Params = Promise<{ q?: string; w?: string; kind?: string; cat?: string; page?: string }>;
 
-/** فئات تصفية إعلانات الموجز: رقائق بحث سريعة فوق البطاقات */
-const FEED_CATEGORIES = [
-  { key: "", label: "الكل" },
-  { key: "jobs", label: "توظيف" },
-  { key: "grants", label: "منح دكتوراه" },
-  { key: "competitions", label: "مسابقات دكتوراه" },
-  { key: "conferences", label: "ملتقيات" },
-  { key: "results", label: "نتائج وقوائم" },
-  { key: "master", label: "ماستر وليسانس" },
-  { key: "offers", label: "عروض طلابية" },
-  { key: "articles", label: "مقالات" },
-] as const;
-
-type FeedCategoryKey = (typeof FEED_CATEGORIES)[number]["key"];
-
-/** كلمات مفتاحية لكل فئة تُطابَق مع الصنف والعنوان التمهيدي والعنوان */
-const CATEGORY_KEYWORDS: Record<Exclude<FeedCategoryKey, "">, string[]> = {
-  results: ["قائمة المقبولين", "قائمة الناجحين", "قوائم", "نتائج", "المقبولين", "الناجحين", "résultats", "admis"],
-  jobs: ["توظيف", "أستاذ مساعد", "منصب", "مناصب", "recrutement", "enseignant", "maître assistant"],
-  grants: ["منحة", "منح", "scholarship", "bourse", "burslari", "تمويل دكتوراه"],
-  conferences: ["ملتقى", "ندوة", "مؤتمر", "سمينار", "يوم دراسي", "أيام دراسية", "conference", "seminar", "colloque", "workshop", "rama"],
-  master: ["ماستر", "ليسانس", "master", "licence"],
-  offers: ["عرض", "عروض", "تخفيض", "مجاني للطلبة", "للطلبة", "student offer"],
-  articles: ["مقال", "مقالات", "مجلة", "نشر علمي", "article", "journal"],
-  competitions: ["مسابقة", "مسابقات", "دكتوراه", "تسجيل", "concours", "doctorat", "phd"],
-};
-
-/** تصنيف إعلان واحد في فئة واحدة حسب الأولوية، أو "" إن لم ينتمِ لأي فئة */
-function classifyFeedItem(text: string): FeedCategoryKey {
-  const haystack = text.toLowerCase();
-  const order: Exclude<FeedCategoryKey, "">[] = [
-    "results", "jobs", "grants", "conferences", "master", "offers", "articles", "competitions",
-  ];
-  for (const key of order) {
-    if (CATEGORY_KEYWORDS[key].some((kw) => haystack.includes(kw.toLowerCase()))) return key;
-  }
-  return "";
-}
 const selectCls =
   "max-w-[42vw] cursor-pointer border-0 border-b border-border bg-transparent px-1 py-1 text-xs text-foreground transition focus:border-primary focus:outline-none sm:max-w-[220px]";
 
@@ -75,6 +43,8 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
     ? (p.cat as FeedCategoryKey)
     : "";
   const hasFilters = !!(q || w || p.kind);
+  const FEED_PAGE_SIZE = 30;
+  const feedPage = Math.min(100, Math.max(1, Number.parseInt(p.page || "1", 10) || 1));
 
   const session = await auth().catch(() => null);
   const role = session?.user?.role;
@@ -98,39 +68,39 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
     items = sortNewsByExpiry(await fetchItems());
   } catch {}
 
-  // إعلانات الموجز: من قاعدة البيانات (تُضاف يوميًا عبر API) + الثابتة، دون تكرار
-  let feedItems = FEED_ANNOUNCEMENTS;
-  try {
-    const fromDb = await listFeedAnnouncements(60);
-    const seen = new Set(fromDb.map((x) => `${x.sourceUrl}\n${x.title}`));
-    feedItems = [
-      ...fromDb,
-      ...FEED_ANNOUNCEMENTS.filter(
-        (x) => !seen.has(`${x.sourceUrl}\n${x.title}`),
-      ),
-    ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  } catch {}
-
-  // تصنيف إعلانات الموجز وتصفيتها بالفئة والبحث (العنوان والنص والصنف)
-  const feedClassified = feedItems.map((item) => ({
-    item,
-    categoryKey: classifyFeedItem(`${item.category} ${item.kicker} ${item.title}`),
-  }));
+  // إعلانات الموجز: فرز الفئة والبحث داخل قاعدة البيانات قبل حدّ العرض،
+  // مع عدّادات حقيقية لكل الفئات وزر «تحميل المزيد» تراكمي
+  let visibleFeed = FEED_ANNOUNCEMENTS;
+  let feedTotal = FEED_ANNOUNCEMENTS.length;
   const categoryCounts = new Map<FeedCategoryKey, number>();
-  for (const { categoryKey } of feedClassified) {
-    categoryCounts.set(categoryKey, (categoryCounts.get(categoryKey) ?? 0) + 1);
-  }
-  const qLower = q.toLowerCase();
-  const visibleFeed = feedClassified
-    .filter(({ categoryKey }) => !cat || categoryKey === cat)
-    .filter(
-      ({ item }) =>
-        !qLower ||
-        `${item.title} ${item.body} ${item.kicker} ${item.category} ${item.sourceName}`
-          .toLowerCase()
-          .includes(qLower),
-    )
-    .map(({ item }) => item);
+  try {
+    const res = await queryFeedAnnouncements({
+      category: cat,
+      q,
+      limit: feedPage * FEED_PAGE_SIZE + FEED_ANNOUNCEMENTS.length,
+    });
+    const seen = new Set(res.items.map((x) => `${x.sourceUrl}\n${x.title}`));
+    const qLower = q.toLowerCase();
+    const staticMatching = FEED_ANNOUNCEMENTS.filter(
+      (x) =>
+        !seen.has(`${x.sourceUrl}\n${x.title}`) &&
+        (!cat || classifyFeedItem(`${x.category} ${x.kicker} ${x.title}`) === cat) &&
+        (!qLower ||
+          `${x.title} ${x.body} ${x.kicker} ${x.category} ${x.sourceName}`
+            .toLowerCase()
+            .includes(qLower)),
+    );
+    visibleFeed = [...res.items, ...staticMatching]
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .slice(0, feedPage * FEED_PAGE_SIZE);
+    feedTotal = res.total + staticMatching.length;
+    for (const [k, v] of res.counts) categoryCounts.set(k, v);
+    for (const x of FEED_ANNOUNCEMENTS) {
+      const k = classifyFeedItem(`${x.category} ${x.kicker} ${x.title}`);
+      categoryCounts.set(k, (categoryCounts.get(k) ?? 0) + 1);
+      categoryCounts.set("", (categoryCounts.get("") ?? 0) + 1);
+    }
+  } catch {}
 
   // عند اختيار فئة، تُصفّى إعلانات الجامعات أيضًا بكلمات الفئة نفسها
   const visibleItems = cat
@@ -192,7 +162,7 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
       >
         {FEED_CATEGORIES.map(({ key, label }) => {
           const active = cat === key;
-          const count = key === "" ? feedItems.length : (categoryCounts.get(key) ?? 0);
+          const count = categoryCounts.get(key) ?? 0;
           return (
             <Link
               key={key || "all"}
@@ -226,6 +196,20 @@ export default async function DzNewsPage({ searchParams }: { searchParams: Param
               <FeedAnnouncementCard item={item} />
             </div>
           ))}
+          {visibleFeed.length < feedTotal && (
+            <div id="feed-load-more" className="scroll-mt-24 pt-2 text-center">
+              <Link
+                href={`/dz-news?${new URLSearchParams({
+                  ...(cat ? { cat } : {}),
+                  ...(q ? { q } : {}),
+                  page: String(feedPage + 1),
+                }).toString()}#feed-load-more`}
+                className="inline-block rounded-full border border-border px-6 py-2 text-xs font-semibold text-foreground transition hover:border-primary/60 hover:text-primary"
+              >
+                تحميل المزيد ({visibleFeed.length} من {feedTotal})
+              </Link>
+            </div>
+          )}
         </section>
       ) : (
         (cat || q) && (

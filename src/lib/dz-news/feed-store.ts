@@ -6,6 +6,11 @@
 import { createHash } from "crypto";
 import { MongoClient, ObjectId } from "mongodb";
 import type { FeedAnnouncement } from "./feed-announcements";
+import {
+  CATEGORY_ORDER,
+  feedCategoryFilter,
+  type FeedCategoryKey,
+} from "./feed-categories";
 
 export type FeedAnnouncementDoc = FeedAnnouncement & {
   /** بصمة منع التكرار: sha256(sourceUrl + title) */
@@ -79,6 +84,74 @@ export async function listFeedAnnouncements(
           : undefined,
     id: item.id || String(_id),
   }));
+}
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function mapDoc({ dedupeKey: _d, createdAt: _c, updatedAt: _u, _id, ...item }: FeedAnnouncementDoc & { _id: unknown }): FeedAnnouncement {
+  return {
+    ...item,
+    imageUrls: item.imageUrls?.length
+      ? item.imageUrls.slice(0, 2)
+      : item.imageUrl
+        ? [item.imageUrl]
+        : undefined,
+    id: item.id || String(_id),
+  };
+}
+
+/**
+ * إعلانات الموجز بفرز الفئة والبحث داخل MongoDB قبل حدّ العرض،
+ * مع العدد الحقيقي الكلي وعدّادات كل فئة (لا نافذة أحدث 60 فقط).
+ */
+export async function queryFeedAnnouncements(opts: {
+  category?: FeedCategoryKey;
+  q?: string;
+  limit?: number;
+}): Promise<{
+  items: FeedAnnouncement[];
+  total: number;
+  counts: Map<FeedCategoryKey, number>;
+}> {
+  const col = await feedCol();
+  const category = opts.category ?? "";
+  const q = (opts.q ?? "").trim();
+  const searchFilter: Record<string, unknown> = q
+    ? {
+        $or: ["title", "body", "kicker", "category", "sourceName"].map((f) => ({
+          [f]: { $regex: escapeRegex(q), $options: "i" },
+        })),
+      }
+    : {};
+  const filter: Record<string, unknown> = {
+    $and: [feedCategoryFilter(category), searchFilter].filter(
+      (f) => Object.keys(f).length > 0,
+    ),
+  };
+  const effectiveFilter = (filter.$and as unknown[]).length ? filter : {};
+
+  const [docs, total, countEntries] = await Promise.all([
+    col
+      .find(effectiveFilter)
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(opts.limit ?? 30)
+      .toArray(),
+    col.countDocuments(effectiveFilter),
+    Promise.all(
+      CATEGORY_ORDER.map(async (key) => {
+        const f = {
+          $and: [feedCategoryFilter(key), searchFilter].filter(
+            (x) => Object.keys(x).length > 0,
+          ),
+        };
+        return [key, await col.countDocuments(f)] as const;
+      }),
+    ),
+  ]);
+
+  const counts = new Map<FeedCategoryKey, number>(countEntries);
+  counts.set("", q ? await col.countDocuments(searchFilter) : await col.countDocuments({}));
+  return { items: docs.map(mapDoc), total, counts };
 }
 
 /** حذف إعلان واحد بمعرّفه؛ يعيد true إن حُذف فعلًا */
