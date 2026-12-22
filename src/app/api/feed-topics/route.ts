@@ -6,10 +6,12 @@
 // يرفض slug موجودًا أصلًا (لا تكرار ولا استبدال صامت).
 
 import { createHash, timingSafeEqual } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { allocateManualLegacyId } from "@/lib/topic-helpers";
+import { deleteFile } from "@/lib/storage";
+import { TOPICS_TAG } from "@/lib/topic-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -268,4 +270,36 @@ export async function PATCH(req: NextRequest) {
   });
   revalidatePath(`/topics/${slug}`);
   return NextResponse.json({ ok: true, slug, problemNumber, replacements: 1 });
+}
+
+// DELETE { slugs: [...] } — حذف نسخ مكررة مؤكدة فقط، بمفتاح الموجز.
+// ينظف ملفات التخزين وأصول الورقة الرسمية كما في إجراء الأدمين.
+export async function DELETE(req: NextRequest) {
+  if (!feedKeyOk(req))
+    return NextResponse.json({ ok: false, error: "غير مصرح" }, { status: 403 });
+  let payload: unknown;
+  try { payload = await req.json(); } catch {
+    return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
+  }
+  const slugs = (payload as { slugs?: unknown })?.slugs;
+  if (!Array.isArray(slugs) || slugs.length === 0 || slugs.length > 40 ||
+      slugs.some((s) => typeof s !== "string" || !SLUG_RE.test(s)))
+    return NextResponse.json({ ok: false, error: "slugs must be 1..40 valid slugs" }, { status: 400 });
+  const deleted: string[] = []; const errors: string[] = [];
+  for (const slug of slugs as string[]) {
+    try {
+      const topic = await prisma.topic.findUnique({ where: { slug } });
+      if (!topic) { errors.push(`not found: ${slug}`); continue; }
+      await Promise.all(topic.files
+        .filter((f) => !f.url.startsWith("/api/topics/official-assets/"))
+        .map((f) => deleteFile(f.url)));
+      await prisma.topicOfficialAsset.deleteMany({ where: { topicId: topic.id } });
+      await prisma.topic.delete({ where: { id: topic.id } });
+      revalidatePath(`/topics/${slug}`);
+      deleted.push(slug);
+    } catch (e) { errors.push(`delete failed: ${slug}: ${e instanceof Error ? e.message.slice(0,200) : "unknown"}`); }
+  }
+  revalidateTag(TOPICS_TAG); revalidatePath("/"); revalidatePath("/search");
+  return NextResponse.json({ ok: errors.length === 0, deleted, errors },
+    { status: errors.length ? (deleted.length ? 207 : 400) : 200 });
 }
