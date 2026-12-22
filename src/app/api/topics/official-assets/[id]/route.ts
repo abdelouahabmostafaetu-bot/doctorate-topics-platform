@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -10,8 +11,18 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const session = await auth();
-  if (!session?.user?.id) {
+  // أرشفة دون متصفح: x-feed-key نفس مفتاح الرفع، مقارنة ثابتة الزمن.
+  const secret = process.env.FEED_INGEST_KEY;
+  const given = request.headers.get("x-feed-key") ?? "";
+  const feedKeyOk =
+    !!secret &&
+    !!given &&
+    timingSafeEqual(
+      createHash("sha256").update(given).digest(),
+      createHash("sha256").update(secret).digest(),
+    );
+  const session = feedKeyOk ? null : await auth();
+  if (!feedKeyOk && !session?.user?.id) {
     return new NextResponse(null, { status: 401 });
   }
   const { id } = await params;
