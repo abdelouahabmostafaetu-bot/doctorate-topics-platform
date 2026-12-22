@@ -149,6 +149,18 @@ export default async function middleware(req: NextRequest) {
       : NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // أرشفة Muse دون متصفح: مفتاح التغذية الصحيح يتجاوز حدود المعدل
+  // لصفحات المواضيع وصور الأوراق الرسمية فقط.
+  const feedKey = process.env.FEED_INGEST_KEY;
+  if (
+    feedKey &&
+    req.headers.get("x-feed-key") === feedKey &&
+    (pathname.startsWith("/topics") ||
+      pathname.startsWith("/api/topics/official-assets/"))
+  ) {
+    return NextResponse.next();
+  }
+
   const ua = (req.headers.get("user-agent") ?? "").trim();
   const ip = extractClientIp(req.headers);
 
