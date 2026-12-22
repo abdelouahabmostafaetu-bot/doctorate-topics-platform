@@ -453,7 +453,10 @@ export async function listCoursesWithStats(options: {
       ratingsCount,
       myRating,
       imageUrl:
-        FEATURED_COURSES.find((f) => f.slug === c.slug)?.imageUrl ?? null,
+        c.slug === "تحضير-لمسابقة-الدكتوراه-في-الرياضيات-gjj15"
+          ? "/courses/abd-elmalek-khadraoui.svg"
+          : (FEATURED_COURSES.find((f) => f.slug === c.slug)?.imageUrl ??
+            null),
     };
   });
   // إن نجح الزرع فالدورتان تأتيان من قاعدة البيانات بإعجاباتهما الحقيقية،
