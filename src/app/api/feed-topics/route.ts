@@ -217,3 +217,55 @@ export async function POST(req: NextRequest) {
     { status: errors.length ? (created.length ? 207 : 400) : 200 },
   );
 }
+
+// PATCH { slug, problemNumber, find, replace } — تصحيح خطأ نسخ واحد
+// في نص تمرين، بمفتاح الموجز نفسه. استبدال حرفي دقيق: يرفض إن لم
+// يوجد النص أو وُجد أكثر من مرة في التمرين المحدد، فلا تعديل صامت
+// ولا واسع. يعيد عدد الاستبدالات (1 دائمًا عند النجاح).
+export async function PATCH(req: NextRequest) {
+  if (!feedKeyOk(req))
+    return NextResponse.json({ ok: false, error: "غير مصرح" }, { status: 403 });
+
+  let payload: unknown;
+  try {
+    payload = await req.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
+  }
+  const r = (payload ?? {}) as Record<string, unknown>;
+  const slug = cleanStr(r.slug, 200);
+  const problemNumber = cleanInt(r.problemNumber);
+  const find = typeof r.find === "string" ? r.find : "";
+  const replace = typeof r.replace === "string" ? r.replace : "";
+  if (!SLUG_RE.test(slug) || !problemNumber || !find || find.length > 2000 || replace.length > 2000 || find === replace)
+    return NextResponse.json({ ok: false, error: "slug/problemNumber/find/replace invalid" }, { status: 400 });
+
+  const topic = await prisma.topic.findUnique({
+    where: { slug },
+    select: { id: true, problems: true },
+  });
+  if (!topic)
+    return NextResponse.json({ ok: false, error: "topic not found" }, { status: 404 });
+
+  const problems = topic.problems ?? [];
+  const idx = problems.findIndex((p) => p.problemNumber === problemNumber);
+  if (idx < 0)
+    return NextResponse.json({ ok: false, error: "problem not found" }, { status: 404 });
+  const statement = problems[idx].statement ?? "";
+  const occurrences = statement.split(find).length - 1;
+  if (occurrences !== 1)
+    return NextResponse.json(
+      { ok: false, error: `find occurs ${occurrences} times, expected exactly 1` },
+      { status: 409 },
+    );
+
+  const updated = problems.map((p, i) =>
+    i === idx ? { ...p, statement: statement.replace(find, replace) } : p,
+  );
+  await prisma.topic.update({
+    where: { id: topic.id },
+    data: { problems: updated },
+  });
+  revalidatePath(`/topics/${slug}`);
+  return NextResponse.json({ ok: true, slug, problemNumber, replacements: 1 });
+}
