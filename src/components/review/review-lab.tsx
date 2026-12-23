@@ -7,6 +7,8 @@ import {
   backtest,
   buildReviewStats,
   buildSpecialtyWeights,
+  buildExercisePatterns,
+  competitionTiming,
   buildYearStats,
   countTopicExercises,
   examTags,
@@ -31,6 +33,7 @@ const trendLabel: Record<Trend, string> = {
 const tabs = [
   ["outlook", "الاستشراف"],
   ["heatmap", "عبر السنوات"],
+  ["patterns", "الأنماط"],
   ["network", "العلاقات"],
   ["exams", "الامتحانات"],
 ] as const;
@@ -385,6 +388,50 @@ function Exams({ exams }: { exams: ReviewExam[] }) {
   );
 }
 
+function Patterns({ exams }: { exams: ReviewExam[] }) {
+  const [limit, setLimit] = useState(20);
+  const patterns = useMemo(() => buildExercisePatterns(exams), [exams]);
+  if (patterns.length === 0) {
+    return <p className={note}>لا توجد تمارين موسومة لتجميع أنماطها.</p>;
+  }
+  return (
+    <>
+      <p className={note}>
+        النمط هو مجموعة وسوم التمرين: تتجمع التمارين المتشابهة بالمعنى ولو اختلف نصها،
+        فالتحليل على النمط لا على النص. درجة الأولوية شفافة: 70 × حصة النمط من التمارين الموسومة
+        + 30 × حداثته (تنخفض إلى النصف كل 3 سنوات منذ آخر ظهور).
+      </p>
+      <ol className="mt-3 divide-y">
+        {patterns.slice(0, limit).map((pattern, index) => (
+          <li key={pattern.key} className="py-3">
+            <span className="flex items-center gap-3">
+              <span className="w-5 shrink-0 text-center text-xs font-bold text-primary">{index + 1}</span>
+              <span className="flex min-w-0 flex-1 flex-wrap gap-1">
+                {pattern.labels.map((label) => (
+                  <bdi key={label} className="rounded-md bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">{label}</bdi>
+                ))}
+              </span>
+              <span className="w-7 shrink-0 text-end text-sm font-bold text-primary">{pattern.priority}</span>
+            </span>
+            <span aria-hidden className="ms-8 mt-2 block h-1 overflow-hidden rounded-full bg-secondary">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${pattern.priority}%` }} />
+            </span>
+            <span className="ms-8 mt-1 block text-[11px] text-muted-foreground">
+              {pattern.exercises} تمرينًا في {pattern.exams} امتحانات · ظهر في {pattern.years.join("، ")}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {limit < patterns.length && (
+        <button type="button" onClick={() => setLimit((value) => value + 20)}
+          className="mt-3 rounded-full border px-4 py-1 text-xs hover:border-primary">
+          عرض المزيد ({patterns.length - limit})
+        </button>
+      )}
+    </>
+  );
+}
+
 /**
  * نظرة عامة على الجامعة كلها، على فكرة EZCrack:
  * وزن كل تخصص، الأكثر تكرارًا، وتوزيع الامتحانات على السنوات.
@@ -486,6 +533,22 @@ function Overview({
           </li>
         ))}
       </ul>
+      {(() => {
+        const timing = competitionTiming(exams);
+        return (
+          <>
+            <h3 className="mt-4 text-xs font-bold">🗓️ توقيت فتح المسابقة</h3>
+            <p className="mt-1 text-xs leading-6">
+              سنوات المسابقات المنشورة: {timing.years.join("، ")}.
+              {timing.medianGap != null && (
+                <> الفاصل الوسيط بينها <b className="text-primary">{timing.medianGap}</b> سنة،
+                فيُقدَّر الفتح القادم حوالي <b className="text-primary">{timing.predictedYear}</b>.</>
+              )}
+            </p>
+            <p className={note}>تقدير من تاريخ المواضيع المنشورة في المنصة فقط، وليس إعلانًا رسميًا؛ الشهر غير مسجل في البيانات، فلا يُعرف موعد أدق من السنة.</p>
+          </>
+        );
+      })()}
     </section>
   );
 }
@@ -540,7 +603,9 @@ export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
 
       {/* المفتاح يعيد ضبط الاختيارات عند تغيير المسابقة */}
       <div key={group.id} className="mt-4">
-        {tab === "exams" ? (
+        {tab === "patterns" ? (
+          <Patterns exams={group.exams} />
+        ) : tab === "exams" ? (
           <Exams exams={group.exams} />
         ) : tab === "outlook" ? (
           <Outlook exams={group.exams} />

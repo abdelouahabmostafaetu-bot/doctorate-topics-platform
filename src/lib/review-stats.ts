@@ -278,3 +278,100 @@ export function topicLinks(topics: ReviewTopic[]) {
   });
   return links.sort((a, b) => b.jaccard - a.jaccard);
 }
+
+export type ExercisePattern = {
+  key: string;
+  /** وسوم النمط كما تظهر للمستخدم */
+  labels: string[];
+  exercises: number;
+  exams: number;
+  years: number[];
+  lastYear: number;
+  /**
+   * درجة أولوية تاريخية شفافة (0–100):
+   * 70 × حصة النمط من التمارين الموسومة + 30 × حداثته
+   * (الحداثة تنخفض إلى النصف كل 3 سنوات منذ آخر ظهور).
+   */
+  priority: number;
+};
+
+/**
+ * تجميع التمارين المتشابهة بالمعنى (QPredict/PaperSense/PYQ Patterns):
+ * النمط هو مجموعة وسوم التمرين بعد توحيدها، فتتجمع التمارين ذات
+ * المعنى الواحد ولو اختلف نصها، والتحليل على النمط لا على النص.
+ */
+export function buildExercisePatterns(exams: ReviewExam[]): ExercisePattern[] {
+  const byKey = new Map<string, { labels: string[]; exercises: number; slugs: Set<string>; years: Set<number> }>();
+  let taggedExercises = 0;
+  for (const exam of exams) {
+    for (const problem of exam.problems) {
+      const tags = new Map<string, string>();
+      for (const raw of problem.tags) {
+        const { key, label } = normalizeReviewTopic(raw);
+        if (label && !tags.has(key)) tags.set(key, label);
+      }
+      if (tags.size === 0) continue;
+      taggedExercises += 1;
+      const keys = [...tags.keys()].sort();
+      const key = keys.join("|");
+      const entry = byKey.get(key) ?? {
+        labels: keys.map((item) => tags.get(item)!),
+        exercises: 0,
+        slugs: new Set<string>(),
+        years: new Set<number>(),
+      };
+      entry.exercises += 1;
+      entry.slugs.add(exam.slug);
+      entry.years.add(exam.year);
+      byKey.set(key, entry);
+    }
+  }
+  const latest = Math.max(0, ...exams.map((exam) => exam.year));
+  return [...byKey]
+    .map(([key, entry]) => {
+      const years = [...entry.years].sort((a, b) => a - b);
+      const lastYear = years[years.length - 1];
+      const share = taggedExercises ? entry.exercises / taggedExercises : 0;
+      const recency = 0.5 ** ((latest - lastYear) / HALF_LIFE_YEARS);
+      return {
+        key,
+        labels: entry.labels,
+        exercises: entry.exercises,
+        exams: entry.slugs.size,
+        years,
+        lastYear,
+        priority: Math.round(70 * share + 30 * recency),
+      };
+    })
+    .sort((a, b) => b.priority - a.priority || b.exercises - a.exercises);
+}
+
+export type CompetitionTiming = {
+  years: number[];
+  /** الفواصل بين سنوات المسابقات المتتالية */
+  gaps: number[];
+  medianGap: number | null;
+  lastYear: number;
+  /** تقدير السنة القادمة: آخر سنة + الفاصل الوسيط */
+  predictedYear: number | null;
+};
+
+/** توقيت فتح المسابقة من سنوات المواضيع المنشورة فقط */
+export function competitionTiming(exams: ReviewExam[]): CompetitionTiming {
+  const years = [...new Set(exams.map((exam) => exam.year))].sort((a, b) => a - b);
+  const gaps = years.slice(1).map((year, i) => year - years[i]);
+  const sorted = [...gaps].sort((a, b) => a - b);
+  const medianGap = sorted.length
+    ? sorted.length % 2
+      ? sorted[(sorted.length - 1) / 2]
+      : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
+    : null;
+  const lastYear = years[years.length - 1] ?? 0;
+  return {
+    years,
+    gaps,
+    medianGap,
+    lastYear,
+    predictedYear: medianGap ? Math.round(lastYear + medianGap) : null,
+  };
+}
