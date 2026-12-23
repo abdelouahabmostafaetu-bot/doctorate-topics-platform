@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import {
   backtest,
   buildReviewStats,
+  buildSpecialtyWeights,
   buildYearStats,
   countTopicExercises,
   examTags,
@@ -342,6 +343,111 @@ function Exams({ exams }: { exams: ReviewExam[] }) {
   );
 }
 
+/**
+ * نظرة عامة على الجامعة كلها، على فكرة EZCrack:
+ * وزن كل تخصص، الأكثر تكرارًا، وتوزيع الامتحانات على السنوات.
+ */
+function Overview({
+  exams,
+  activeGroupId,
+  onSelect,
+}: {
+  exams: ReviewExam[];
+  activeGroupId: string;
+  onSelect: (id: string) => void;
+}) {
+  const weights = useMemo(() => buildSpecialtyWeights(exams), [exams]);
+  const overall = useMemo(() => buildReviewStats(exams), [exams]);
+  const years = useMemo(() => buildYearStats(exams), [exams]);
+  const maxYear = Math.max(1, ...years.map((row) => row.exams.length));
+  const exercises = exams.reduce((n, exam) => n + exam.problems.length, 0);
+  const cards: Array<[string, string]> = [
+    ["الامتحانات", String(exams.length)],
+    ["الموسومة", String(overall.taggedCount)],
+    ["التمارين المسجلة", String(exercises)],
+    ["المسابقات والتخصصات", String(weights.length)],
+  ];
+
+  return (
+    <section aria-label="نظرة عامة على الجامعة" className="rounded-lg border bg-card p-3">
+      <h2 className="text-xs font-bold">⚖️ وزن التخصصات والأكثر تكرارًا</h2>
+
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {cards.map(([label, value]) => (
+          <div key={label} className="rounded-md bg-secondary px-3 py-2 text-center">
+            <p className="text-base font-bold text-primary">{value}</p>
+            <p className="text-[10px] text-muted-foreground">{label}</p>
+          </div>
+        ))}
+      </div>
+
+      <ol className="mt-3 divide-y">
+        {weights.map((row) => (
+          <li key={row.id}>
+            <button
+              type="button"
+              aria-pressed={row.id === activeGroupId}
+              onClick={() => onSelect(row.id)}
+              className={`block w-full py-2 text-start transition hover:text-primary ${row.id === activeGroupId ? "text-primary" : ""}`}
+            >
+              <span className="flex items-center gap-3">
+                <span className="min-w-0 flex-1 break-words text-xs font-medium">{row.name}</span>
+                <span className="shrink-0 text-[11px] text-muted-foreground">
+                  {row.exams} امتحانًا · {row.exercises} تمرينًا · {row.firstYear}–{row.lastYear}
+                </span>
+                <span className="w-10 shrink-0 text-end text-sm font-bold text-primary">{row.share}%</span>
+              </span>
+              <span aria-hidden className="mt-1.5 block h-1 overflow-hidden rounded-full bg-secondary">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${row.share}%` }} />
+              </span>
+              {row.topTopic && (
+                <span className="mt-1 block text-[11px] text-muted-foreground">
+                  الأكثر تكرارًا فيها: <bdi>{row.topTopic}</bdi> ({row.topTopicExams} من {row.tagged} موسومة)
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className={note}>الوزن حصة كل مسابقة من امتحانات هذه الجامعة المنشورة في المنصة. اضغط على تخصص لعرض تحليله وحده بالأسفل.</p>
+
+      {overall.topics.length > 0 && (
+        <>
+          <h3 className="mt-4 text-xs font-bold">🔁 الأكثر تكرارًا في الجامعة كلها</h3>
+          <ol className="mt-1 divide-y">
+            {overall.topics.slice(0, 8).map((topic, index) => (
+              <li key={topic.key} className="flex items-center gap-3 py-2">
+                <span className="w-5 shrink-0 text-center text-xs font-bold text-primary">{index + 1}</span>
+                <span className="min-w-0 flex-1 break-words text-xs font-medium"><bdi>{topic.label}</bdi></span>
+                <span className="shrink-0 text-[11px] text-muted-foreground">
+                  {topic.exams.length} من {overall.taggedCount} موسومة · آخر ظهور {topic.years[topic.years.length - 1]}
+                </span>
+                <span className="w-10 shrink-0 text-end text-sm font-bold text-primary">{topic.percent}%</span>
+              </li>
+            ))}
+          </ol>
+          <p className={note}>يجمع العامة والتخصصات معًا، فهو للاسترشاد العام؛ الترتيب الأدق داخل كل تخصص في تبويب الاستشراف.</p>
+        </>
+      )}
+
+      <h3 className="mt-4 text-xs font-bold">📅 توزيع الامتحانات على السنوات</h3>
+      <ul className="mt-2 space-y-1">
+        {years.map((row) => (
+          <li key={row.year} className="flex items-center gap-3 text-[11px]">
+            <span className="w-11 shrink-0 text-center font-bold text-primary">{row.year}</span>
+            <span aria-hidden className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${(row.exams.length / maxYear) * 100}%` }} />
+            </span>
+            <span className="shrink-0 text-muted-foreground">
+              {row.exams.length} (عامة {row.general} · تخصص {row.specialty} · موسومة {row.tagged})
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** مختبر التحليل لجامعة واحدة: العام وكل تخصص على حدة */
 export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
   const groups = useMemo(() => {
@@ -363,7 +469,9 @@ export function ReviewLab({ exams }: { exams: ReviewExam[] }) {
 
   return (
     <div className="mt-4">
-      <div className="flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="المسابقة">
+      <Overview exams={exams} activeGroupId={group.id} onSelect={setGroupId} />
+
+      <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="المسابقة">
         {groups.map((item) => (
           <button key={item.id} type="button" aria-pressed={item.id === group.id}
             onClick={() => setGroupId(item.id)} className={pill(item.id === group.id)}>

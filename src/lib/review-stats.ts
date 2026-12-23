@@ -122,6 +122,56 @@ export function buildYearStats(exams: ReviewExam[]) {
     });
 }
 
+export type SpecialtyWeight = {
+  /** معرّف المجموعة كما في واجهة المراجعة: general أو s:<اسم التخصص> */
+  id: string;
+  name: string;
+  exams: number;
+  /** حصة المجموعة من كل امتحانات الجامعة بالنسبة المئوية */
+  share: number;
+  exercises: number;
+  tagged: number;
+  firstYear: number;
+  lastYear: number;
+  /** أكثر موضوع تكرارًا داخل المجموعة، إن وُجد وسم */
+  topTopic: string | null;
+  topTopicExams: number;
+};
+
+/**
+ * وزن كل مسابقة (عامة وكل تخصص) داخل جامعة واحدة، على فكرة EZCrack:
+ * الحصة من الامتحانات، عدد التمارين المسجلة، وأكثر موضوع يتكرر فيها.
+ * مرتبة من الأكبر حصة إلى الأصغر.
+ */
+export function buildSpecialtyWeights(exams: ReviewExam[]): SpecialtyWeight[] {
+  const groups = new Map<string, { name: string; list: ReviewExam[] }>();
+  for (const exam of exams) {
+    const id = exam.examType === "general" ? "general" : `s:${exam.specialtyName}`;
+    const name = exam.examType === "general" ? "المسابقة العامة" : exam.specialtyName;
+    const group = groups.get(id) ?? { name, list: [] };
+    group.list.push(exam);
+    groups.set(id, group);
+  }
+  return [...groups]
+    .map(([id, { name, list }]) => {
+      const stats = buildReviewStats(list);
+      const years = list.map((exam) => exam.year);
+      return {
+        id,
+        name,
+        exams: list.length,
+        share: exams.length ? Math.round((list.length / exams.length) * 100) : 0,
+        exercises: list.reduce((n, exam) => n + exam.problems.length, 0),
+        tagged: stats.taggedCount,
+        firstYear: Math.min(...years),
+        lastYear: Math.max(...years),
+        topTopic: stats.topics[0]?.label ?? null,
+        topTopicExams: stats.topics[0]?.exams.length ?? 0,
+      };
+    })
+    .sort((a, b) => b.exams - a.exams || b.exercises - a.exercises || a.name.localeCompare(b.name, "ar"));
+}
+
 // ===== النموذج الاستشرافي =====
 
 export const HALF_LIFE_YEARS = 3;
