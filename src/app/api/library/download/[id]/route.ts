@@ -11,6 +11,22 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
+// رابط عرض Appwrite يفتح الملف داخل المتصفح (inline)؛ نقطة download
+// نفسها تردّ Content-Disposition: attachment فينزّل الملف مباشرة باسمه.
+function appwriteDownloadUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw);
+    if (
+      /(^|\.)cloud\.appwrite\.io$/.test(url.hostname) &&
+      /\/storage\/buckets\/[^/]+\/files\/[^/]+\/view$/.test(url.pathname)
+    ) {
+      url.pathname = url.pathname.replace(/\/view$/, "/download");
+      return url.toString();
+    }
+  } catch {}
+  return null;
+}
+
 function signInRedirect(req: Request) {
   const url = new URL("/signin", req.url);
   const destination = new URL(req.url);
@@ -33,6 +49,10 @@ export async function GET(req: Request, { params }: Ctx) {
     .catch(() => null);
   if (!book?.downloadUrl) {
     return NextResponse.json({ error: "الكتاب غير موجود." }, { status: 404 });
+  }
+  const appwriteDownload = appwriteDownloadUrl(book.downloadUrl);
+  if (appwriteDownload) {
+    return new NextResponse(null, { status: 302, headers: { Location: appwriteDownload } });
   }
   if (libraryAssetIdFromUrl(book.downloadUrl)) {
     return new NextResponse(null, { status: 302, headers: { Location: book.downloadUrl } });
