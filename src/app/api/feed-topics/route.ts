@@ -50,6 +50,7 @@ type TopicInput = {
   examType: "general" | "specialty";
   year: number;
   universitySlug: string;
+  university?: { name: string; nameAr: string };
   specialtySlug: string;
   source: string;
   examNumber: number | null;
@@ -67,6 +68,16 @@ function validate(raw: unknown): TopicInput | string {
   const examType = r.examType;
   const year = cleanInt(r.year);
   const universitySlug = cleanStr(r.universitySlug, 120);
+  const universityRaw =
+    r.university && typeof r.university === "object"
+      ? (r.university as Record<string, unknown>)
+      : null;
+  const university = universityRaw
+    ? {
+        name: cleanStr(universityRaw.name, 200),
+        nameAr: cleanStr(universityRaw.nameAr, 200),
+      }
+    : undefined;
   const specialtySlug = cleanStr(r.specialtySlug, 120);
   const source = cleanStr(r.source, 2000);
   if (!SLUG_RE.test(slug)) return "slug invalid";
@@ -76,6 +87,9 @@ function validate(raw: unknown): TopicInput | string {
   if (!year || year < 1990 || year > 2100) return "year invalid";
   if (!universitySlug || !specialtySlug)
     return "universitySlug/specialtySlug missing";
+  if (!SLUG_RE.test(universitySlug)) return "universitySlug invalid";
+  if (university && (!university.name || !university.nameAr))
+    return "university name/nameAr missing";
   if (!source) return "source missing";
 
   let examDate: Date | null = null;
@@ -113,6 +127,7 @@ function validate(raw: unknown): TopicInput | string {
     examType,
     year,
     universitySlug,
+    university,
     specialtySlug,
     source,
     examNumber: cleanInt(r.examNumber),
@@ -163,10 +178,21 @@ export async function POST(req: NextRequest) {
         errors.push(`duplicate slug: ${item.slug}`);
         continue;
       }
-      const university = await prisma.university.findUnique({
+      let university = await prisma.university.findUnique({
         where: { slug: item.universitySlug },
         select: { id: true },
       });
+      if (!university && item.university) {
+        // تسجيل جامعة جديدة صراحةً بأمر المالك، بنفس مفتاح الموجز.
+        university = await prisma.university.create({
+          data: {
+            name: item.university.name,
+            nameAr: item.university.nameAr,
+            slug: item.universitySlug,
+          },
+          select: { id: true },
+        });
+      }
       if (!university) {
         errors.push(`university not found: ${item.universitySlug}`);
         continue;
