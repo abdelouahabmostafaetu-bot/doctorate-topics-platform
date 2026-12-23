@@ -70,8 +70,24 @@ function ExamLinks({ exams }: { exams: ReviewExam[] }) {
   );
 }
 
+/** ثقة التقدير من حجم العينة وعرض فترة ويلسون (فكرة Clarify) */
+function confidenceLabel(taggedCount: number, low: number, high: number) {
+  const width = high - low;
+  if (taggedCount >= 20 && width <= 35) return "ثقة عالية";
+  if (taggedCount >= 8 && width <= 55) return "ثقة متوسطة";
+  return "ثقة ضعيفة";
+}
+
+const horizons = [
+  [7, "أسبوع", 5],
+  [30, "شهر", 10],
+  [90, "3 أشهر", 20],
+  [180, "أكثر", 40],
+] as const;
+
 function Outlook({ exams }: { exams: ReviewExam[] }) {
   const [limit, setLimit] = useState(20);
+  const [horizon, setHorizon] = useState<number>(30);
   const stats = useMemo(() => buildReviewStats(exams), [exams]);
   const test = useMemo(() => backtest(exams), [exams]);
   const scores = useMemo(() => outlookScores(exams), [exams]);
@@ -105,7 +121,33 @@ function Outlook({ exams }: { exams: ReviewExam[] }) {
         )}
       </div>}
       {!stats.enough && <p className={note}>البيانات غير كافية لعرض مؤشر أو اتجاه موثوق؛ تظهر الأعداد الوصفية فقط.</p>}
-      <p className={note}>كل المواضيع المسجلة ({ranked.length})، بما فيها التي ظهرت مرة واحدة.</p>
+      {stats.enough && (() => {
+        const focus = horizons.find(([days]) => days === horizon)?.[2] ?? 10;
+        const top = ranked.slice(0, focus);
+        const covered = exams.filter((exam) =>
+          top.some((topic) => topic.exams.some((item) => item.slug === exam.slug)),
+        ).length;
+        const coverage = stats.taggedCount ? Math.round((covered / stats.taggedCount) * 100) : 0;
+        return (
+          <div className="mt-3 rounded-lg border bg-card p-3">
+            <p className="text-xs font-bold">⏳ الأولوية حسب الوقت المتبقي</p>
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="الوقت المتبقي">
+              {horizons.map(([days, label]) => (
+                <button key={days} type="button" aria-pressed={horizon === days}
+                  onClick={() => setHorizon(days)} className={pill(horizon === days)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs leading-6">
+              ركّز على أول <b className="text-primary">{top.length}</b> موضوعًا في الترتيب بالأسفل؛
+              واحد منها على الأقل ظهر في <b className="text-primary">{coverage}%</b> من الامتحانات الموسومة السابقة.
+              كلما قلّ الوقت، ضاق التركيز على الأعلى احتمالًا.
+            </p>
+          </div>
+        );
+      })()}
+      <p className={note}>كل المواضيع المسجلة ({ranked.length}) مرتبة باحتمال الظهور، بما فيها التي ظهرت مرة واحدة. الدليل تحت كل موضوع.</p>
       <ol className="mt-3 divide-y">
         {ranked.slice(0, limit).map((topic, index) => {
           const score = Math.round((scores.get(topic.key) ?? 0) * 100);
@@ -127,7 +169,7 @@ function Outlook({ exams }: { exams: ReviewExam[] }) {
                     <span className="block h-full rounded-full bg-primary" style={{ width: `${score}%` }} />
                   </span>}
                   <span className="ms-8 mt-1 block text-[11px] text-muted-foreground">
-                    {topic.exams.length} من {stats.taggedCount} امتحانات موسومة{stats.enough && ` (${topic.percent}%، فترة تقريبية ${topic.low}–${topic.high}%)`} · {exercises} تمارين موسومة · آخر ظهور {topic.years[topic.years.length - 1]}
+                    الدليل: {topic.exams.length} من {stats.taggedCount} امتحانات موسومة{stats.enough && ` (${topic.percent}%، فترة تقريبية ${topic.low}–${topic.high}%، ${confidenceLabel(stats.taggedCount, topic.low, topic.high)})`} · ظهر في {topic.years.length} سنوات · {exercises} تمارين موسومة · آخر ظهور {topic.years[topic.years.length - 1]}
                   </span>
                 </summary>
                 <div className="ms-8 mt-1">
