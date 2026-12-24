@@ -2,6 +2,7 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getAnalytics } from "@/lib/analytics/store";
+import { algeriaDay } from "@/lib/analytics/calculations";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,10 @@ export default async function AdminOverviewPage() {
   const session = await auth();
   const isSuper = session?.user?.role === "SUPER_ADMIN";
 
+  // آخر ٣٠ يومًا بتوقيت الجزائر (UTC+1 دون توقيت صيفي)، شاملًا اليوم
+  const todayAlgeria = algeriaDay(new Date());
+  const chartStart = new Date(Date.parse(`${todayAlgeria}T00:00:00+01:00`) - 29 * 86_400_000);
+
   const [
     topicCount,
     uniCount,
@@ -33,6 +38,7 @@ export default async function AdminOverviewPage() {
     analytics,
     logins,
     online,
+    newUserDates,
   ] = await Promise.all([
     prisma.topic.count(),
     prisma.university.count(),
@@ -54,7 +60,29 @@ export default async function AdminOverviewPage() {
     isSuper ? getAnalytics().catch(() => null) : Promise.resolve(null),
     isSuper ? prisma.user.aggregate({ _sum: { loginCount: true } }).then((r) => r._sum.loginCount ?? 0).catch(() => null) : Promise.resolve(null),
     isSuper ? prisma.user.count({ where: { lastSeenAt: { gte: new Date(Date.now() - 5 * 60_000) } } }).catch(() => null) : Promise.resolve(null),
+    isSuper
+      ? prisma.user
+          .findMany({ where: { createdAt: { gte: chartStart } }, select: { createdAt: true } })
+          .catch(() => null)
+      : Promise.resolve(null),
   ]);
+
+  const newUsersByDay: { day: string; count: number }[] | null =
+    newUserDates === null
+      ? null
+      : Array.from({ length: 30 }, (_, i) => {
+          const day = algeriaDay(new Date(chartStart.getTime() + i * 86_400_000 + 3_600_000));
+          return { day, count: 0 };
+        });
+  if (newUsersByDay && newUserDates) {
+    const byDay = new Map(newUsersByDay.map((entry) => [entry.day, entry]));
+    for (const user of newUserDates) {
+      const entry = byDay.get(algeriaDay(user.createdAt));
+      if (entry) entry.count += 1;
+    }
+  }
+  const newUsersToday = newUsersByDay ? newUsersByDay[newUsersByDay.length - 1].count : null;
+  const chartMax = newUsersByDay ? Math.max(1, ...newUsersByDay.map((entry) => entry.count)) : 1;
 
   const stats = [
     { icon: "📄", label: "موضوع", value: topicCount, href: "/admin/topics", superOnly: false },
@@ -114,6 +142,7 @@ export default async function AdminOverviewPage() {
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[
+              { label: "مستخدمون جدد اليوم", value: displayNumber(newUsersToday), detail: "حسابات أُنشئت اليوم بتوقيت الجزائر" },
               { label: "زوار اليوم دون تكرار", value: displayNumber(analytics?.todayUnique ?? null), detail: "عدد المتصفحات التقريبي اليوم" },
               { label: "زيارات اليوم", value: displayNumber(analytics?.todayVisits ?? null), detail: "تشمل الزيارات المتكررة" },
               { label: "إجمالي الزيارات", value: displayNumber(analytics?.visits ?? null), detail: "منذ بدء القياس الجديد" },
@@ -127,6 +156,35 @@ export default async function AdminOverviewPage() {
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.detail}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h3 className="text-sm font-bold">📈 المستخدمون الجدد كل يوم</h3>
+              <span className="text-xs text-muted-foreground">آخر ٣٠ يومًا بتوقيت الجزائر</span>
+            </div>
+            {newUsersByDay === null ? (
+              <p className="mt-3 text-xs text-muted-foreground">تعذر قراءة بيانات المستخدمين الجدد.</p>
+            ) : (
+              <div dir="ltr" className="mt-4 flex h-36 items-end gap-1" role="img" aria-label="مخطط عدد المستخدمين الجدد كل يوم خلال آخر ٣٠ يومًا">
+                {newUsersByDay.map((entry, i) => (
+                  <div key={entry.day} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                    <span className="text-[10px] leading-none tabular-nums text-muted-foreground">
+                      {entry.count > 0 ? displayNumber(entry.count) : ""}
+                    </span>
+                    <div
+                      title={`${new Intl.DateTimeFormat("ar-DZ", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${entry.day}T12:00:00Z`))}: ${displayNumber(entry.count)} مستخدم جديد`}
+                      className={`w-full rounded-t ${i === newUsersByDay.length - 1 ? "bg-primary" : "bg-primary/40"}`}
+                      style={{ height: `${Math.max(entry.count > 0 ? 6 : 1.5, (entry.count / chartMax) * 78)}%` }}
+                    />
+                    <span className="h-3 text-[9px] leading-none tabular-nums text-muted-foreground">
+                      {i % 5 === 0 || i === newUsersByDay.length - 1
+                        ? new Intl.DateTimeFormat("ar-DZ", { timeZone: "UTC", day: "numeric", month: "numeric" }).format(new Date(`${entry.day}T12:00:00Z`))
+                        : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
           <p className="mt-3 text-xs leading-6 text-muted-foreground">
             {analytics === null ? "تعذر قراءة إحصاءات الزيارات؛ تحقق من اتصال قاعدة البيانات وصلاحياتها. " : analytics.startedAt ? `بدأ القياس في ${new Intl.DateTimeFormat("ar-DZ", { timeZone: "Africa/Algiers", dateStyle: "medium" }).format(analytics.startedAt)}. ` : "لم يبدأ تسجيل الزيارات بعد. "}
