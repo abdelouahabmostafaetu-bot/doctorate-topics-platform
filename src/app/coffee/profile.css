@@ -4,7 +4,9 @@
   --coffee-line: #e5e1da;
   --coffee-accent: #896b34;
   color: var(--coffee-ink);
-  padding: 56px 24px 80px;
+  padding: 48px 24px 72px;
+  direction: rtl;
+  text-align: right;
 }
 html.dark .coffee-profile {
   --coffee-ink: #f4f1eb;
@@ -12,39 +14,74 @@ html.dark .coffee-profile {
   --coffee-line: #45423d;
   --coffee-accent: #dec187;
 }
-.coffee-profile__wrap { max-width: 620px; margin: 0 auto; text-align: center; }
-.coffee-profile__title { margin: 0 0 32px; color: var(--coffee-accent); font-size: 20px; font-weight: 700; }
-.coffee-profile__portrait { width: 176px; height: 220px; margin: 0 auto 28px; overflow: hidden; border-radius: 12px; }
+.coffee-profile__wrap { max-width: 640px; margin: 0 auto; text-align: center; }
+.coffee-profile__title { margin: 0 0 30px; color: var(--coffee-accent); font-size: 22px; font-weight: 700; line-height: 1.5; text-align: center; }
+
+/* الأعلى: الصورة يمينًا، الاسم وشعار الجامعة يسارًا، والكتابة العربية تبدأ من اليمين */
+.coffee-profile__head { display: flex; align-items: center; gap: 22px; direction: rtl; text-align: right; }
+.coffee-profile__portrait { flex: 0 0 104px; width: 104px; height: 130px; margin: 0; overflow: hidden; border-radius: 12px; }
 .coffee-profile__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
-.coffee-profile p { margin: 0; font-size: 17px; line-height: 1.9; }
-.coffee-profile__name { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
-.coffee-profile__bio { color: var(--coffee-ink); }
-.coffee-profile__university { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 22px; padding: 6px 10px; border-radius: 6px; background: #292d32; }
-.coffee-profile__university img { display: block; width: 162px; height: 40px; }
-.coffee-profile__thanks { color: var(--coffee-muted); padding: 28px 0 0; margin-top: 32px !important; border-top: 1px solid var(--coffee-line); }
-.coffee-profile__email { max-width: 100%; display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; color: var(--coffee-ink); font-size: 15px; overflow-wrap: anywhere; text-decoration: none; }
-.coffee-profile__email:hover { text-decoration: underline; }
+.coffee-profile__identity { flex: 1 1 auto; min-width: 0; text-align: right; direction: rtl; }
+.coffee-profile__name { margin: 0 0 6px; font-size: 17px; font-weight: 700; line-height: 1.6; text-align: right; }
+.coffee-profile .coffee-profile__bio { margin: 0; font-size: 14px; line-height: 1.85; color: var(--coffee-muted); text-align: right; }
+.coffee-profile__university { display: inline-flex; align-items: center; min-height: 34px; margin-top: 12px; padding: 4px 8px; border-radius: 6px; background: #292d32; }
+.coffee-profile__university img { display: block; width: 112px; height: auto; }
+.coffee-profile__uni-email { display: block; margin-top: 8px; color: var(--coffee-muted); font-size: 10px; line-height: 1.6; direction: ltr; text-align: right; overflow-wrap: anywhere; text-decoration: none; }
+.coffee-profile__uni-email:hover { text-decoration: underline; }
+
+.coffee-profile .coffee-profile__thanks { margin: 30px 0 0; padding-top: 24px; border-top: 1px solid var(--coffee-line); color: var(--coffee-muted); font-size: 15px; line-height: 1.9; text-align: center; }
+
 .coffee-notes { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .coffee-notes__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 22px; border: 1px solid var(--coffee-accent); border-radius: 8px; background: transparent; color: var(--coffee-accent); font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background-color .15s, color .15s; }
 .coffee-notes__btn:hover { background: var(--coffee-accent); color: #fff; }
 html.dark .coffee-notes__btn:hover { color: #1b1812; }
 .coffee-profile .coffee-notes__msg { padding: 8px 14px; border: 1px solid var(--coffee-line); border-radius: 8px; color: var(--coffee-muted); font-size: 14px; line-height: 1.6; }
 .coffee-profile a:focus-visible { outline: 2px solid var(--coffee-accent); outline-offset: 4px; }
-@media (max-width: 640px) {
-  .coffee-profile { padding: 40px 20px 56px; }
-  .coffee-profile__title { margin-bottom: 28px; }
-  .coffee-profile__portrait { width: 160px; height: 200px; margin-bottom: 24px; }
-  .coffee-profile__thanks { margin-top: 28px !important; padding-top: 24px; }
-}
 
-.coffee-support { margin: 30px 0 8px; padding: 22px 16px; border: 1px solid var(--coffee-line); border-radius: 12px; }
-.coffee-support h2 { margin: 0 0 8px; color: var(--coffee-accent); font-size: 17px; font-weight: 700; }
-.coffee-profile .coffee-support p { color: var(--coffee-muted); font-size: 14px; line-height: 1.8; }
-.coffee-support__label { display: block; margin-top: 16px; color: var(--coffee-muted); font-size: 13px; }
+.coffee-support { margin: 28px 0 0; padding: 22px 18px; border: 1px solid var(--coffee-line); border-radius: 12px; text-align: center; }
+.coffee-support h2 { margin: 0 0 8px; color: var(--coffee-accent); font-size: 18px; font-weight: 700; line-height: 1.6; }
+.coffee-profile .coffee-support p { margin: 0; color: var(--coffee-muted); font-size: 14px; line-height: 1.85; }
+.coffee-profile .coffee-support p small { font-size: 12px; }
+.coffee-support__label { display: block; margin-top: 16px; color: var(--coffee-muted); font-size: 13px; line-height: 1.6; }
 .coffee-support__number { display: block; margin: 8px auto 14px; direction: ltr; unicode-bidi: isolate; font: 700 clamp(14px, 4vw, 20px)/1.7 ui-monospace, monospace; letter-spacing: .02em; overflow-wrap: anywhere; }
 .coffee-support__copy { min-height: 44px; padding: 8px 18px; border: 1px solid var(--coffee-accent); border-radius: 8px; color: var(--coffee-accent); background: transparent; font: inherit; font-size: 14px; cursor: pointer; }
 .coffee-support__copy:hover { background: var(--coffee-accent); color: #fff; }
 html.dark .coffee-support__copy:hover { color: #1b1812; }
 .coffee-support__copy:focus-visible { outline: 2px solid var(--coffee-accent); outline-offset: 4px; }
-.coffee-support__status { display: block; min-height: 20px; margin-top: 6px; color: var(--coffee-muted); font-size: 13px; }
-.coffee-support__item--divider { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--coffee-line); }
+.coffee-support__status { display: block; min-height: 20px; margin-top: 6px; color: var(--coffee-muted); font-size: 13px; line-height: 1.6; }
+
+/* شكر للصفحات: الغلاف يمينًا، العنوان يسارًا، دون إطارات */
+.thanks-list { margin-top: 42px; text-align: center; }
+.thanks-list h2 { margin: 0 0 8px; color: var(--coffee-accent); font-size: 18px; font-weight: 700; line-height: 1.6; }
+.coffee-profile .thanks-list__intro { margin: 0; color: var(--coffee-muted); font-size: 14px; line-height: 1.85; }
+.thanks-item { margin-top: 26px; display: flex; align-items: center; gap: 20px; direction: rtl; text-align: right; }
+.thanks-item > a { flex: 0 0 46%; min-width: 0; }
+.thanks-item__cover { display: block; width: 100%; height: auto; aspect-ratio: 11 / 5; object-fit: cover; border-radius: 12px; }
+.thanks-item__text { flex: 1 1 auto; min-width: 0; text-align: right; direction: rtl; }
+.thanks-item h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; line-height: 1.6; text-align: right; }
+.thanks-item h3 a { color: var(--coffee-ink); text-decoration: none; unicode-bidi: isolate; }
+.thanks-item h3 a:hover { color: var(--coffee-accent); text-decoration: underline; }
+.coffee-profile .thanks-item__kind { margin: 0; color: var(--coffee-muted); font-size: 13px; line-height: 1.7; text-align: right; }
+
+.coffee-contributors { margin-top: 36px; text-align: center; }
+.coffee-profile .coffee-contributors p { margin: 0; font-size: 15px; line-height: 1.9; }
+
+.coffee-contacts { margin: 30px 0 0; padding-top: 22px; border-top: 1px solid var(--coffee-line); display: grid; gap: 8px; text-align: center; font-size: 12px; line-height: 1.8; }
+.coffee-contacts div { display: flex; justify-content: center; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.coffee-contacts span { color: var(--coffee-muted); }
+.coffee-contacts a { color: var(--coffee-accent); direction: ltr; text-decoration: none; overflow-wrap: anywhere; }
+.coffee-contacts a:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  .coffee-profile { padding: 38px 18px 56px; }
+  .coffee-profile__title { margin-bottom: 26px; font-size: 20px; }
+  .coffee-profile__head { gap: 16px; }
+  .coffee-profile__portrait { flex-basis: 86px; width: 86px; height: 108px; }
+  .coffee-profile__name { font-size: 15px; }
+  .coffee-profile .coffee-profile__bio { font-size: 13px; line-height: 1.8; }
+  .coffee-profile__university img { width: 98px; }
+  .thanks-item { gap: 14px; margin-top: 22px; }
+  .thanks-item > a { flex-basis: 48%; }
+  .thanks-item h3 { font-size: 14px; }
+  .coffee-profile .thanks-item__kind { font-size: 12px; }
+}
