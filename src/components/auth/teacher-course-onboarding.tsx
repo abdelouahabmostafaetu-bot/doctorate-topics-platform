@@ -426,7 +426,6 @@ export function GoogleSignInWithOnboarding({
 }: {
   callbackUrl?: string;
 }) {
-  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function proceedToGoogle() {
@@ -440,7 +439,7 @@ export function GoogleSignInWithOnboarding({
       <div className="mt-8">
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={proceedToGoogle}
           disabled={pending}
           className="flex w-full items-center justify-center gap-2 rounded-full border bg-transparent px-4 py-2 text-sm font-semibold transition hover:bg-accent disabled:opacity-60"
         >
@@ -449,14 +448,6 @@ export function GoogleSignInWithOnboarding({
         </button>
       </div>
 
-      <TeacherCourseOnboardingModal
-        open={open}
-        mode="google"
-        onClose={() => setOpen(false)}
-        onSkip={proceedToGoogle}
-        onContinueGoogle={proceedToGoogle}
-        googlePending={pending}
-      />
     </>
   );
 }

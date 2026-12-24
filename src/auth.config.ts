@@ -82,9 +82,7 @@ function isPublicPagePath(pathname: string) {
     pathname === "/signup" ||
     pathname.startsWith("/signup/") ||
     pathname === "/verify" ||
-    pathname.startsWith("/verify/") ||
-    pathname === "/privacy" ||
-    pathname === "/privacy-policy"
+    pathname.startsWith("/verify/")
   );
 }
 

@@ -215,12 +215,9 @@ export default async function middleware(req: NextRequest) {
     }
   }
 
-  // 3) الصفحات العامة للقراءة فقط مفتوحة للزوار ومحركات البحث (SEO):
-  // دون هذا كانت كل صفحة تحوّل الزائر إلى /signin فلا تُفهرس أبدًا.
-  // لا يشمل ذلك أي API أو صفحة إدارة أو وضع الموقع الخاص.
-  if (publicRead && process.env.PRIVATE_SITE_MODE !== "true") {
-    return NextResponse.next();
-  }
+  // 3) تسجيل الدخول إجباري لكل صفحات الموقع (بأمر المالك):
+  // لا تجاوز للزوار أو محركات البحث؛ authorized يحوّل غير المسجّل إلى /signin
+  // عدا صفحات الدخول وإنشاء الحساب والتحقق اللازمة أصلًا للدخول.
 
   // 4) التحقق من الجلسة والصلاحيات
   return runAuthHandler(req);
