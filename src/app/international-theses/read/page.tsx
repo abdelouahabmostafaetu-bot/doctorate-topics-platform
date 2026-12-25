@@ -16,10 +16,9 @@ export default async function ReadPage({ searchParams }: { searchParams: Promise
       <h1 dir="auto" className="mt-3 text-xl font-bold leading-relaxed">{doc.title}</h1>
       <p className="mt-1 text-xs text-muted-foreground">{countryName(doc.country)}{doc.university ? ` · ${doc.university}` : ""}{doc.year ? ` · ${doc.year}` : ""}{doc.branchAr ? ` · ${doc.branchAr}` : ""}</p>
       {doc.authors.length > 0 && <p dir="auto" className="mt-1 text-xs text-muted-foreground/70">{doc.authors.join(" · ")}</p>}
-      {doc.pdfUrl ? (
-        <iframe title={doc.title} src={`/api/international-theses/pdf?id=${encodeURIComponent(doc._id)}`} className="mt-5 h-[80vh] w-full rounded-xl border border-border bg-white" />
-      ) : (
-        <p className="mt-6 text-sm text-muted-foreground">لا يوجد ملف PDF مباشر لهذه المذكرة، افتح المصدر الرسمي.</p>
+      <iframe title={doc.title} src={`/api/international-theses/pdf?id=${encodeURIComponent(doc._id)}`} className="mt-5 h-[80vh] w-full rounded-xl border border-border bg-white" />
+      {!doc.pdfUrl && (
+        <p className="mt-2 text-xs text-muted-foreground">إن لم يظهر الملف داخل القارئ، افتح المصدر الرسمي أسفله.</p>
       )}
       <p className="mt-4 flex gap-4 text-xs">
         <a href={doc.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:opacity-70">🔗 المصدر الرسمي</a>
