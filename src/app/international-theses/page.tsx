@@ -309,8 +309,7 @@ export default async function InternationalThesesPage({
                     <div className="min-w-0 flex-1">
                       <a
                         dir="auto"
-                        href={r.pdfUrl || r.sourceUrl}
-                        target="_blank"
+                        href={`/international-theses/read?id=${encodeURIComponent(r._id)}`}
                         rel="noopener noreferrer"
                         className="block break-words text-sm font-medium leading-relaxed transition group-hover:text-primary"
                       >
@@ -355,8 +354,7 @@ export default async function InternationalThesesPage({
                     <div className="flex shrink-0 items-center gap-2 pt-0.5 text-[11px]">
                       {r.pdfUrl && (
                         <a
-                          href={r.pdfUrl}
-                          target="_blank"
+                          href={`/international-theses/read?id=${encodeURIComponent(r._id)}`}
                           rel="noopener noreferrer"
                           className="text-primary transition hover:opacity-70"
                           title="فتح ملف PDF مباشر"
