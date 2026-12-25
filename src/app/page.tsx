@@ -122,11 +122,15 @@ export default async function HomePage() {
             </span>
             <span className="relative z-10">{t.navTheses}</span>
           </Link>
-          {/* مخفي مؤقتًا إلى حين جاهزية صفحة مذكرات تخرج حول العالم
-          <Link href="/international-theses" className="col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 rounded-full border border-indigo-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-indigo-700 shadow-sm transition hover:border-indigo-500 dark:bg-transparent dark:text-indigo-300">
-            <span aria-hidden="true">🌍</span> مذكرات تخرج حول العالم
+          <Link
+            href="/international-theses"
+            className="hero-nav-btn hero-nav-indigo col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-indigo-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-indigo-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-lg hover:shadow-indigo-500/15 dark:bg-transparent dark:text-indigo-400"
+          >
+            <span className="relative z-10 flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6 bg-indigo-500/10 text-sm transition-transform duration-300 ease-out group-hover:scale-110 group-hover:rotate-[12deg]">
+              🌍
+            </span>
+            <span className="relative z-10">مذكرات ماستر حول العالم</span>
           </Link>
-          */}
           <Link
             href="/competitions"
             className="hero-nav-btn hero-nav-cyan col-span-3 w-full sm:w-auto min-h-[44px] justify-center text-center text-sm leading-snug group flex items-center gap-1.5 sm:gap-2.5 rounded-full border border-cyan-400/50 bg-white px-2 py-2 sm:px-5 sm:py-2.5 font-medium text-cyan-700 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/15 dark:bg-transparent dark:text-cyan-400"
