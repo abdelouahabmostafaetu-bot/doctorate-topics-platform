@@ -52,13 +52,12 @@ export default async function CoffeePage() {
 
         <div className="coffee-profile__head">
           <div className="coffee-profile__portrait">
-            <Image
-              src="/images/coffee/profile.jpg"
+            <img
+              src="/images/coffee/profile.svg"
               alt="الصورة الشخصية لصاحب الموقع"
               width={456}
-              height={712}
-              priority
-              sizes="104px"
+              height={608}
+              fetchPriority="high"
             />
           </div>
 
