@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { BookCover } from "@/components/book-cover";
 
 export const dynamic = "force-dynamic";
 
@@ -105,25 +106,7 @@ export default async function LibrarySpecialtyPage({
 						<article key={b.id} className="group relative">
 							<Link href={`/library/book/${b.id}`} className="block">
 								<div className="relative aspect-[3/4] overflow-hidden rounded-md bg-secondary/30">
-									{b.coverUrl ? (
-										// eslint-disable-next-line @next/next/no-img-element
-										<img
-											src={b.coverUrl}
-											alt={b.title}
-											loading="lazy"
-											className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02] group-hover:opacity-95"
-										/>
-									) : (
-										<div className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center">
-											<span className="text-[10px] font-medium tracking-wide text-muted-foreground/70">
-												BOOK
-											</span>
-											<span className="line-clamp-4 text-[11px] font-medium leading-4 text-muted-foreground">
-												{b.title}
-											</span>
-										</div>
-									)}
-								</div>
+									<BookCover src={b.coverUrl} title={b.title} className="transition duration-300 group-hover:scale-[1.02] group-hover:opacity-95" />
 								<h3 className="mt-2.5 line-clamp-2 text-[12px] font-medium leading-5 tracking-tight">
 									{b.title}
 								</h3>

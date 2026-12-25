@@ -32,7 +32,7 @@ export async function GET(request: Request, {params}: {params: Promise<{id:strin
     const response = await getLibraryAsset(config, id, range);
     const type = (response.headers.get("content-type") || "").split(";")[0].toLowerCase();
     if (![200,206].includes(response.status) || !response.body || (cover ? !["image/png","image/jpeg","image/webp"].includes(type) : !["application/pdf","application/octet-stream"].includes(type))) { await response.body?.cancel(); return new NextResponse(null, {status:502}); }
-    const headers = new Headers({"Content-Type":cover ? type : "application/pdf", "Content-Disposition":cover ? "inline" : attachmentDisposition(`${book.title}.pdf`), "Cache-Control":"private, no-store", "X-Content-Type-Options":"nosniff"});
+    const headers = new Headers({"Content-Type":cover ? type : "application/pdf", "Content-Disposition":cover ? "inline" : attachmentDisposition(`${book.title}.pdf`), "Cache-Control":cover ? "private, max-age=86400" : "private, no-store", "X-Content-Type-Options":"nosniff"});
     for (const name of ["content-length", "content-range", "accept-ranges"]) {const value = response.headers.get(name); if (value) headers.set(name,value);}
     return new NextResponse(response.body as unknown as BodyInit, {status:response.status,headers});
   } catch { return new NextResponse(null, {status:502}); }

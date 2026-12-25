@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { BookCover } from "@/components/book-cover";
 
 export const dynamic = "force-dynamic";
 
@@ -62,21 +63,7 @@ export default async function LibraryBookPage({
 
 			<section className="mt-8 grid items-start gap-8 sm:grid-cols-[140px,1fr] sm:gap-10">
 				<div className="mx-auto w-36 sm:mx-0 sm:w-full">
-					{book.coverUrl ? (
-						// eslint-disable-next-line @next/next/no-img-element
-						<img
-							src={book.coverUrl}
-							alt={book.title}
-							className="aspect-[3/4] w-full rounded-md object-cover shadow-sm"
-						/>
-					) : (
-						<div className="flex aspect-[3/4] w-full flex-col items-center justify-center rounded-md bg-secondary/30 text-center">
-							<span className="text-[10px] font-medium tracking-wide text-muted-foreground/70">
-								BOOK
-							</span>
-						</div>
-					)}
-				</div>
+					<div className="aspect-[3/4] w-full overflow-hidden rounded-md bg-secondary/30 shadow-sm"><BookCover src={book.coverUrl} title={book.title} /></div>
 
 				<div className="text-center sm:text-start">
 					<p className="text-[10px] font-medium tracking-[0.14em] text-primary/80">
