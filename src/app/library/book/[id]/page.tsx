@@ -64,6 +64,7 @@ export default async function LibraryBookPage({
 			<section className="mt-8 grid items-start gap-8 sm:grid-cols-[140px,1fr] sm:gap-10">
 				<div className="mx-auto w-36 sm:mx-0 sm:w-full">
 					<div className="aspect-[3/4] w-full overflow-hidden rounded-md bg-secondary/30 shadow-sm"><BookCover src={book.coverUrl} title={book.title} /></div>
+				</div>
 
 				<div className="text-center sm:text-start">
 					<p className="text-[10px] font-medium tracking-[0.14em] text-primary/80">

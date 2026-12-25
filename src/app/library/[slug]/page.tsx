@@ -107,6 +107,7 @@ export default async function LibrarySpecialtyPage({
 							<Link href={`/library/book/${b.id}`} className="block">
 								<div className="relative aspect-[3/4] overflow-hidden rounded-md bg-secondary/30">
 									<BookCover src={b.coverUrl} title={b.title} className="transition duration-300 group-hover:scale-[1.02] group-hover:opacity-95" />
+								</div>
 								<h3 className="mt-2.5 line-clamp-2 text-[12px] font-medium leading-5 tracking-tight">
 									{b.title}
 								</h3>
