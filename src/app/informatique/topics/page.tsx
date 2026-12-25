@@ -22,6 +22,8 @@ type SearchParams = {
   specialty?: string;
   year?: string;
   solutions?: string;
+  type?: string;
+  q?: string;
   page?: string;
 };
 
@@ -48,6 +50,8 @@ export default async function InformatiqueTopicsPage({
   const selectedYear =
     requestedYear && years.includes(requestedYear) ? requestedYear : null;
   const onlySolutions = sp.solutions === "1";
+  const selectedType = sp.type === "general" || sp.type === "specialty" ? sp.type : null;
+  const query = (sp.q ?? "").trim().toLowerCase();
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
 
   const filtered = INFORMATIQUE_TOPICS.filter((topic) => {
@@ -60,6 +64,8 @@ export default async function InformatiqueTopicsPage({
     if (selectedYear && topic.year !== selectedYear) {
       return false;
     }
+    if (selectedType && topic.examType !== selectedType) return false;
+    if (query && !`${topic.title} ${topic.university} ${topic.module} ${topic.specialtyAr}`.toLowerCase().includes(query)) return false;
     if (onlySolutions && !topic.hasSolution) {
       return false;
     }
@@ -76,6 +82,8 @@ export default async function InformatiqueTopicsPage({
   if (selectedSpecialty) cleanParams.set("specialty", selectedSpecialty.slug);
   if (selectedYear) cleanParams.set("year", String(selectedYear));
   if (onlySolutions) cleanParams.set("solutions", "1");
+  if (selectedType) cleanParams.set("type", selectedType);
+  if (query) cleanParams.set("q", query);
   const hasAnyFilter = cleanParams.size > 0;
   const topicQs = hasAnyFilter ? `?${cleanParams.toString()}` : "";
 
@@ -156,6 +164,12 @@ export default async function InformatiqueTopicsPage({
           <option value="">✅ الحلول</option>
           <option value="1">مع الحل فقط</option>
         </select>
+        <select name="type" defaultValue={selectedType ?? ""} className={yearClass} aria-label="نوع المسابقة">
+          <option value="">📝 نوع المسابقة</option>
+          <option value="general">مسابقة عامة (معامل 1)</option>
+          <option value="specialty">مسابقة تخصص (معامل 3)</option>
+        </select>
+        <input name="q" defaultValue={query} placeholder="بحث…" className={yearClass} aria-label="بحث" />
         <button
           type="submit"
           className="rounded-full bg-primary px-4 py-1 text-[11px] font-medium text-primary-foreground transition hover:opacity-90"
