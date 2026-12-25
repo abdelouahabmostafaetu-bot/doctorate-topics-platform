@@ -96,12 +96,6 @@ export default async function InformatiqueTopicsPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8" dir="rtl">
-      <Link
-        href="/informatique"
-        className="block text-[11px] text-muted-foreground underline-offset-2 transition hover:text-primary hover:underline"
-      >
-        ← العودة إلى رئيسية دكتوراه الإعلام الآلي
-      </Link>
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-base font-bold">
           🇩🇿 مواضيع دكتوراه الإعلام الآلي في الجزائر
@@ -212,7 +206,7 @@ export default async function InformatiqueTopicsPage({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium transition group-hover:text-primary">
-                    {topic.universityAr}
+                    {topic.title}
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
                     {topic.specialtyAr} · {topic.module}

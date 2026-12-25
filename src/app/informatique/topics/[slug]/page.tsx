@@ -18,7 +18,7 @@ export async function generateMetadata({
   if (!topic) return {};
   return {
     robots: { index: false, follow: false },
-    title: `مسابقة دكتوراه ${topic.year} — ${topic.universityAr} | الإعلام الآلي`,
+    title: `${topic.title} | الإعلام الآلي`,
     description: `موضوع مسابقة دكتوراه الإعلام الآلي ${topic.year} في ${topic.universityAr} — ${topic.specialtyAr}.`,
     alternates: {
       canonical: `https://docmathdz.dev/informatique/topics/${topic.slug}`,
@@ -79,7 +79,7 @@ export default async function InformatiqueTopicPage({
 
       <header className="mt-3">
         <h1 className="truncate text-sm font-bold sm:text-base">
-          مسابقة دكتوراه {topic.year} — {topic.universityAr}
+          {topic.title}
         </h1>
         <p className="mt-1 truncate text-[11px] text-muted-foreground">
           {infoLine}
