@@ -157,6 +157,18 @@ export default async function InternationalThesesPage({
     return qs ? `/international-theses?${qs}` : "/international-theses";
   };
 
+  const countryToggleUrl = (code: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (country !== code) params.set("country", code);
+    if (branch) params.set("branch", branch);
+    if (year) params.set("year", year);
+    if (sortKey && sortKey !== "year_desc") params.set("sort", sortKey);
+    if (pdf) params.set("pdf", "1");
+    const qs = params.toString();
+    return qs ? `/international-theses?${qs}` : "/international-theses";
+  };
+
   return (
     <div dir="rtl" className="mx-auto max-w-3xl px-4 py-8">
       {/* رأس مضغوط على سطر واحد — مطابق تمامًا لصفحتي /theses و /search */}
@@ -213,7 +225,7 @@ export default async function InternationalThesesPage({
               return (
                 <Link
                   key={c._id}
-                  href={`/international-theses?country=${c._id}`}
+                  href={countryToggleUrl(c._id)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
                     active
                       ? "border-primary bg-primary font-semibold text-primary-foreground"
@@ -253,15 +265,26 @@ export default async function InternationalThesesPage({
           {rows.length === 0 ? (
             <div className="py-16 text-center">
               <p className="text-sm text-muted-foreground">
-                لا توجد نتائج مطابقة. جرّب كلمات أقل أو أزل بعض الفلاتر.
+                {total > 0 && page > 1
+                  ? "تجاوز رقم الصفحة عدد النتائج المتاحة."
+                  : "لا توجد نتائج مطابقة. جرّب كلمات أقل أو أزل بعض الفلاتر."}
               </p>
-              {hasAnyFilter && (
+              {total > 0 && page > 1 ? (
                 <Link
-                  href="/international-theses"
+                  href={pageUrl(1)}
                   className="mt-3 inline-block rounded-full border px-4 py-1 text-xs text-primary transition hover:border-primary"
                 >
-                  ✕ إعادة ضبط الفلاتر
+                  العودة إلى الصفحة الأولى
                 </Link>
+              ) : (
+                hasAnyFilter && (
+                  <Link
+                    href="/international-theses"
+                    className="mt-3 inline-block rounded-full border px-4 py-1 text-xs text-primary transition hover:border-primary"
+                  >
+                    ✕ إعادة ضبط الفلاتر
+                  </Link>
+                )
               )}
             </div>
           ) : (
@@ -297,7 +320,7 @@ export default async function InternationalThesesPage({
                       <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted-foreground">
                         <Link
                           href={`/international-theses/${r.country.toLowerCase()}`}
-                          className="inline-flex items-center gap-1 transition hover:text-primary"
+                          className="inline-flex shrink-0 items-center gap-1 transition hover:text-primary"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -313,7 +336,7 @@ export default async function InternationalThesesPage({
                           <span>· {r.branchAr}</span>
                         )}
                         {r.university && (
-                          <span dir="auto" className="truncate">
+                          <span dir="auto" className="max-w-full truncate">
                             · {r.university}
                           </span>
                         )}

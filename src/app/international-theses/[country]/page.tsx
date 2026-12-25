@@ -222,15 +222,26 @@ export default async function CountryThesesPage({
           {!rows.length ? (
             <div className="py-16 text-center">
               <p className="text-sm text-muted-foreground">
-                لا توجد نتائج. جرّب كلمات أقل أو أزل بعض الفلاتر.
+                {total > 0 && page > 1
+                  ? "تجاوز رقم الصفحة عدد النتائج المتاحة."
+                  : "لا توجد نتائج. جرّب كلمات أقل أو أزل بعض الفلاتر."}
               </p>
-              {hasFilter && (
+              {total > 0 && page > 1 ? (
                 <Link
-                  href={basePath}
+                  href={pageUrl(1)}
                   className="mt-3 inline-block rounded-full border px-4 py-1 text-xs text-primary transition hover:border-primary"
                 >
-                  ✕ إعادة ضبط الفلاتر
+                  العودة إلى الصفحة الأولى
                 </Link>
+              ) : (
+                hasFilter && (
+                  <Link
+                    href={basePath}
+                    className="mt-3 inline-block rounded-full border px-4 py-1 text-xs text-primary transition hover:border-primary"
+                  >
+                    ✕ إعادة ضبط الفلاتر
+                  </Link>
+                )
               )}
             </div>
           ) : (
