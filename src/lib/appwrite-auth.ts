@@ -169,7 +169,13 @@ export function oauth2StartUrl(
   successUrl: string,
   failureUrl: string,
 ): string {
-  const params = new URLSearchParams({ success: successUrl, failure: failureUrl });
+  // Appwrite يرفض رابط النجاح (400 Invalid success param) إن غاب project:
+  // بدونه لا يعرف المشروع فلا يجد منصة الويب المسجلة للنطاق.
+  const params = new URLSearchParams({
+    project: APPWRITE_PROJECT_ID,
+    success: successUrl,
+    failure: failureUrl,
+  });
   return `${APPWRITE_ENDPOINT}/account/sessions/oauth2/${provider}?${params}`;
 }
 
