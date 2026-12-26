@@ -26,6 +26,7 @@ import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { AmplitudeAnalytics } from "@/components/analytics/amplitude-analytics";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { SiteNotices } from "@/components/site-notices";
+import { SupportNotice } from "@/components/support-notice";
 import { auth } from "@/auth";
 
 export const metadata: Metadata = {
@@ -111,6 +112,7 @@ export default async function RootLayout({
         {showNavigation && <SiteNotices />}
         <main className="flex-1">{children}</main>
         {showNavigation && <Footer />}
+        {showNavigation && <SupportNotice />}
         <SwCleanup />
         {showNavigation && !privateMode && <SiteAnalytics />}
         {showNavigation && !privateMode && <AmplitudeAnalytics />}
