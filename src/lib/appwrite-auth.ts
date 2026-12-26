@@ -137,6 +137,33 @@ export async function verifyCode(userId: string, secret: string) {
   return appwriteFetch("/account/sessions/token", { body: { userId, secret } });
 }
 
+// الأصل العام للموقع: خلف وكيل Appwrite يصل request.url بمضيف داخلي
+// (r-…:3000) فيرفض Appwrite رابط النجاح. نأخذ المضيف العام من ترويسات
+// الوكيل مع قائمة سماح صارمة حتى لا يُحقن مضيف غريب.
+const PUBLIC_HOSTS = new Set(["docmathdz.dev", "www.docmathdz.dev"]);
+export function publicOrigin(request: Request): string {
+  const forwarded = (request.headers.get("x-forwarded-host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const host = (request.headers.get("host") || "").trim().toLowerCase();
+  for (const candidate of [forwarded, host]) {
+    const hostname = candidate.split(":")[0];
+    if (PUBLIC_HOSTS.has(hostname)) return `https://${hostname}`;
+    if (hostname === "localhost" || hostname === "127.0.0.1") {
+      return `http://${candidate}`;
+    }
+  }
+  const envUrl = process.env.AUTH_URL || process.env.NEXTAUTH_URL || "";
+  try {
+    const parsed = new URL(/^https?:\/\//i.test(envUrl) ? envUrl : `https://${envUrl}`);
+    if (PUBLIC_HOSTS.has(parsed.hostname)) return parsed.origin;
+  } catch {
+    // نتابع للاحتياطي
+  }
+  return "https://docmathdz.dev";
+}
+
 export function oauth2StartUrl(
   provider: SocialProvider,
   successUrl: string,

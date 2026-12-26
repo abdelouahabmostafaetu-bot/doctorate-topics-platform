@@ -7,6 +7,7 @@ import {
   fetchOAuthAccount,
   hashToken,
   isValidEmail,
+  publicOrigin,
   signToken,
 } from "@/lib/appwrite-auth";
 
@@ -15,7 +16,7 @@ import {
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const fail = (reason: string) =>
-    NextResponse.redirect(new URL(`/signin?reason=${reason}`, url.origin));
+    NextResponse.redirect(new URL(`/signin?reason=${reason}`, publicOrigin(request)));
   if (!appwriteAuthEnabled()) return fail("social-unavailable");
 
   const userId = url.searchParams.get("userId") || "";
