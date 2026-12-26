@@ -15,11 +15,20 @@ export function CcpBox() {
     return () => window.clearTimeout(timer);
   }, [status]);
 
+  function markCcpCopied() {
+    try {
+      localStorage.setItem("dm-support-ccp-copied", "1");
+    } catch {
+      // ignore storage errors
+    }
+  }
+
   async function copyValue() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(CCP);
       setStatus("copied");
+      markCcpCopied();
       // تسجيل نسخ CCP بالاسم في لوحة الإدارة.
       void fetch("/api/coffee-stat", {
         method: "POST",
@@ -46,7 +55,9 @@ export function CcpBox() {
 
       <div className="coffee-support__item">
         <span className="coffee-support__label">حساب CCP / BaridiMob</span>
-        <bdi className="coffee-support__number" dir="ltr">{DISPLAY_CCP}</bdi>
+        <bdi className="coffee-support__number" dir="ltr" onCopy={markCcpCopied}>
+          {DISPLAY_CCP}
+        </bdi>
         <button
           type="button"
           className="coffee-support__copy"

@@ -28,6 +28,7 @@ import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { SiteNotices } from "@/components/site-notices";
 import { SupportNotice } from "@/components/support-notice";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://docmathdz.dev"),
@@ -97,6 +98,16 @@ export default async function RootLayout({
     !sessionUser?.blocked &&
     sessionUser?.privateAccessEpoch === process.env.PRIVATE_ACCESS_EPOCH;
   const showNavigation = !privateMode || privateOwner;
+  let hasCopiedCcp = false;
+  if (showNavigation && isAuthenticated && sessionUser?.id) {
+    const copied = await prisma.ccpCopyEvent
+      .findFirst({
+        where: { userId: sessionUser.id },
+        select: { id: true },
+      })
+      .catch(() => null);
+    hasCopiedCcp = Boolean(copied);
+  }
 
   return (
     <html lang="ar" dir="rtl" className="dark" suppressHydrationWarning>
@@ -112,7 +123,7 @@ export default async function RootLayout({
         {showNavigation && <SiteNotices />}
         <main className="flex-1">{children}</main>
         {showNavigation && <Footer />}
-        {showNavigation && <SupportNotice />}
+        {showNavigation && <SupportNotice suppressed={hasCopiedCcp} />}
         <SwCleanup />
         {showNavigation && !privateMode && <SiteAnalytics />}
         {showNavigation && !privateMode && <AmplitudeAnalytics />}
