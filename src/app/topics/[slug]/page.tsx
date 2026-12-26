@@ -225,7 +225,10 @@ export default async function TopicPage({
         )}
       </header>
       {documentUrl && readerUrl && <ForeignPdfReader url={readerUrl} sourceUrl={officialDocument ?? sourceUrl ?? documentUrl} />}
-      <TopicAiNotice />
+      <TopicAiNotice
+        handwritten={topic.slug.includes("-manuscrit")}
+        noDate={topic.slug.includes("-manuscrit") && topic.year === 2000}
+      />
       <div className="mt-4 divide-y">
         {topic.problems.map((p, index) => {
           const displayNumber = index + 1;
@@ -247,7 +250,15 @@ export default async function TopicPage({
                 />
               </div>
               <div className="mt-3">
-                <MathContent content={p.statement} />
+                <MathContent
+                  content={
+                    // التنبيه اليدوي صار شريطًا في أعلى الموضوع،
+                    // فلا نكرره داخل التمرين الأول
+                    index === 0 && topic.slug.includes("-manuscrit")
+                      ? p.statement.replace(/^> ⚠️[^\n]*\n\n/, "")
+                      : p.statement
+                  }
+                />
               </div>
               {!isForeignTopic && (
                 <div className="mt-1 flex justify-start">
